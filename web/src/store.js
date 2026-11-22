@@ -1,4 +1,6 @@
 import { post, call, isNative } from './bridge.js';
+import { PALETTE_COLORS, vacuumJobLength } from '@house-control/visuals';
+export { PALETTE_COLORS, vacuumJobLength };
 
 const STORAGE_KEY = 'house-control:state:v1';
 
@@ -8,17 +10,6 @@ export const AC_SWINGS = ['swing', 'l1', 'l2', 'l3', 'l4', 'l5', 'off'];
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-// The bulbs of a tree or a garland: each palette is the colours its bulbs take in turn.
-export const PALETTE_COLORS = {
-  multi: ['#ff3045', '#ffb21f', '#2fd85c', '#2f7bff', '#ff4fd2'],
-  warm: ['#ffb056', '#ffc078', '#ffa645'],
-  cool: ['#eef3ff', '#dfe8ff'],
-  blue: ['#2f6dff', '#4f86ff'],
-  icy: ['#eaf4ff', '#5aa8ff'],
-  red: ['#ff2b3a', '#ff4250'],
-  green: ['#22df5e', '#3ce872'],
-  purple: ['#9d4dff', '#b56bff'],
-};
 // What a smart string of lights that takes one colour (or a white) is sent for each palette.
 // A multicoloured one is left as it is: one colour cannot say "every colour".
 const PALETTE_DEVICE = {
@@ -39,13 +30,6 @@ function defaultLight(cfg) {
 // (plan room ids), how many seconds of it are done and since when it has been running, so
 // every view of the home (and a demo vacuum's own clock) puts the robot in the same place.
 export const VACUUM_FANS = ['quiet', 'balanced', 'turbo', 'max'];
-// How long a demo vacuum takes over `rooms` (plan room ids), in seconds: a few seconds a m², a
-// brisk version of a real robot's pace, so a demo clean is over in a few minutes. The 3D robot
-// drives its lanes at whatever speed finishes them in this time.
-export function vacuumJobLength(config, rooms) {
-  const area = rooms.map((id) => config.rooms.find((r) => r.id === id)).filter(Boolean).reduce((a, r) => a + r.w * r.d, 0);
-  return Math.max(20, area * 4.2);
-}
 export const VACUUM_MOPS = ['off', 'low', 'medium', 'high'];
 function defaultVacuum() {
   return { status: 'docked', battery: 100, fan: 'balanced', mop: 'off', area: 0, time: 0, error: null, online: true, job: null };
