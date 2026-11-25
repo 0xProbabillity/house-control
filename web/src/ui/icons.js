@@ -7,6 +7,7 @@ import {
   Undo2, Activity, KeyRound, ArrowUpRight, Camera, Square,
   HouseWifi, Smartphone, Radar, CircleCheck, CircleAlert, ChevronRight, Unlink, LoaderCircle, Router,
   List, Trash2, Scan, Redo2, Map as MapIcon, DoorClosed, Armchair,
+  EyeOff, WifiOff, Maximize2, Aperture, ChevronUp, PersonStanding, CircleDot, FlipVertical2, Cctv,
   Layers, Waypoints, Timer, ChevronsUp, RotateCw, ZoomIn, ZoomOut, SquareSplitHorizontal, CopyPlus, AppWindow, SquareDashed,
 } from 'lucide';
 
@@ -25,6 +26,8 @@ const ICONS = {
   next: ChevronRight, unlink: Unlink, spinner: LoaderCircle, bridge: Router, bulb: Lightbulb,
   list: List, trash: Trash2, fit: Scan, redo: Redo2, map: MapIcon, opening: DoorClosed, furniture: Armchair,
   timer: Timer, layers: Layers, stairs: ChevronsUp, rotateCw: RotateCw, zoomIn: ZoomIn, zoomOut: ZoomOut,
+  eyeOff: EyeOff, wifiOff: WifiOff, expand: Maximize2, aperture: Aperture, up: ChevronUp,
+  motion: PersonStanding, record: CircleDot, flip: FlipVertical2, cctv: Cctv,
   homebridge: Waypoints, split: SquareSplitHorizontal, duplicate: CopyPlus, window: AppWindow, room: SquareDashed,
 };
 

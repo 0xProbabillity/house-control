@@ -88,7 +88,7 @@ public final class DeviceHub {
         tuyaSensors = [:]
         defer { watchLinks() }
         guard let plan else { return }
-        for (kind, key) in [("light", "lights"), ("ac", "acs")] {
+        for (kind, key) in [("light", "lights"), ("ac", "acs"), ("camera", "cameras")] {
             for device in plan[key] as? [[String: Any]] ?? [] {
                 guard let id = device["id"] as? String else { continue }
                 let sensor = Self.sensorLink(device["sensor"])
@@ -192,7 +192,7 @@ public final class DeviceHub {
         let (fromTuya, fromServices) = await (tuyaPart, servicePart)
         guard fromTuya != nil || fromServices != nil else { return nil }
         var merged: [String: Any] = [:]
-        for key in ["lights", "acs", "features"] {
+        for key in ["lights", "acs", "features", "cameras", "cameraFeatures"] {
             var section = fromTuya?[key] as? [String: Any] ?? [:]
             for (id, value) in fromServices?[key] as? [String: Any] ?? [:] {
                 if var existing = section[id] as? [String: Any], let more = value as? [String: Any] {
@@ -225,7 +225,13 @@ public final class DeviceHub {
         }
         guard answered else { return nil }
         var lights: [String: Any] = [:], acs: [String: Any] = [:], features: [String: Any] = [:]
+        var cameras: [String: Any] = [:], cameraFeatures: [String: Any] = [:]
         for (id, link) in serviceLinks {
+            if link.kind == .camera, let reading = readings[link.service]?[link.id] {
+                cameras[id] = reading.camera ?? ["online": reading.online]
+                if let known = reading.cameraFeatures { cameraFeatures[id] = known }
+                continue
+            }
             let reading = readings[link.service]?[link.id]
             if link.kind == .light, let light = reading?.light, reading?.online != false { lights[id] = light }
             if link.kind == .ac {
@@ -238,12 +244,40 @@ public final class DeviceHub {
         for (id, sensor) in tuyaSensors {
             if let t = readings[sensor.service]?[sensor.id]?.temperature { acs[id] = ["roomTemp": t] }
         }
-        return ["lights": lights, "acs": acs, "features": features]
+        return ["lights": lights, "acs": acs, "features": features, "cameras": cameras, "cameraFeatures": cameraFeatures]
     }
 
     private func pollCloud() async -> [String: Any]? {
         guard let cloud = connectedCloud, !links.isEmpty else { return nil }
         return await cloud.poll(links)
+    }
+
+    // MARK: - Cameras
+
+    /// A still of the plan's camera `appId`, as JPEG, from the platform it is linked to.
+    public func cameraSnapshot(appId: String) async throws -> Data {
+        if let link = serviceLinks[appId], link.kind == .camera, !link.id.isEmpty {
+            guard let source = service(link.service) as? CameraSource, service(link.service)?.isConnected == true else {
+                throw ServiceFailure("Connect \(service(link.service)?.title ?? link.service) to see this camera")
+            }
+            return try await source.cameraSnapshot(link.id)
+        }
+        if let cloud = connectedCloud, let entry = links[appId], entry.kind == "camera", let deviceId = entry.link["deviceId"] as? String {
+            return try await cloud.cameraSnapshot(deviceId: deviceId)
+        }
+        throw ServiceFailure("This camera is not linked to a connected platform")
+    }
+
+    /// A live stream of the plan's camera `appId`, or nil when its platform has none for it.
+    public func cameraStream(appId: String) async throws -> CameraStream? {
+        if let link = serviceLinks[appId], link.kind == .camera, !link.id.isEmpty {
+            guard let source = service(link.service) as? CameraSource, service(link.service)?.isConnected == true else { return nil }
+            return try await source.cameraStream(link.id)
+        }
+        if let cloud = connectedCloud, let entry = links[appId], entry.kind == "camera", let deviceId = entry.link["deviceId"] as? String {
+            return try await cloud.cameraStream(deviceId: deviceId)
+        }
+        return nil
     }
 
     /// Every device of every connected platform, in the editor's terms, plus what went

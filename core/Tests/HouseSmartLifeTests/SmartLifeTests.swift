@@ -81,5 +81,27 @@ final class SmartLifeTests: XCTestCase {
         XCTAssertEqual(SmartLifePlatform.device(["id": "2", "category": "infrared_ac", "codes": ["PowerOn", "T"]])["kind"] as? String, "ac")
         XCTAssertEqual(SmartLifePlatform.device(["id": "3", "category": "wsdcg", "codes": ["temp_current"]])["kind"] as? String, "sensor")
         XCTAssertEqual(SmartLifePlatform.device(["id": "1", "category": "dj", "codes": ["switch_led", "bright_value_v2"]])["capabilities"] as? [String], ["brightness"])
+        XCTAssertEqual(SmartLifePlatform.device(["id": "4", "category": "sp", "codes": ["basic_private", "motion_switch"]])["kind"] as? String, "camera")
+        XCTAssertEqual(SmartLifePlatform.device(["id": "5", "category": "xx", "codes": ["ptz_control", "ptz_stop"]])["kind"] as? String, "camera")
+    }
+
+    func testCameraDataPoints() {
+        let codes: Set<String> = ["basic_private", "basic_nightvision", "motion_switch", "record_switch", "basic_flip", "basic_indicator", "ptz_control", "ptz_stop"]
+        let state = TuyaMapper.cameraState(from: [
+            ["code": "basic_private", "value": true], ["code": "basic_nightvision", "value": "2"],
+            ["code": "motion_switch", "value": false], ["code": "record_switch", "value": true],
+            ["code": "basic_flip", "value": false], ["code": "basic_indicator", "value": true],
+        ])
+        XCTAssertEqual(state as NSDictionary, ["on": false, "night": "on", "motion": false, "record": true, "flip": false, "led": true])
+        let features = TuyaMapper.cameraFeatures(codes: codes)
+        XCTAssertEqual(features["ptz"] as? Bool, true)
+        XCTAssertEqual(features["snapshot"] as? Bool, false)
+        let commands = TuyaMapper.cameraCommands(patch: ["on": true, "night": "auto", "ptz": "left"], codes: codes)
+        XCTAssertEqual(commands.map { $0["code"] as? String }, ["basic_private", "basic_nightvision", "ptz_control"])
+        XCTAssertEqual(commands[0]["value"] as? Bool, false)
+        XCTAssertEqual(commands[1]["value"] as? String, "0")
+        XCTAssertEqual(commands[2]["value"] as? String, "6")
+        // A camera without status light leaves that switch alone.
+        XCTAssertTrue(TuyaMapper.cameraCommands(patch: ["led": false], codes: ["basic_private"]).isEmpty)
     }
 }

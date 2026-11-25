@@ -318,6 +318,30 @@ final class AppModel {
             showSettings = true
         case "openEditor":
             openEditor()
+        case "camera.snapshot":
+            let id = message["id"] as? String ?? ""
+            Task { @MainActor in
+                do {
+                    let jpeg = try await hub.cameraSnapshot(appId: id)
+                    web.reply(to: message, ["image": CameraSupport.dataURL(jpeg)])
+                } catch {
+                    web.reply(to: message, ["error": error.localizedDescription])
+                }
+            }
+        case "camera.stream":
+            let id = message["id"] as? String ?? ""
+            Task { @MainActor in
+                do {
+                    web.reply(to: message, try await hub.cameraStream(appId: id)?.dictionary ?? [:])
+                } catch {
+                    web.reply(to: message, ["error": error.localizedDescription])
+                }
+            }
+        case "saveImage":
+            if let text = message["image"] as? String, let image = CameraSupport.image(fromDataURL: text) {
+                Haptics.shared.play("success")
+                CameraSupport.share(image, from: web.webView)
+            }
         default:
             break
         }

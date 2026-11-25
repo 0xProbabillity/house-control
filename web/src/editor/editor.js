@@ -20,9 +20,9 @@ const sv = (tag, attrs = {}, ...kids) => {
   return el;
 };
 
-const KEYS = { room: 'rooms', light: 'lights', ac: 'acs', furniture: 'furniture', opening: 'openings', scene: 'scenes' };
-const TITLES = { room: t('Rooms'), light: t('Lights'), ac: t('Air conditioners'), furniture: t('Furniture'), opening: t('Doors & windows'), scene: t('Scenes') };
-const ADD_TITLES = { room: t('Add a room'), light: t('Add a lamp'), ac: t('Add an air conditioner'), furniture: t('Add furniture'), opening: t('Add a door'), scene: t('Add a scene') };
+const KEYS = { room: 'rooms', light: 'lights', ac: 'acs', camera: 'cameras', furniture: 'furniture', opening: 'openings', scene: 'scenes' };
+const TITLES = { room: t('Rooms'), light: t('Lights'), ac: t('Air conditioners'), camera: t('Cameras'), furniture: t('Furniture'), opening: t('Doors & windows'), scene: t('Scenes') };
+const ADD_TITLES = { room: t('Add a room'), light: t('Add a lamp'), ac: t('Add an air conditioner'), camera: t('Add a camera'), furniture: t('Add furniture'), opening: t('Add a door'), scene: t('Add a scene') };
 const FLOOR_FILL = { oak: '#4a3d2e', walnut: '#3c2f28', tile: '#39424b', stone: '#30353c' };
 const WALLS = ['north', 'east', 'south', 'west'];
 // Names a new floor gets (written into the plan, in the language of the person adding it).
@@ -87,7 +87,7 @@ export async function bootEditor(root) {
   const links = createConnections({
     rerender: () => {
       renderSidebar();
-      if (['connections', 'service', 'light', 'ac'].includes(sel.kind)) renderInspector();
+      if (['connections', 'service', 'light', 'ac', 'camera'].includes(sel.kind)) renderInspector();
     },
     toast,
     usedBy: () => links.usedMap(doc),
@@ -200,7 +200,7 @@ export async function bootEditor(root) {
   const levelRooms = (id = level) => doc.rooms.filter((r) => (r.level ?? firstLevel()) === id);
   // The floor an item is on; null for a scene, which is for the whole home.
   function levelOf(kind, item) {
-    if (kind === 'light' || kind === 'ac') return roomLevel(item.room);
+    if (kind === 'light' || kind === 'ac' || kind === 'camera') return roomLevel(item.room);
     if (kind === 'room' || kind === 'furniture' || kind === 'opening') return item.level ?? firstLevel();
     return null;
   }
@@ -445,6 +445,7 @@ export async function bootEditor(root) {
       ['light', 'bulb', t('Lamp'), () => add('light'), t('Add a lamp')],
       ['outlet', 'plug', t('Outlet'), () => add('light', { outlet: true }), t('Add an outlet')],
       ['ac', 'ac', t('Air conditioner'), () => add('ac'), t('Add an air conditioner')],
+      ['camera', 'cctv', t('Camera'), () => add('camera'), t('Add a camera')],
       ['door', 'opening', t('Door'), () => add('opening', { type: 'door' }), t('Add a door')],
       ['window', 'window', t('Window'), () => add('opening', { type: 'window' }), t('Add a window')],
       ['stairs', 'stairs', t('Stairs'), () => add('furniture', { type: 'stairs' }), t('Add stairs')],
@@ -464,13 +465,14 @@ export async function bootEditor(root) {
   function validate() {
     try {
       valid = normalize(structuredClone(doc));
-      const linked = [...doc.lights, ...doc.acs].filter(isLinked).length;
+      const linked = [...doc.lights, ...doc.acs, ...doc.cameras].filter(isLinked).length;
       status.className = 'status';
       const parts = [
         levelList().length > 1 ? tn(levelList().length, '{n} floor', '{n} floors') : null,
         tn(doc.rooms.length, '{n} room', '{n} rooms'),
         tn(doc.lights.length, '{n} light', '{n} lights'),
         tn(doc.acs.length, '{n} AC', '{n} ACs'),
+        doc.cameras.length ? tn(doc.cameras.length, '{n} camera', '{n} cameras') : null,
         tn(linked, '{n} linked to real devices', '{n} linked to real devices'),
       ].filter(Boolean);
       status.replaceChildren(h('span.ok', '●'), ` ${parts.join(' · ')}`, dirty ? h('span.dirty', ` · ${t('unsaved changes')}`) : '');
@@ -484,9 +486,10 @@ export async function bootEditor(root) {
   }
 
   function previewStore(cfg) {
-    const state = { lights: {}, acs: {} };
+    const state = { lights: {}, acs: {}, cameras: {} };
     for (const l of cfg.lights) state.lights[l.id] = { on: previewLights, brightness: 0.85, temp: 3200, color: l.color || null };
     for (const a of cfg.acs) state.acs[a.id] = { on: previewLights, mode: 'cool', fan: 'auto', swing: 'swing', sleep: false, target: 23 };
+    for (const c of cfg.cameras) state.cameras[c.id] = { on: true, record: false, led: true, online: true, pan: 0, tiltBy: 0 };
     return { state, on: () => () => {} };
   }
 
@@ -528,7 +531,7 @@ export async function bootEditor(root) {
   function rowLabel(kind, item) {
     if (kind === 'room') return [item.name || item.id, t('{width} × {depth} m', { width: formatNumber(fix(item.rect[2])), depth: formatNumber(fix(item.rect[3])) })];
     if (kind === 'light') return [item.name || item.id, `${roomName(item.room)} · ${item.outlet ? t('Outlet') : label(LIGHT_LABEL, item.type)}`];
-    if (kind === 'ac') return [item.name || item.id, `${roomName(item.room)} · ${label(WALL_LABEL, item.wall)}`];
+    if (kind === 'ac' || kind === 'camera') return [item.name || item.id, `${roomName(item.room)} · ${label(WALL_LABEL, item.wall)}`];
     if (kind === 'furniture') return [label(FURNITURE_LABEL, item.type), roomName(roomAt(item.pos)?.id) || '—'];
     if (kind === 'opening' && !item.to) return [label(OPENING_LABEL, item.type || 'door'), ''];
     if (kind === 'opening') return [label(OPENING_LABEL, item.type || 'door'), t('{length} m', { length: formatNumber(fix(Math.hypot(item.to[0] - item.from[0], item.to[1] - item.from[1]))) })];
@@ -576,7 +579,7 @@ export async function bootEditor(root) {
   }
 
   function uniqueId(base) {
-    const ids = new Set([...doc.rooms, ...doc.lights, ...doc.acs, ...doc.scenes].map((x) => x.id));
+    const ids = new Set([...doc.rooms, ...doc.lights, ...doc.acs, ...doc.cameras, ...doc.scenes].map((x) => x.id));
     if (!ids.has(base)) return base;
     for (let i = 2; ; i++) if (!ids.has(`${base}${i}`)) return `${base}${i}`;
   }
@@ -608,6 +611,13 @@ export async function bootEditor(root) {
     } else if (kind === 'ac') {
       if (!room) return toast(t('Add a room first'), true);
       list.push({ id: uniqueId(`${room.id}.ac`), name: t('{room} AC', { room: room.name }), room: room.id, wall: 'north', pos: [center[0], room.rect[1]], y: 2.2 });
+    } else if (kind === 'camera') {
+      if (!room) return toast(t('Add a room first'), true);
+      // In a corner of the north wall, looking across the room: a demo camera until it is linked.
+      const [x, z, w] = room.rect;
+      const right = doc.cameras.some((c) => c.room === room.id && c.pos[0] > x + w / 2);
+      list.push({ id: uniqueId(`${room.id}.camera`), name: t('{room} camera', { room: room.name || room.id }), room: room.id, wall: 'north',
+        pos: [fix(right ? x + 0.35 : x + w - 0.35), z], aim: right ? 38 : -38, tilt: 30 });
     } else if (kind === 'furniture') {
       list.push(stamp(type === 'stairs' ? { type, pos: center, rot: 0, width: 1, depth: 2.8 } : { type: type || 'sofa', pos: center, rot: 0 }));
     } else if (kind === 'opening') {
@@ -643,10 +653,10 @@ export async function bootEditor(root) {
       copy.id = uniqueId(item.id);
       copy.name = `${item.name || item.id} 2`;
       copy.rect[0] = fix(item.rect[0] + item.rect[2]);
-    } else if (kind === 'light' || kind === 'ac') {
+    } else if (kind === 'light' || kind === 'ac' || kind === 'camera') {
       copy.id = uniqueId(item.id);
-      for (const key of ['tuya', 'link', 'sensor']) delete copy[key];
-      if (kind === 'ac') {
+      for (const key of ['tuya', 'link', 'sensor', 'stream']) delete copy[key];
+      if (kind === 'ac' || kind === 'camera') {
         const along = item.wall === 'north' || item.wall === 'south' ? 0 : 1;
         copy.pos[along] = fix(copy.pos[along] + 1.1);
       } else copy.pos = [fix(item.pos[0] + 0.5), fix(item.pos[1])];
@@ -698,7 +708,7 @@ export async function bootEditor(root) {
     }
     doc.rooms.push(next);
     const inNext = ([px, pz]) => px >= next.rect[0] && px <= next.rect[0] + next.rect[2] && pz >= next.rect[1] && pz <= next.rect[1] + next.rect[3];
-    for (const dev of [...doc.lights, ...doc.acs]) if (dev.room === room.id && inNext(dev.pos)) dev.room = next.id;
+    for (const dev of [...doc.lights, ...doc.acs, ...doc.cameras]) if (dev.room === room.id && inNext(dev.pos)) dev.room = next.id;
     const mid = across ? [fix(x + cut), fix(z + d / 2)] : [fix(x + w / 2), fix(z + cut)];
     const door = across ? { from: [mid[0], fix(mid[1] - 0.45)], to: [mid[0], fix(mid[1] + 0.45)] } : { from: [fix(mid[0] - 0.45), mid[1]], to: [fix(mid[0] + 0.45), mid[1]] };
     doc.openings.push(stamp({ type: 'door', ...door, ...(room.level ? { level: room.level } : {}) }));
@@ -750,6 +760,7 @@ export async function bootEditor(root) {
     doc.rooms = doc.rooms.filter((r) => !ids.has(r.id));
     doc.lights = doc.lights.filter((l) => !ids.has(l.room));
     doc.acs = doc.acs.filter((a) => !ids.has(a.room));
+    doc.cameras = doc.cameras.filter((c) => !ids.has(c.room));
     forgetDevices();
   }
 
@@ -854,6 +865,23 @@ export async function bootEditor(root) {
         sv('path', { d: 'M-0.3 0.42v0.22M0 0.42v0.3M0.3 0.42v0.22', class: 'flow' })));
     });
 
+    // A camera: a small body on its wall and a wedge for where it looks.
+    doc.cameras.forEach((c, i) => {
+      if (!here('camera', c)) return;
+      const rot = ({ north: 0, east: 90, south: 180, west: 270 }[c.wall] || 0) - (c.aim || 0);
+      const half = ((c.fov ?? 78) / 2) * (Math.PI / 180);
+      const reach = 1.25;
+      const wx = Math.sin(half) * reach;
+      const wz = Math.cos(half) * reach;
+      kids.push(sv('g', {
+        class: `p-cam${isSel('camera', i) ? ' sel' : ''}${isLinked(c) ? ' linked' : ''}`, 'data-kind': 'camera', 'data-index': i,
+        transform: `translate(${c.pos[0]} ${c.pos[1]}) rotate(${rot})`,
+      }, big ? sv('circle', { r: 0.55, cy: 0.2, class: 'hit' }) : null,
+        sv('path', { d: `M0 0.12L${-wx} ${0.12 + wz}A${reach} ${reach} 0 0 0 ${wx} ${0.12 + wz}Z`, class: 'wedge' }),
+        sv('rect', { x: -0.13, y: 0.02, width: 0.26, height: 0.2, rx: 0.06 }),
+        sv('circle', { cx: 0, cy: 0.22, r: 0.05, class: 'lens' })));
+    });
+
     doc.lights.forEach((l, i) => {
       if (!here('light', l)) return;
       const g = sv('g', {
@@ -915,8 +943,9 @@ export async function bootEditor(root) {
     return [p.x, p.y];
   }
 
-  // Puts an AC on the nearest wall of the room under (or nearest to) the pointer.
-  function snapAC(ac, [x, z]) {
+  // Puts an AC (or a camera) on the nearest wall of the room under (or nearest to) the pointer,
+  // `margin` metres clear of the corners.
+  function snapAC(ac, [x, z], margin = 0.6) {
     const room = roomAt([x, z]) || doc.rooms.find((r) => r.id === ac.room);
     if (!room) return;
     const [rx, rz, rw, rd] = room.rect;
@@ -927,8 +956,8 @@ export async function bootEditor(root) {
     const wall = options[0][0];
     ac.room = room.id;
     ac.wall = wall;
-    const cx = fix(clamp(round(x), rx + 0.6, rx + rw - 0.6));
-    const cz = fix(clamp(round(z), rz + 0.6, rz + rd - 0.6));
+    const cx = fix(clamp(round(x), rx + margin, rx + rw - margin));
+    const cz = fix(clamp(round(z), rz + margin, rz + rd - margin));
     ac.pos = wall === 'north' ? [cx, rz] : wall === 'south' ? [cx, fix(rz + rd)] : wall === 'west' ? [rx, cz] : [fix(rx + rw), cz];
   }
 
@@ -1026,6 +1055,7 @@ export async function bootEditor(root) {
       drag.riders = [
         ...doc.lights.filter((l) => l.room === item.id).map((o) => ({ o, pos: [...o.pos] })),
         ...doc.acs.filter((a) => a.room === item.id).map((o) => ({ o, pos: [...o.pos] })),
+        ...doc.cameras.filter((c) => c.room === item.id).map((o) => ({ o, pos: [...o.pos] })),
         ...doc.furniture.filter((f) => Array.isArray(f.pos) && here('furniture', f) && inside(f.pos)).map((o) => ({ o, pos: [...o.pos] })),
       ];
       drag.openings = doc.openings.filter((o) => here('opening', o) && inside(o.from) && inside(o.to)).map((o) => ({ o, from: [...o.from], to: [...o.to] }));
@@ -1117,6 +1147,8 @@ export async function bootEditor(root) {
       } else placeOpening(item, mid, len); // doors and windows slide along the walls, and jump to the nearest one
     } else if (drag.kind === 'ac') {
       snapAC(doc.acs[drag.index], [px, pz]);
+    } else if (drag.kind === 'camera') {
+      snapAC(doc.cameras[drag.index], [px, pz], 0.3);
     } else {
       const item = doc[KEYS[drag.kind]][drag.index];
       item.pos = [fix(drag.pos[0] + dx), fix(drag.pos[1] + dz)];
@@ -1367,6 +1399,20 @@ export async function bootEditor(root) {
         h('p.note', t('Dragging the unit on the plan snaps it to the nearest wall of its room.'))),
       links.deviceSection(item, 'ac', linkHooks),
       links.sensorSection(item, linkHooks));
+    } else if (kind === 'camera') {
+      head(item.name || item.id, t('id: {id}', { id: item.id }));
+      nodes.push(section(t('Camera'),
+        bind(t('Name'), text(), prop(item, 'name', '')),
+        row(bind(t('Room'), choice(doc.rooms.map((r) => [r.id, r.name || r.id])), { ...prop(item, 'room'), event: 'change' }),
+          bind(t('Mounted on wall'), choice(labelled(WALLS, WALL_LABEL)), { ...prop(item, 'wall', 'north'), event: 'change' }))),
+      section(t('Position, m'),
+        row(bind('X', number(), { ...at(item, 'pos', 0), parse: parseNum }), bind('Z', number(), { ...at(item, 'pos', 1), parse: parseNum })),
+        row(bind(t('Height (auto if empty)'), number(), { ...optional(item, 'y'), parse: optNum }),
+          bind(t('Angle of view, °'), number(5), { ...prop(item, 'fov', 78), parse: parseNum })),
+        row(bind(t('Turn, °'), number(5), { ...prop(item, 'aim', 0), parse: parseNum }),
+          bind(t('Tilt down, °'), number(5), { ...prop(item, 'tilt', 28), parse: parseNum })),
+        h('p.note', t('Dragging the camera on the plan snaps it to the nearest wall of its room. Turn it left (+) or right (−) to aim it where you want.'))),
+      links.cameraSection(item, linkHooks));
     } else if (kind === 'furniture') {
       const stairs = item.type === 'stairs';
       head(label(FURNITURE_LABEL, item.type), stairs ? t('Up to the floor above') : t('Decoration only'));

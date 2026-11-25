@@ -99,6 +99,10 @@
     { "id": "bedroom.ac", "name": "Bedroom AC", "room": "bedroom", "wall": "north", "pos": [2.2, 3.4], "y": 2.25 }
   ],
 
+  "cameras": [
+    { "id": "living.camera", "name": "Living camera", "room": "living", "wall": "north", "pos": [5.65, 3.4], "aim": -38, "tilt": 30 }
+  ],
+
   "scenes": [
     { "id": "bright", "name": "Bright", "icon": "sun", "lights": { "*": { "on": true, "brightness": 1, "temp": 4200 } } },
     { "id": "cozy", "name": "Cozy", "icon": "sofa", "lights": { "*": { "on": false }, "living.floor": { "on": true }, "kitchen.pendant": { "on": true, "brightness": 0.45, "temp": 2400 }, "kitchen.strip": { "on": true, "brightness": 0.6 }, "hall.main": { "on": true, "brightness": 0.3 }, "bedroom.left": { "on": true }, "kids.main": { "on": true, "brightness": 0.5, "color": "#7b5cff" }, "landing.spots": { "on": true, "brightness": 0.4 } } },

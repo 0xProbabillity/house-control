@@ -224,6 +224,72 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Privacy - Photo Library Additions Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control sichert die Kamera-Schnappschüsse, die du aufnimmst, in Fotos."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το House Control αποθηκεύει στις Φωτογραφίες τα στιγμιότυπα κάμερας που τραβάτε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "House Control saves the camera snapshots you take to Photos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control guarda en Fotos las capturas de cámara que hagas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control enregistre dans Photos les instantanés de caméra que vous prenez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control salva in Foto le istantanee delle videocamere che scatti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Controlは、撮影したカメラのスナップショットを写真に保存します。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control сохраняет в Фото снимки с камер, которые вы делаете."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control, aldığınız kamera anlık görüntülerini Fotoğraflar’a kaydeder."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control 會將你拍下的攝影機快照儲存到「照片」。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -174,7 +174,7 @@ public enum ScanLayout {
         var levels = home["levels"] as? [[String: Any]] ?? []
         if levels.isEmpty { levels = [["id": "main", "name": "Ground floor"]] }
         var taken = Set<String>()
-        for key in ["rooms", "lights", "acs", "scenes"] {
+        for key in ["rooms", "lights", "acs", "cameras", "scenes"] {
             for entry in home[key] as? [[String: Any]] ?? [] { if let id = entry["id"] as? String { taken.insert(id) } }
         }
         let level = unique("floor\(levels.count + 1)", in: Set(levels.compactMap { $0["id"] as? String }))

@@ -12,7 +12,8 @@ export const LIGHT_KINDS = LIGHT_TYPES;
 // A lamp or an AC is real when it is linked to a device of a connected platform:
 // `link: { service, id }` (Home Assistant, Philips Hue, Homebridge, Apple Home) or, for Smart Life,
 // `tuya: { deviceId }`. An AC's `sensor: { service, id }` is a thermometer for its room.
-export const LINK_FIELDS = ['tuya', 'link', 'sensor'];
+// A camera may instead name its own stream: `stream: { url }` (HLS, MJPEG or a JPEG snapshot).
+export const LINK_FIELDS = ['tuya', 'link', 'sensor', 'stream'];
 
 export function linkOf(d) {
   if (d?.link?.service && d.link.id) return { service: d.link.service, id: d.link.id };
@@ -20,7 +21,10 @@ export function linkOf(d) {
   return null;
 }
 
-export const isLinked = (d) => Boolean(linkOf(d));
+/** A camera's own stream address, when it has one (an IP camera linked by its URL). */
+export const streamOf = (d) => (typeof d?.stream?.url === 'string' && /^https?:\/\//i.test(d.stream.url.trim()) ? d.stream.url.trim() : null);
+
+export const isLinked = (d) => Boolean(linkOf(d) || streamOf(d));
 
 /** The platforms House Control can link to, in the order the editor lists them. */
 export const SERVICES = {
@@ -75,7 +79,7 @@ function translateDemo(raw) {
   const plan = structuredClone(raw);
   const name = (item) => { if (item && typeof item.name === 'string') item.name = tc('demo', item.name); }; // l10n-dynamic
   name(plan);
-  for (const key of ['levels', 'rooms', 'lights', 'acs', 'scenes']) if (Array.isArray(plan[key])) plan[key].forEach(name);
+  for (const key of ['levels', 'rooms', 'lights', 'acs', 'cameras', 'scenes']) if (Array.isArray(plan[key])) plan[key].forEach(name);
   return plan;
 }
 
@@ -104,6 +108,8 @@ export async function loadConfig() {
 function need(cond, msg) {
   if (!cond) throw new ConfigError(msg);
 }
+
+const clampNum = (v, lo, hi, fallback) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback);
 
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 
@@ -183,6 +189,27 @@ export function normalize(raw) {
     return { ...a, name: a.name || a.id, y: a.y ?? 2.2, min: a.min ?? 16, max: a.max ?? 30, level: roomLevel.get(a.room) };
   });
 
+  // A camera hangs high on a wall of its room, looking into it: `aim` turns it left (+) or
+  // right (−) of straight ahead, `tilt` is how far it looks down, both in degrees. One that
+  // is not linked to a real camera is a demo camera: it shows the 3D model from where it hangs.
+  const cameras = (raw.cameras || []).map((c) => {
+    unique(c.id, t('A camera is missing an "id"'));
+    need(roomIds.has(c.room), t('Camera "{id}" refers to unknown room "{room}"', { id: c.id, room: c.room }));
+    need(isPoint(c.pos), t('Camera "{id}" needs "pos": [x, z]', { id: c.id }));
+    need(WALLS.includes(c.wall), t('Camera "{id}" needs "wall": one of {walls}', { id: c.id, walls: WALLS.join(', ') }));
+    const level = roomLevel.get(c.room);
+    const H = levels.find((l) => l.id === level).wallHeight;
+    return {
+      ...c,
+      name: c.name || c.id,
+      y: Math.min(c.y ?? H - 0.25, H - 0.08),
+      aim: clampNum(c.aim, -80, 80, 0),
+      tilt: clampNum(c.tilt, 5, 75, 28),
+      fov: clampNum(c.fov, 40, 110, 78),
+      level,
+    };
+  });
+
   const scenes = (raw.scenes || []).map((s) => {
     need(typeof s.id === 'string' && s.id, t('A scene is missing an "id"'));
     return { id: s.id, name: s.name || s.id, icon: s.icon || 'sun', lights: s.lights || {}, acs: s.acs || {}, toggle: s.toggle === true };
@@ -220,6 +247,7 @@ export function normalize(raw) {
     furniture,
     lights,
     acs,
+    cameras,
     scenes,
     bounds: all,
   };

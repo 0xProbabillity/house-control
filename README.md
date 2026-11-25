@@ -28,6 +28,10 @@
 - **Lights.** Tap to toggle, drag across a tile to dim, open a light for brightness, white temperature and colour.
 - **Air conditioners.** Power, target temperature, mode and fan speed, with the room temperature from a real sensor if you have one,
   and a timer that switches one off by itself.
+- **Cameras.** A camera on the wall of a room, with its live picture right in the panel: tap it for full screen,
+  snapshots, night vision, motion detection, recording, privacy mode and, for a camera that turns, arrows to aim
+  it. Cameras from Home Assistant and Smart Life, or any camera on your network by its own stream address (HLS,
+  MJPEG, JPEG). An unlinked camera is a demo camera that films the 3D model itself. See [Cameras](#cameras).
 - **Scenes.** One tap sets every light and AC — "Cozy", "Movie", "Night", or your own.
 - **A visual editor.** Draw the rooms, drop in furniture, place lamps and ACs, and link each one to a real device.
 - **Your devices, wherever they live.** Smart Life / Tuya, Home Assistant (and the thousands of brands it runs),
@@ -374,6 +378,22 @@ Apple Home devices itself. Why there is no Google Home or Alexa yet, and how to 
 [docs/connections.md](docs/connections.md). No hardware at hand? [`tools/lab`](tools/lab/README.md) has pretend
 versions of Home Assistant, a Hue Bridge, Homebridge and a HomeKit bridge.
 
+### Cameras
+
+**+ Camera** in the editor hangs one on the nearest wall of a room; **Turn** and **Tilt down** aim it, and the plan
+shows the wedge it sees. Until it is linked it is a **demo camera**: it films the 3D model from where it hangs, in
+colour while the room is lit and in night vision when it is dark, and lists the lamps and ACs switched in its room
+under **Activity**. To show a real one, pick it under **Real camera**:
+
+| Source | Picture | Switches |
+| --- | --- | --- |
+| **Home Assistant** (`camera.*`) | Live HLS stream when the camera has one, otherwise its snapshots, refreshed | On/off (privacy), motion detection |
+| **Smart Life / Tuya** (indoor and PTZ cameras) | Live HLS stream from Tuya's cloud | Privacy, night vision, motion, recording, flip, status light, pan and tilt |
+| **Stream address** (any IP camera) | An HLS playlist, an MJPEG stream or a JPEG snapshot URL on your network | — |
+
+Snapshots go to Photos (through the share sheet) on the iPhone and to `~/Pictures/House Control` on the Mac.
+Philips Hue, Homebridge and Apple Home cameras are not shown yet: their streams are not reachable from a web view.
+
 ## Privacy
 
 House Control talks to the platforms you connect — Tuya's servers for Smart Life, your own Home Assistant,
@@ -501,6 +521,8 @@ signed and notarized image locally instead; the script lists what it needs.
 - Apple Home devices are switched by the iPhone app only: macOS gives HomeKit to App Store apps only.
 - Smart Life devices are reached through Tuya's cloud, not over the local network, so they need an internet
   connection (Home Assistant and Hue work on your network alone).
+- Cameras from Apple Home (and Homebridge's camera plugins) are not shown yet; RTSP-only cameras need Home
+  Assistant (or another bridge) to turn their stream into HLS.
 - Infrared air conditioners are one-way: the app shows what was last sent, not what the unit is doing.
 
 ## Support the project

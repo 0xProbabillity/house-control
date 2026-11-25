@@ -8,6 +8,7 @@ import { buildHouse } from './house.js';
 import { buildFurniture } from './furniture.js';
 import { LightUnit } from './lights.js';
 import { ACUnit } from './ac.js';
+import { CameraUnit, verticalFov } from './camera.js';
 
 export const STAGE_BG = '#0a0e1a';
 
@@ -107,15 +108,22 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
     acs.set(cfg.id, unit);
     floors.get(cfg.level).group.add(unit.group);
   }
+  const cameras = new Map();
+  for (const cfg of config.cameras || []) {
+    const unit = new CameraUnit(cfg);
+    cameras.set(cfg.id, unit);
+    floors.get(cfg.level).group.add(unit.group);
+  }
   let hitTargets = [];
 
   // The floors above the one on show are lifted off; the ones under it stay, unlit, as its base.
   function showLevel() {
     for (const [id, { group }] of floors) group.visible = levelById.get(id).elevation <= level.elevation;
-    for (const unit of [...lights.values(), ...acs.values()]) unit.group.visible = unit.cfg.level === level.id;
+    for (const unit of [...lights.values(), ...acs.values(), ...cameras.values()]) unit.group.visible = unit.cfg.level === level.id;
     hitTargets = [
       ...[...lights.values()].filter((u) => u.group.visible).map((u) => u.hit),
       ...[...acs.values()].filter((u) => u.group.visible).map((u) => u.hit),
+      ...[...cameras.values()].filter((u) => u.group.visible).map((u) => u.hit),
       ...floors.get(level.id).house.floors,
     ];
     assignShadows();
@@ -218,6 +226,14 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
       const r = config.rooms.find((x) => x.id === f.id);
       box = new THREE.Box3(new THREE.Vector3(r.x, y, r.z), new THREE.Vector3(r.x + r.w, y + H * 0.75, r.z + r.d));
       fill = 0.84;
+    } else if (f?.kind === 'camera') {
+      // The camera and the part of its room it looks at.
+      const unit = cameras.get(f.id);
+      const p = unit.group.getWorldPosition(new THREE.Vector3());
+      const out = new THREE.Vector3(0, 0, 1).applyQuaternion(unit.group.quaternion);
+      box = new THREE.Box3().setFromCenterAndSize(
+        new THREE.Vector3(p.x + out.x * 1.5, y + 1.1, p.z + out.z * 1.5), new THREE.Vector3(3.8, 2.6, 3.8));
+      fill = 0.9;
     } else if (f?.kind === 'ac') {
       const unit = acs.get(f.id);
       const p = unit.group.getWorldPosition(new THREE.Vector3());
@@ -260,7 +276,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
 
   // The person moved the camera: remember it, so it is still there after a room or a device.
   function userMoved() {
-    if (rig.focus?.kind !== 'ac') { home.az = rig.goal.az; home.el = rig.goal.el; }
+    if (rig.focus?.kind !== 'ac' && rig.focus?.kind !== 'camera') { home.az = rig.goal.az; home.el = rig.goal.el; }
     if (!rig.focus) { home.zoom = rig.zoom; home.pan.copy(rig.pan); }
     reportView();
   }
@@ -305,12 +321,14 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
       unit.apply(store.state.lights[id], { ...opts, delay: opts.stagger ? 0.25 + i++ * 0.06 : 0 });
     }
     for (const [id, unit] of acs) unit.apply(store.state.acs[id], opts);
+    for (const [id, unit] of cameras) unit.apply(store.state.cameras[id], opts);
     wake();
   }
 
   const unsubscribe = store.on((change) => {
-    if (change.type === 'tick') return;
-    if (change.type === 'light') lights.get(change.id).apply(store.state.lights[change.id]);
+    if (change.type === 'tick' || change.type === 'event') return;
+    if (change.type === 'camera') cameras.get(change.id)?.apply(store.state.cameras[change.id]);
+    else if (change.type === 'light') lights.get(change.id).apply(store.state.lights[change.id]);
     else if (change.type === 'ac') acs.get(change.id).apply(store.state.acs[change.id]);
     else syncAll();
     wake();
@@ -335,7 +353,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
   }
 
   function unitOf(t) {
-    return t?.kind === 'light' ? lights.get(t.id) : t?.kind === 'ac' ? acs.get(t.id) : null;
+    return t?.kind === 'light' ? lights.get(t.id) : t?.kind === 'ac' ? acs.get(t.id) : t?.kind === 'camera' ? cameras.get(t.id) : null;
   }
 
   function screenAnchor(t) {
@@ -525,6 +543,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
     active = updateWalls(dt) || active;
     for (const unit of lights.values()) active = unit.update(dt) || active;
     for (const unit of acs.values()) active = unit.update(dt) || active;
+    for (const unit of cameras.values()) active = unit.update(dt) || active;
     if (shadowFrames > 0 || (!active && (wallsMoved || Math.abs(rig.az - shadowAz) > 1))) {
       if (shadowFrames > 0 || wallsMoved) for (const shadow of lampShadows) shadow.needsUpdate = true;
       renderer.shadowMap.needsUpdate = true;
@@ -559,9 +578,63 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
     wake(3);
   }
 
+  /* ---------- what a demo camera sees ---------- */
+
+  // A demo camera films the model itself: the scene is drawn from its lens into a small
+  // off-screen target, tone-mapped like the stage, and read back for the page to draw on.
+  const feedCam = new THREE.PerspectiveCamera(50, 16 / 9, 0.05, 40);
+  const feedOutput = new OutputPass();
+  const feed = { w: 0, h: 0, hdr: null, ldr: null, pixels: null };
+
+  function feedTargets(w, h) {
+    if (feed.w === w && feed.h === h) return;
+    feed.hdr?.dispose();
+    feed.ldr?.dispose();
+    feed.w = w;
+    feed.h = h;
+    feed.hdr = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType });
+    feed.ldr = new THREE.WebGLRenderTarget(w, h);
+    feed.pixels = new Uint8Array(w * h * 4);
+  }
+
+  // Draws what camera `id` sees into `out` (RGBA, `w`×`h`, top row first). Its floor is shown
+  // for the moment, whichever one the stage shows. Returns false for an unknown camera.
+  function renderFeed(id, out, w, h) {
+    const unit = cameras.get(id);
+    if (!unit) return false;
+    feedTargets(w, h);
+    unit.lens(feedCam);
+    feedCam.aspect = w / h;
+    feedCam.fov = verticalFov(unit.cfg.fov, w / h);
+    feedCam.updateProjectionMatrix();
+    const camLevel = levelById.get(unit.cfg.level);
+    const shown = new Map();
+    const show = (obj, on) => { shown.set(obj, obj.visible); obj.visible = on; };
+    if (camLevel !== level) {
+      for (const [lid, { group }] of floors) show(group, levelById.get(lid).elevation <= camLevel.elevation);
+      for (const u of [...lights.values(), ...acs.values(), ...cameras.values()]) show(u.group, u.cfg.level === camLevel.id);
+    }
+    for (const u of cameras.values()) show(u.cone, false);
+    const before = renderer.getRenderTarget();
+    renderer.setRenderTarget(feed.hdr);
+    renderer.clear();
+    renderer.render(scene, feedCam);
+    feedOutput.renderToScreen = false;
+    feedOutput.render(renderer, feed.ldr, feed.hdr);
+    renderer.readRenderTargetPixels(feed.ldr, 0, 0, w, h, feed.pixels);
+    renderer.setRenderTarget(before);
+    for (const [obj, visible] of shown) obj.visible = visible;
+    // WebGL's rows run bottom up.
+    const row = w * 4;
+    for (let y = 0; y < h; y++) out.set(feed.pixels.subarray((h - 1 - y) * row, (h - y) * row), y * row);
+    return true;
+  }
+
   const world = {
     lights,
     acs,
+    cameras,
+    renderFeed,
 
     setInsets(top, bottom) { topInset = top; bottomInset = bottom; resize(); },
     resize,
@@ -589,8 +662,9 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
       rig.zoom = next ? 1 : home.zoom;
       if (next) rig.pan.set(0, 0, 0);
       else rig.pan.copy(home.pan);
-      rig.goal.az = nearestAz(next?.kind === 'ac' ? acView(acs.get(next.id).cfg) : home.az, rig.goal.az);
-      rig.goal.el = next?.kind === 'ac' ? 30 : home.el;
+      rig.goal.az = nearestAz(next?.kind === 'ac' ? acView(acs.get(next.id).cfg) : next?.kind === 'camera' ? acView(cameras.get(next.id).cfg) : home.az, rig.goal.az);
+      rig.goal.el = next?.kind === 'ac' ? 30 : next?.kind === 'camera' ? 36 : home.el;
+      for (const [id, unit] of cameras) unit.showCone(next?.kind === 'camera' && next.id === id);
       frameGoal();
       reportView();
       wake();
@@ -604,8 +678,9 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
       home.pan.set(0, 0, 0);
       rig.zoom = 1;
       rig.pan.set(0, 0, 0);
-      rig.goal.az = nearestAz(rig.focus?.kind === 'ac' ? acView(acs.get(rig.focus.id).cfg) : baseAz, rig.goal.az);
-      rig.goal.el = rig.focus?.kind === 'ac' ? 30 : baseEl;
+      const unit = rig.focus?.kind === 'ac' ? acs.get(rig.focus.id) : rig.focus?.kind === 'camera' ? cameras.get(rig.focus.id) : null;
+      rig.goal.az = nearestAz(unit ? acView(unit.cfg) : baseAz, rig.goal.az);
+      rig.goal.el = rig.focus?.kind === 'ac' ? 30 : rig.focus?.kind === 'camera' ? 36 : baseEl;
       frameGoal();
       reportView();
       wake();
@@ -617,6 +692,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
       for (const unit of lights.values()) { unit.level = 0; unit.write(); }
       for (const unit of acs.values()) unit.power = 0;
       syncAll({ stagger: true });
+      for (const [id, unit] of cameras) unit.apply(store.state.cameras[id], { instant: true });
       frameGoal();
       rig.az = rig.goal.az - 16;
       rig.el = rig.goal.el + 9;
@@ -638,6 +714,9 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
       raf = 0;
       composer.dispose();
       target.dispose();
+      feed.hdr?.dispose();
+      feed.ldr?.dispose();
+      feedOutput.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },
@@ -649,6 +728,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
         updateWalls(0.05);
         for (const unit of lights.values()) unit.update(0.05);
         for (const unit of acs.values()) unit.update(0.05);
+        for (const unit of cameras.values()) unit.update(0.05);
       }
       for (const shadow of lampShadows) shadow.needsUpdate = true;
       renderer.shadowMap.needsUpdate = true;
@@ -662,7 +742,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
   // The floor a room, a lamp or an AC is on.
   function levelOf(t) {
     if (t.kind === 'room') return config.rooms.find((r) => r.id === t.id)?.level;
-    return (t.kind === 'ac' ? acs : lights).get(t.id)?.cfg.level;
+    return (t.kind === 'ac' ? acs : t.kind === 'camera' ? cameras : lights).get(t.id)?.cfg.level;
   }
 
   syncAll({ instant: true });

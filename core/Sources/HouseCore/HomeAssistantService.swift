@@ -3,9 +3,10 @@ import Foundation
 /// A Home Assistant server on the local network (or anywhere it is reachable), through its
 /// REST API with a long-lived access token. Lights and switches become lamps, `climate`
 /// entities become air conditioners and temperature sensors can stand in for an AC's room
-/// reading. A WebSocket subscription tells the hub the moment something changes.
+/// reading, `camera` entities show their snapshots and live stream (HLS). A WebSocket
+/// subscription tells the hub the moment something changes.
 @MainActor
-public final class HomeAssistantService: DeviceService {
+public final class HomeAssistantService: DeviceService, CameraSource {
     public let id = "homeassistant"
     public let title = "Home Assistant"
     public var onChange: (() -> Void)?
@@ -175,6 +176,10 @@ public final class HomeAssistantService: DeviceService {
                 device.range = (max(lo, 10), min(hi, 32))
             }
             device.detail = "climate · " + (attributes["hvac_modes"] as? [String] ?? []).joined(separator: ", ")
+        case "camera":
+            device = ServiceDevice(id: id, name: name, kind: .camera)
+            device.detail = (["camera"] + [attributes["brand"] as? String, attributes["model_name"] as? String]
+                .compactMap { $0 }.filter { !$0.isEmpty }).joined(separator: " · ")
         case "sensor":
             guard isTemperature(attributes) else { return nil }
             device = ServiceDevice(id: id, name: name, kind: .sensor)
@@ -214,7 +219,10 @@ public final class HomeAssistantService: DeviceService {
         let value = state["state"] as? String ?? ""
         let attributes = state["attributes"] as? [String: Any] ?? [:]
         var reading = DeviceReading(online: !["unavailable", "unknown"].contains(value))
-        guard reading.online else { return reading }
+        guard reading.online else {
+            if id.hasPrefix("camera.") { reading.camera = ["online": false] }
+            return reading
+        }
 
         if id.hasPrefix("light.") || id.hasPrefix("switch.") {
             var light: [String: Any] = ["on": value == "on"]
@@ -258,6 +266,24 @@ public final class HomeAssistantService: DeviceService {
                 "swing": swings.contains("off") && swings.count > 1,
                 "sleep": presets.contains("sleep"), "eco": presets.contains("eco"),
             ]
+        } else if id.hasPrefix("camera.") {
+            let features = (attributes["supported_features"] as? NSNumber)?.intValue ?? 0
+            var camera: [String: Any] = ["online": true]
+            // A camera switched off is "idle", as is one that is on but not streaming right now:
+            // whether it is on cannot be read, so the panel keeps what it last asked for. Only an
+            // integration that says "off" outright is taken at its word.
+            if value == "off" { camera["on"] = false }
+            camera["record"] = value == "recording"
+            // The attribute is there only while motion detection is on.
+            camera["motion"] = attributes["motion_detection"] as? Bool == true
+            reading.camera = camera
+            reading.cameraFeatures = [
+                "privacy": features & 1 != 0, // CameraEntityFeature.ON_OFF
+                "motion": true,
+                "record": false, "night": false, "flip": false, "led": false, "ptz": false,
+                "snapshot": true,
+                "stream": features & 2 != 0, // CameraEntityFeature.STREAM
+            ]
         } else if id.hasPrefix("sensor."), let t = Double(value) {
             reading.temperature = (attributes["unit_of_measurement"] as? String) == "°F" ? (t - 32) * 5 / 9 : t
         }
@@ -281,6 +307,14 @@ public final class HomeAssistantService: DeviceService {
         if domain == "switch" {
             guard let on = patch["on"] as? Bool else { return [] }
             return [call(on ? "turn_on" : "turn_off")]
+        }
+        if domain == "camera" {
+            var out: [Call] = []
+            if let on = patch["on"] as? Bool { out.append(call(on ? "turn_on" : "turn_off")) }
+            if let motion = patch["motion"] as? Bool {
+                out.append(call(motion ? "enable_motion_detection" : "disable_motion_detection"))
+            }
+            return out
         }
         if domain == "light" {
             if patch["on"] as? Bool == false { return [call("turn_off")] }
@@ -320,11 +354,61 @@ public final class HomeAssistantService: DeviceService {
         return out
     }
 
+    // MARK: - Cameras
+
+    /// The camera's picture right now (`/api/camera_proxy`), as JPEG.
+    public func cameraSnapshot(_ id: String) async throws -> Data {
+        guard id.hasPrefix("camera.") else { throw ServiceFailure("\(id) is not a camera") }
+        guard let data = try await request("GET", "/api/camera_proxy/\(id)", data: true) as? Data, !data.isEmpty else {
+            throw ServiceFailure("Home Assistant sent no picture for \(id)")
+        }
+        return data
+    }
+
+    /// An HLS stream of the camera, asked for over the WebSocket API (`camera/stream`). The
+    /// address it gives carries its own short-lived token, so the page can play it as it is.
+    public func cameraStream(_ id: String) async throws -> CameraStream? {
+        guard let config, var parts = URLComponents(string: config.url + "/api/websocket") else { return nil }
+        parts.scheme = parts.scheme == "https" ? "wss" : "ws"
+        guard let url = parts.url else { return nil }
+        let task = session.webSocketTask(with: url)
+        task.resume()
+        defer { task.cancel(with: .goingAway, reason: nil) }
+        func receive() async throws -> [String: Any] {
+            let message = try await task.receive()
+            guard case .string(let text) = message,
+                  let json = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else { return [:] }
+            return json
+        }
+        _ = try await receive() // auth_required
+        try await task.send(.string(Self.json(["type": "auth", "access_token": config.token])))
+        let auth = try await receive()
+        guard auth["type"] as? String == "auth_ok" else {
+            throw ServiceFailure("Home Assistant refused the token. Create a new long-lived access token and connect again.")
+        }
+        try await task.send(.string(Self.json(["id": 1, "type": "camera/stream", "entity_id": id, "format": "hls"])))
+        for _ in 0..<20 {
+            let answer = try await receive()
+            guard answer["id"] as? Int == 1 else { continue }
+            guard answer["success"] as? Bool == true, let result = answer["result"] as? [String: Any],
+                  let path = result["url"] as? String else {
+                // No stream for this camera (no `stream` integration, or the camera cannot): stills only.
+                return nil
+            }
+            return CameraStream(kind: "hls", url: Self.absolute(path, base: config.url))
+        }
+        return nil
+    }
+
+    static func absolute(_ path: String, base: String) -> String {
+        path.hasPrefix("http://") || path.hasPrefix("https://") ? path : base + (path.hasPrefix("/") ? "" : "/") + path
+    }
+
     // MARK: - HTTP
 
     @discardableResult
     private func request(_ method: String, _ path: String, body: [String: Any]? = nil,
-                         raw: Bool = false, config: Config? = nil) async throws -> Any? {
+                         raw: Bool = false, data wantsData: Bool = false, config: Config? = nil) async throws -> Any? {
         guard let config = config ?? self.config, let url = URL(string: config.url + path) else {
             throw ServiceFailure("Connect Home Assistant first")
         }
@@ -350,6 +434,7 @@ public final class HomeAssistantService: DeviceService {
             let text = String(data: data, encoding: .utf8)?.prefix(200) ?? ""
             throw ServiceFailure("Home Assistant answered \(status) \(text)")
         }
+        if wantsData { return data }
         if raw { return String(data: data, encoding: .utf8) }
         return data.isEmpty ? nil : try? JSONSerialization.jsonObject(with: data)
     }

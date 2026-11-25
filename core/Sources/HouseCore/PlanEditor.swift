@@ -181,7 +181,7 @@ public struct PlanEditor {
 
     private var allIds: Set<String> {
         var ids = Set<String>()
-        for key in ["rooms", "lights", "acs", "scenes"] {
+        for key in ["rooms", "lights", "acs", "cameras", "scenes"] {
             for entry in plan[key] as? [[String: Any]] ?? [] { if let id = entry["id"] as? String { ids.insert(id) } }
         }
         return ids

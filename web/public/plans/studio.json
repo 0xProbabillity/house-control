@@ -50,6 +50,10 @@
     { "id": "main.ac", "name": "Studio AC", "room": "main", "wall": "north", "pos": [1.2, 0], "y": 2.3 }
   ],
 
+  "cameras": [
+    { "id": "main.camera", "name": "Studio camera", "room": "main", "wall": "north", "pos": [5.85, 0], "aim": -38, "tilt": 30 }
+  ],
+
   "scenes": [
     { "id": "bright", "name": "Bright", "icon": "sun",  "lights": { "*": { "on": true, "brightness": 1, "temp": 4200 } } },
     { "id": "work",   "name": "Work",   "icon": "table",

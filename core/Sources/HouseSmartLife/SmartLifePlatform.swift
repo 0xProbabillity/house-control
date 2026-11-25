@@ -44,6 +44,23 @@ public final class SmartLifePlatform: LinkedCloud {
         // The first command to a device may arrive before anything is known about it.
         await cloud.prepare(deviceId)
         let codes = cloud.knownCodes[deviceId] ?? []
+        if kind == "camera" {
+            let commands = TuyaMapper.cameraCommands(patch: patch, codes: codes)
+            guard !commands.isEmpty else { return }
+            do {
+                try await cloud.send(commands, to: deviceId)
+                log.write("\(id) \(EventLog.describe(commands)) → ok")
+            } catch {
+                log.write("\(id) \(EventLog.describe(commands)) → \(error.localizedDescription)")
+                throw error
+            }
+            // A turn is a press: the camera moves until it is told to stop.
+            if patch["ptz"] != nil, codes.isEmpty || codes.contains("ptz_stop") {
+                try? await Task.sleep(nanoseconds: 450_000_000)
+                try? await cloud.send([["code": "ptz_stop", "value": true]], to: deviceId)
+            }
+            return
+        }
         let send: ([[String: Any]]) async throws -> Void = { commands in
             guard !commands.isEmpty else { return }
             do {
@@ -77,8 +94,15 @@ public final class SmartLifePlatform: LinkedCloud {
         var lights: [String: Any] = [:]
         var acs: [String: Any] = [:]
         var features: [String: Any] = [:]
+        var cameras: [String: Any] = [:]
+        var cameraFeatures: [String: Any] = [:]
         for (id, entry) in entries {
             guard let deviceId = entry.link["deviceId"] as? String else { continue }
+            if entry.kind == "camera" {
+                cameraFeatures[id] = TuyaMapper.cameraFeatures(codes: cloud.knownCodes[deviceId] ?? [])
+                if let dps = status[deviceId] { cameras[id] = TuyaMapper.cameraState(from: dps).merging(["online": true]) { a, _ in a } }
+                continue
+            }
             // A learned IR key has no reported power state; retain the last command.
             if entry.link["sceneSwitch"] != nil { continue }
             if entry.kind == "ac", let known = TuyaMapper.acFeatures(codes: cloud.knownCodes[deviceId] ?? [],
@@ -98,7 +122,14 @@ public final class SmartLifePlatform: LinkedCloud {
             }
             if !state.isEmpty { acs[id] = state }
         }
-        return ["lights": lights, "acs": acs, "features": features]
+        return ["lights": lights, "acs": acs, "features": features, "cameras": cameras, "cameraFeatures": cameraFeatures]
+    }
+
+    /// A Smart Life camera's live stream, HLS (what WebKit plays).
+    public func cameraStream(deviceId: String) async throws -> CameraStream? {
+        guard let cloud = active else { return nil }
+        guard let url = try await cloud.streamURL(deviceId, type: "hls"), !url.isEmpty else { return nil }
+        return CameraStream(kind: "hls", url: url)
     }
 
     public func devices() async throws -> [[String: Any]] {
@@ -116,7 +147,9 @@ public final class SmartLifePlatform: LinkedCloud {
         let codes = Set(d["codes"] as? [String] ?? [])
         let category = d["category"] as? String ?? ""
         let kind: DeviceKind
-        if ["kt", "ktkzq", "infrared_ac"].contains(category) || TuyaMapper.isInfraredAC(codes) || codes.contains("temp_set") {
+        if TuyaMapper.isCamera(category: category, codes: codes) {
+            kind = .camera
+        } else if ["kt", "ktkzq", "infrared_ac"].contains(category) || TuyaMapper.isInfraredAC(codes) || codes.contains("temp_set") {
             kind = .ac
         } else if ["wsdcg", "wk", "wnykq"].contains(category) || (codes.contains("temp_current") && !codes.contains("switch_led")) {
             kind = .sensor

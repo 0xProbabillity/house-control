@@ -14,6 +14,8 @@ protocol DeviceCloud: AnyObject {
     func send(_ commands: [[String: Any]], to deviceId: String) async throws
     /// Makes sure the device's functions are known before the first command is built.
     func prepare(_ deviceId: String) async
+    /// A camera's live stream address of the given type ("hls"), or nil.
+    func streamURL(_ deviceId: String, type: String) async throws -> String?
 }
 
 extension TuyaService: DeviceCloud {
@@ -200,6 +202,13 @@ final class SmartLifeService: DeviceCloud {
     func send(_ commands: [[String: Any]], to deviceId: String) async throws {
         guard !commands.isEmpty else { return }
         _ = try await request("POST", "/v1.1/m/thing/\(deviceId)/commands", body: ["commands": commands])
+    }
+
+    /// A camera's live stream address, as the device-sharing SDK asks for it
+    /// (`get_device_stream_allocate`).
+    func streamURL(_ deviceId: String, type: String) async throws -> String? {
+        let result = try await request("POST", "/v1.0/m/ipc/\(deviceId)/stream/actions/allocate", body: ["type": type])
+        return (result as? [String: Any])?["url"] as? String ?? (result as? String)
     }
 
     /// DIY IR keys are not standard device data points. Smart Life Tap-to-Run

@@ -469,6 +469,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         editor?.show()
     }
 
+    /// A camera snapshot taken in the panel, kept in ~/Pictures/House Control.
+    private func saveSnapshot(_ dataURL: String, name: String) {
+        guard let comma = dataURL.firstIndex(of: ","),
+              let data = Data(base64Encoded: String(dataURL[dataURL.index(after: comma)...])) else { return }
+        let folder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Pictures/House Control", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let safe = name.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: ".")
+        try? data.write(to: folder.appendingPathComponent(safe), options: .atomic)
+    }
+
     private func alert(_ title: String, _ text: String) {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
@@ -498,6 +508,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             for other in [panel.host, island?.host] where other !== host { other?.call("adopt", state) }
         case "command":
             hub.command(message) { [weak host] in host?.reply(to: message, $0) }
+        case "camera.snapshot":
+            let id = message["id"] as? String ?? ""
+            Task { @MainActor [weak host] in
+                do {
+                    let jpeg = try await self.hub.cameraSnapshot(appId: id)
+                    host?.reply(to: message, ["image": "data:image/jpeg;base64," + jpeg.base64EncodedString()])
+                } catch {
+                    host?.reply(to: message, ["error": error.localizedDescription])
+                }
+            }
+        case "camera.stream":
+            let id = message["id"] as? String ?? ""
+            Task { @MainActor [weak host] in
+                do {
+                    host?.reply(to: message, try await self.hub.cameraStream(appId: id)?.dictionary ?? [:])
+                } catch {
+                    host?.reply(to: message, ["error": error.localizedDescription])
+                }
+            }
+        case "saveImage":
+            saveSnapshot(message["image"] as? String ?? "", name: message["name"] as? String ?? "Snapshot.jpg")
         case "widgets":
             if host === panel.host { widgets.publish(message) }
         case "close":

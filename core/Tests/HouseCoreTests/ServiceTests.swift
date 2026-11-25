@@ -213,6 +213,57 @@ final class ServiceTests: XCTestCase {
 
     // MARK: - Hub routing
 
+    // MARK: - Cameras
+
+    func testHomeAssistantCamerasAreListedAndRead() {
+        let state: [String: Any] = ["entity_id": "camera.porch", "state": "recording",
+                                    "attributes": ["friendly_name": "Porch", "brand": "Reolink", "model_name": "E1",
+                                                   "supported_features": 3, "motion_detection": true]]
+        let device = HomeAssistantService.device(from: state)
+        XCTAssertEqual(device?.kind, .camera)
+        XCTAssertEqual(device?.detail, "camera · Reolink · E1")
+        let reading = HomeAssistantService.reading(from: state)
+        XCTAssertNil(reading.camera?["on"], "an HA camera's power cannot be read from its state")
+        XCTAssertEqual(reading.camera?["record"] as? Bool, true)
+        XCTAssertEqual(reading.camera?["motion"] as? Bool, true)
+        XCTAssertEqual(reading.cameraFeatures?["privacy"] as? Bool, true)
+        XCTAssertEqual(reading.cameraFeatures?["motion"] as? Bool, true)
+        XCTAssertEqual(reading.cameraFeatures?["stream"] as? Bool, true)
+        XCTAssertEqual(reading.cameraFeatures?["night"] as? Bool, false)
+
+        XCTAssertEqual(HomeAssistantService.reading(from: ["entity_id": "camera.porch", "state": "idle", "attributes": [:]]).camera?["motion"] as? Bool, false)
+        let gone = HomeAssistantService.reading(from: ["entity_id": "camera.porch", "state": "unavailable", "attributes": [:]])
+        XCTAssertEqual(gone.camera?["online"] as? Bool, false)
+
+        let calls = HomeAssistantService.calls(for: "camera.porch", patch: ["on": false, "motion": true], state: [:], fans: [:], modes: [:])
+        XCTAssertEqual(calls.map(\.service), ["turn_off", "enable_motion_detection"])
+        XCTAssertEqual(calls.first?.domain, "camera")
+        XCTAssertEqual(HomeAssistantService.absolute("/api/hls/abc/master_playlist.m3u8", base: "http://ha.local:8123"),
+                       "http://ha.local:8123/api/hls/abc/master_playlist.m3u8")
+    }
+
+    func testHubReadsAndAsksLinkedCameras() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let fake = FakeService()
+        let hub = DeviceHub(directory: dir, secret: { _ in MemorySecretStore() }, homeKit: fake)
+        hub.setLinks(from: ["cameras": [["id": "cam", "link": ["service": "homekit", "id": "C1"]], ["id": "demo"]]])
+        XCTAssertTrue(hub.canPoll)
+        XCTAssertEqual(fake.watched, ["C1"])
+        let update = await hub.poll()
+        XCTAssertEqual((update?["cameras"] as? [String: Any])?["cam"] as? [String: Any] as NSDictionary?, ["on": false, "online": true])
+        XCTAssertEqual(((update?["cameraFeatures"] as? [String: Any])?["cam"] as? [String: Any])?["privacy"] as? Bool, true)
+        let still = try await hub.cameraSnapshot(appId: "cam")
+        XCTAssertEqual(still, Data([0xFF, 0xD8]))
+        let stream = try await hub.cameraStream(appId: "cam")
+        XCTAssertEqual(stream?.url, "https://example.com/C1.m3u8")
+        do {
+            _ = try await hub.cameraSnapshot(appId: "demo")
+            XCTFail("a demo camera has no platform to ask")
+        } catch {}
+    }
+
     func testHubRoutesLinkedDevicesToTheirPlatform() async {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -355,7 +406,7 @@ final class ServiceTests: XCTestCase {
 
 /// A platform that answers from memory.
 @MainActor
-private final class FakeService: DeviceService {
+private final class FakeService: DeviceService, CameraSource {
     let id = "homekit"
     let title = "Fake"
     var onChange: (() -> Void)?
@@ -371,8 +422,11 @@ private final class FakeService: DeviceService {
             "L1": DeviceReading(light: ["on": true, "brightness": 0.5]),
             "A1": DeviceReading(ac: ["on": true, "target": 23.0, "roomTemp": 26.0], features: ["modes": ["cool"]]),
             "S1": DeviceReading(temperature: 19.5),
+            "C1": DeviceReading(camera: ["on": false, "online": true], cameraFeatures: ["privacy": true]),
         ].filter { ids.contains($0.key) }
     }
+    func cameraSnapshot(_ id: String) async throws -> Data { Data([0xFF, 0xD8]) }
+    func cameraStream(_ id: String) async throws -> CameraStream? { CameraStream(kind: "hls", url: "https://example.com/\(id).m3u8") }
     func send(kind: DeviceKind, id: String, patch: [String: Any], state: [String: Any]) async throws {
         if failNext { failNext = false; throw ServiceFailure("nope") }
         sent.append((kind, id, patch))

@@ -37,7 +37,7 @@ public extension DeviceService {
 }
 
 public enum DeviceKind: String {
-    case light, ac, sensor
+    case light, ac, sensor, camera
 
     /// A lamp the panel shows as on, given a new brightness or colour, is switched on as well:
     /// the real one may be off (switched off elsewhere since the last read), and some
@@ -87,16 +87,46 @@ public struct DeviceReading {
     public var features: [String: Any]?
     /// A temperature sensor's reading in °C.
     public var temperature: Double?
+    /// A camera's switches in the panel's terms: `on` (false is privacy mode), `motion`, `record`,
+    /// `night` ("auto", "on", "off"), `flip`, `led`.
+    public var camera: [String: Any]?
+    /// What a camera can do: `privacy`, `motion`, `record`, `night`, `flip`, `led`, `ptz`, `snapshot`.
+    public var cameraFeatures: [String: Any]?
     public var online = true
 
     public init(light: [String: Any]? = nil, ac: [String: Any]? = nil, features: [String: Any]? = nil,
-                temperature: Double? = nil, online: Bool = true) {
+                temperature: Double? = nil, camera: [String: Any]? = nil, cameraFeatures: [String: Any]? = nil,
+                online: Bool = true) {
         self.light = light
         self.ac = ac
         self.features = features
         self.temperature = temperature
+        self.camera = camera
+        self.cameraFeatures = cameraFeatures
         self.online = online
     }
+}
+
+/// Where a camera's live picture can be played from: an address the page loads itself.
+public struct CameraStream {
+    /// "hls" (a playlist for a <video>), "mjpeg" or "jpeg".
+    public var kind: String
+    public var url: String
+
+    public init(kind: String, url: String) {
+        self.kind = kind
+        self.url = url
+    }
+
+    public var dictionary: [String: Any] { ["kind": kind, "url": url] }
+}
+
+/// A platform whose devices include cameras (Home Assistant). Snapshots come back as JPEG.
+@MainActor
+public protocol CameraSource: AnyObject {
+    func cameraSnapshot(_ id: String) async throws -> Data
+    /// A live stream the page can play, or nil when the camera has none.
+    func cameraStream(_ id: String) async throws -> CameraStream?
 }
 
 public struct ServiceFailure: LocalizedError {

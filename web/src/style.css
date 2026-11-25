@@ -1007,3 +1007,130 @@ html.ios .card.relayout .panel:not(.hidden), html.ios .card.relayout .sheet:not(
     animation-duration: 1ms !important; transition-duration: 1ms !important;
   }
 }
+
+/* ---------- cameras ---------- */
+
+/* A camera's picture: a tile's thumbnail, the sheet's live view and full screen. */
+.cam-view {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: radial-gradient(120% 120% at 50% 40%, #1a2234 0%, #07090f 70%);
+  isolation: isolate;
+}
+.cam-picture, .cam-picture > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cam-picture > * { display: block; object-fit: cover; }
+.cam-view.covered .cam-picture { opacity: 0.25; filter: blur(6px) saturate(0.4); transition: opacity 300ms, filter 300ms; }
+.cam-badges { position: absolute; left: 8px; top: 8px; display: flex; gap: 5px; z-index: 2; pointer-events: none; }
+.cam-badge {
+  height: 18px; padding: 0 6px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 9.5px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #fff; background: rgba(8, 12, 20, 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.cam-badge.on-air i { width: 6px; height: 6px; border-radius: 50%; background: #ff4157; box-shadow: 0 0 6px #ff4157; animation: cam-blink 1.4s ease-in-out infinite; }
+@keyframes cam-blink { 50% { opacity: 0.25; } }
+.cam-cover {
+  position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 10px; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.35;
+}
+.cam-cover[hidden] { display: none; }
+.cam-cover-icon { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); color: var(--text); }
+.cam-cover-icon.privacy { color: #9fb4d8; }
+.cam-cover-icon.error, .cam-cover-icon.offline { color: #ffb4a8; }
+.cam-cover-icon.loading .icon { animation: cam-spin 1s linear infinite; }
+@keyframes cam-spin { to { transform: rotate(360deg); } }
+.cam-cover-btn {
+  margin-top: 2px; height: 32px; padding: 0 14px; border-radius: 11px; font-size: 12.5px; font-weight: 650;
+  color: #fff; background: var(--accent); box-shadow: 0 8px 20px -10px var(--accent);
+}
+
+/* The tile: a picture and the camera's name beside it, a whole row wide. */
+.tile.camera { grid-column: 1 / -1; height: 92px; padding: 0 12px 0 8px; cursor: pointer; --c: #4fa8ff; }
+.tile.camera.on { background: var(--glass); border-color: var(--line); box-shadow: none; }
+@media (hover: hover) { .tile.camera:hover { background: var(--glass-hi); } }
+.tile.camera:active { transform: scale(0.98); }
+.cam-thumb { flex: none; width: 134px; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.cam-thumb .cam-cover { font-size: 10px; gap: 4px; padding: 4px; }
+.cam-thumb .cam-cover-icon { width: 30px; height: 30px; border-radius: 11px; }
+.cam-thumb .cam-cover-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cam-thumb .cam-badges { left: 5px; top: 5px; }
+.cam-thumb .cam-badge { height: 15px; font-size: 8px; padding: 0 4px; }
+.cam-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); align-self: center; transition: background 220ms, box-shadow 220ms; }
+.tile.camera.on .cam-dot { background: var(--c); box-shadow: 0 0 10px var(--c); }
+.tile.camera.rec .cam-dot { animation: cam-blink 1.6s ease-in-out infinite; }
+.tile.camera.on .tile-sub { color: var(--muted); }
+
+/* The sheet. */
+.sheet.camera { overflow-y: auto; scrollbar-width: none; }
+.sheet.camera::-webkit-scrollbar { display: none; }
+.sheet.camera > * { flex-shrink: 0; }
+.cam-stage { margin-top: 14px; }
+.cam-stage .cam-view { border-radius: 20px; box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.07); cursor: zoom-in; }
+.cam-tools { position: absolute; right: 8px; top: 8px; z-index: 4; display: flex; gap: 6px; }
+.cam-tool {
+  width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; color: #fff;
+  background: rgba(8, 12, 20, 0.5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: background 200ms, transform 240ms var(--spring);
+}
+.cam-tool[hidden] { display: none; }
+@media (hover: hover) { .cam-tool:hover { background: rgba(40, 60, 100, 0.7); } }
+.cam-tool:active { transform: scale(0.9); }
+.cam-close { display: none; position: absolute; left: 12px; top: 12px; z-index: 4; }
+.cam-ptz { position: absolute; right: 10px; bottom: 10px; z-index: 4; width: 92px; height: 92px; border-radius: 50%;
+  background: rgba(8, 12, 20, 0.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.cam-ptz[hidden] { display: none; }
+.cam-ptz button { position: absolute; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; transition: background 160ms; }
+.cam-ptz button:active { background: rgba(255, 255, 255, 0.22); }
+@media (hover: hover) { .cam-ptz button:hover { background: rgba(255, 255, 255, 0.14); } }
+.cam-ptz .ptz-up { left: 30px; top: 2px; }
+.cam-ptz .ptz-down { left: 30px; bottom: 2px; }
+.cam-ptz .ptz-left { left: 2px; top: 30px; }
+.cam-ptz .ptz-right { right: 2px; top: 30px; }
+.cam-flash { position: absolute; inset: 0; z-index: 5; background: #fff; opacity: 0; pointer-events: none; }
+.cam-flash.go { animation: cam-flash 420ms ease-out; }
+@keyframes cam-flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+.cam-switches { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.cam-switches[hidden], .cam-switch[hidden] { display: none; }
+.cam-switch { min-width: 0; padding: 0 10px 0 12px; gap: 9px; text-align: left; }
+.cam-switch-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam-switch-label.tight { font-size: 11.5px; letter-spacing: -0.01em; }
+.cam-switch .switch { flex: none; transform: scale(0.86); transform-origin: right center; }
+.cam-night { grid-column: 1 / -1; }
+.cam-night .cam-switch-value { color: #9cc6ff; font-weight: 650; white-space: nowrap; }
+.cam-night > .icon:last-child { color: var(--muted); transition: transform 300ms var(--ease); }
+.cam-night.open { background: var(--glass-hi); }
+.cam-night.open > .icon:last-child { transform: rotate(180deg); }
+.cam-night .icon:first-child { color: #9cc6ff; }
+.cam-thumb .cam-badges { display: none; }
+.cam-events { margin-top: 2px; }
+.cam-events[hidden] { display: none; }
+.cam-events .field-label { align-items: center; }
+.cam-events .pill { height: 24px; padding: 0 10px; font-size: 11.5px; }
+.cam-events .pill[hidden] { display: none; }
+.cam-events-list { margin-top: 8px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); overflow: hidden; }
+.cam-event { display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 12.5px; }
+.cam-event + .cam-event { border-top: 1px solid var(--line); }
+.cam-event.empty { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.cam-event-dot { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; background: rgba(255, 65, 87, 0.16); color: #ff8a98; flex: none; }
+.cam-event-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam-event-time { color: var(--faint); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sheet.camera .sheet-note { margin-top: 12px; }
+
+/* Full screen: the picture over the whole card. */
+.cam-full { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: #000; border-radius: inherit; opacity: 0; transition: opacity 240ms ease; }
+.cam-full.in { opacity: 1; }
+.cam-full .cam-view { border-radius: 0; box-shadow: none; cursor: zoom-out; max-height: 100%; }
+.cam-full .cam-picture > * { object-fit: contain; }
+.cam-full .cam-close { display: grid; }
+.cam-full .cam-badges { left: 54px; top: 18px; }
+.cam-full .cam-tools { top: 12px; right: 12px; }
+
+html.ios .tile.camera { height: 100px; }
+html.ios .cam-thumb { width: 148px; }
+html.ios .cam-switch { height: 50px; font-size: 14px; }
+html.ios .cam-tool { width: 38px; height: 38px; border-radius: 13px; }
+html.ios .cam-event { font-size: 14px; padding: 11px 14px; }
+html.ios .cam-full .cam-close { top: calc(env(safe-area-inset-top, 0px) + 8px); }
+html.ios .cam-full .cam-tools { top: calc(env(safe-area-inset-top, 0px) + 8px); }
+html.ios .cam-full .cam-badges { top: calc(env(safe-area-inset-top, 0px) + 16px); }

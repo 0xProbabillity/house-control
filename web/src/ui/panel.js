@@ -11,6 +11,7 @@ import { MODE_COLORS } from '../three/ac.js';
 import { AC_SWINGS, AC_TIMER_STEPS } from '../store.js';
 import { t, tc, tn, formatDuration, formatNumber } from '../i18n.js';
 import { haptic, isPhone } from '../bridge.js';
+import { createCameraFeeds, cameraSheet, cameraTile } from './camera.js';
 
 // t() knows the language when this module loads, so the labels are translated once, here.
 const MODE_LABEL = { cool: tc('ac mode', 'Cool'), heat: tc('ac mode', 'Heat'), dry: tc('ac mode', 'Dry'), fan: tc('ac mode', 'Fan'), auto: tc('ac mode', 'Auto') };
@@ -280,7 +281,16 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     };
   }
 
+  const feeds = createCameraFeeds(store, () => world);
   for (const cfg of config.acs) tiles.set(cfg.id, acTile(cfg));
+  for (const cfg of config.cameras) {
+    tiles.set(cfg.id, cameraTile({
+      store, feeds, cfg,
+      open: () => openSheet({ kind: 'camera', id: cfg.id }),
+      // On a phone the group heading above the tile already names the room.
+      roomLabel: () => (ui.room === 'all' && !isPhone ? roomName.get(cfg.room) : ''),
+    }));
+  }
   for (const cfg of config.lights) tiles.set(cfg.id, lightTile(cfg));
 
   function toggleLight(id) {
@@ -303,6 +313,7 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
         if (!devices.length) continue;
         if (ui.room === 'all') nodes.push(h('div.group-label', room.name));
         devices.filter((t) => t.kind === 'ac').forEach(add);
+        devices.filter((t) => t.kind === 'camera').forEach(add);
         devices.filter((t) => t.kind === 'light').forEach(add);
       }
       if (multiLevel && ui.room === 'all' && nodes.length > before) nodes.splice(before, 0, h('div.level-label', level.name));
@@ -320,9 +331,14 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
   let sheetView = null;
 
   function openSheet(target) {
+    sheetView?.dispose?.();
     ui.sheet = target;
-    sheetView = target.kind === 'ac' ? acSheet(target.id) : lightSheet(target.id);
+    sheetView = target.kind === 'ac' ? acSheet(target.id)
+      : target.kind === 'camera' ? cameraSheet({ store, feeds, id: target.id, head: sheetHead, clip, roomName: roomName.get(store.cameraCfg.get(target.id).room), toast: (text) => api.toast(text) })
+        : lightSheet(target.id);
+    sheet.classList.toggle('camera', target.kind === 'camera');
     sheet.replaceChildren(...sheetView.nodes);
+    sheetView.start?.();
     sheet.scrollTop = 0;
     panel.classList.add('hidden');
     sheet.classList.remove('hidden');
@@ -332,12 +348,13 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     hideTooltip();
     update();
     fitSheet();
-    onFocus(target.kind === 'ac' ? target : { kind: 'room', id: store.lightCfg.get(target.id).room });
+    onFocus(target.kind === 'ac' || target.kind === 'camera' ? target : { kind: 'room', id: store.lightCfg.get(target.id).room });
   }
 
   function closeSheet() {
     if (!ui.sheet) return false;
     ui.sheet = null;
+    sheetView?.dispose?.();
     sheetView = null;
     sheet.classList.add('hidden');
     panel.classList.remove('hidden');
@@ -594,7 +611,11 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     let status;
     let on;
     let color;
-    if (hit.kind === 'light') {
+    if (hit.kind === 'camera') {
+      const cfg = store.cameraCfg.get(hit.id);
+      const s = state.cameras[hit.id];
+      name = cfg.name; status = s.on ? (s.record ? t('Recording') : tc('camera', 'Live')) : t('Privacy mode'); on = s.on; color = s.record ? '#ff4157' : '#4fa8ff';
+    } else if (hit.kind === 'light') {
       const cfg = store.lightCfg.get(hit.id);
       const s = state.lights[hit.id];
       name = cfg.name; status = lightStatus(cfg, s); on = s.on; color = cfg.outlet ? OUTLET_ON : css(lightColor(s, tmp));
@@ -614,6 +635,7 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
   /* ---------- derived state ---------- */
 
   function mood() {
+    if (ui.sheet?.kind === 'camera') return NAVY.clone().multiplyScalar(0.7);
     if (ui.sheet?.kind === 'ac') {
       const a = state.acs[ui.sheet.id];
       if (!a.on) return NAVY.clone().multiplyScalar(0.8);
@@ -676,13 +698,15 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
 
   store.on(() => update());
   window.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && !closeSheet()) onMenu(null, 'escape');
+    if (ev.key !== 'Escape') return;
+    if (sheetView?.back?.()) return;
+    if (!closeSheet()) onMenu(null, 'escape');
   });
 
   layoutTiles();
   update();
 
-  return {
+  const api = {
     canvas,
     card,
     attach(w) { world = w; card.classList.remove('booting'); levelShown(w.level); },
@@ -718,4 +742,5 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     },
     anchorMenu: clip,
   };
+  return api;
 }

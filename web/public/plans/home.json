@@ -83,6 +83,10 @@
     { "id": "bedroom.ac", "name": "Bedroom AC", "room": "bedroom", "wall": "north", "pos": [3.3, 0],  "y": 2.2 }
   ],
 
+  "cameras": [
+    { "id": "living.camera", "name": "Living camera", "room": "living", "wall": "north", "pos": [6.05, 3.6], "aim": -38, "tilt": 30 }
+  ],
+
   "scenes": [
     { "id": "bright", "name": "Bright", "icon": "sun",
       "lights": { "*": { "on": true, "brightness": 1, "temp": 4200 } } },

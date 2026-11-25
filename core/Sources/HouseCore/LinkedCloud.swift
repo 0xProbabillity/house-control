@@ -19,6 +19,21 @@ public protocol LinkedCloud: AnyObject {
     func poll(_ links: [String: (kind: String, link: [String: Any])]) async -> [String: Any]?
     /// Every device of the account, in the editor's terms.
     func devices() async throws -> [[String: Any]]
+    /// A camera's live stream (HLS), or nil when it has none.
+    func cameraStream(deviceId: String) async throws -> CameraStream?
+    /// A camera's picture right now, as JPEG.
+    func cameraSnapshot(deviceId: String) async throws -> Data
+}
+
+public extension LinkedCloud {
+    func cameraStream(deviceId: String) async throws -> CameraStream? { nil }
+    func cameraSnapshot(deviceId: String) async throws -> Data { throw CameraUnavailable() }
+}
+
+/// A camera that cannot send a still (Smart Life only streams).
+public struct CameraUnavailable: LocalizedError {
+    public init() {}
+    public var errorDescription: String? { "This camera only streams video" }
 }
 
 /// The parts of a change that did not reach the device; the panel rolls back only those.

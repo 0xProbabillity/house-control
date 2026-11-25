@@ -232,61 +232,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control sichert den Smart Life-Anmeldecode in Fotos, damit die Smart Life-App auf diesem iPhone ihn von dort scannen kann."
+            "value" : "House Control sichert deine Kamera-Schnappschüsse in Fotos – und den Smart Life-Anmeldecode, damit die Smart Life-App auf diesem iPhone ihn von dort scannen kann."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το House Control αποθηκεύει τον κωδικό σύνδεσης του Smart Life στις Φωτογραφίες, ώστε η εφαρμογή Smart Life σε αυτό το iPhone να μπορεί να τον σαρώσει από εκεί."
+            "value" : "Το House Control αποθηκεύει στις Φωτογραφίες τα στιγμιότυπα κάμερας που τραβάτε, καθώς και τον κωδικό σύνδεσης του Smart Life, ώστε η εφαρμογή Smart Life σε αυτό το iPhone να μπορεί να τον σαρώσει από εκεί."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "House Control saves the Smart Life sign-in code to Photos, so the Smart Life app on this iPhone can scan it from there."
+            "value" : "House Control saves the camera snapshots you take to Photos, and the Smart Life sign-in code, so the Smart Life app on this iPhone can scan it from there."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control guarda el código de inicio de sesión de Smart Life en Fotos para que la app Smart Life de este iPhone pueda escanearlo desde allí."
+            "value" : "House Control guarda en Fotos las capturas de cámara que hagas y el código de inicio de sesión de Smart Life, para que la app Smart Life de este iPhone pueda escanearlo desde allí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control enregistre le code de connexion Smart Life dans Photos, pour que l’app Smart Life de cet iPhone puisse le scanner depuis là."
+            "value" : "House Control enregistre dans Photos les instantanés de caméra que vous prenez, ainsi que le code de connexion Smart Life, pour que l’app Smart Life de cet iPhone puisse le scanner depuis là."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control salva il codice di accesso Smart Life in Foto, così l’app Smart Life su questo iPhone può scansionarlo da lì."
+            "value" : "House Control salva in Foto le istantanee delle videocamere che scatti e il codice di accesso Smart Life, così l’app Smart Life su questo iPhone può scansionarlo da lì."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House ControlはSmart Lifeのサインインコードを写真に保存し、このiPhoneのSmart Lifeアプリがそこからスキャンできるようにします。"
+            "value" : "House Controlは、撮影したカメラのスナップショットとSmart Lifeのサインインコードを写真に保存します。このiPhoneのSmart Lifeアプリはそこからコードをスキャンできます。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control сохраняет код для входа в Smart Life в Фото, чтобы приложение Smart Life на этом iPhone могло отсканировать его оттуда."
+            "value" : "House Control сохраняет в Фото снимки с камер, которые вы делаете, и код для входа в Smart Life, чтобы приложение Smart Life на этом iPhone могло отсканировать его оттуда."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control, bu iPhone’daki Smart Life uygulaması oradan tarayabilsin diye Smart Life giriş kodunu Fotoğraflar’a kaydeder."
+            "value" : "House Control, aldığınız kamera anlık görüntülerini ve bu iPhone’daki Smart Life uygulaması oradan tarayabilsin diye Smart Life giriş kodunu Fotoğraflar’a kaydeder."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control 會將 Smart Life 登入代碼儲存到「照片」，讓這支 iPhone 上的 Smart Life App 可以從那裡掃描。"
+            "value" : "House Control 會將你拍下的攝影機快照，以及 Smart Life 登入代碼儲存到「照片」，讓這支 iPhone 上的 Smart Life App 可以從那裡掃描。"
           }
         }
       }

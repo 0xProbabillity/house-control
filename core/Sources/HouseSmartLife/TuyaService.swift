@@ -117,6 +117,13 @@ final class TuyaService {
         _ = try await request("POST", "/v1.0/iot-03/devices/\(deviceId)/commands", body: body)
     }
 
+    /// A camera's live stream address ("hls", "rtsp"…), from the IoT platform's IPC API.
+    func streamURL(_ deviceId: String, type: String) async throws -> String? {
+        let body = try JSONSerialization.data(withJSONObject: ["type": type])
+        let result = try await request("POST", "/v1.0/devices/\(deviceId)/stream/actions/allocate", body: body)
+        return (result as? [String: Any])?["url"] as? String
+    }
+
     // MARK: - Signing
 
     private func accessToken() async throws -> String {
@@ -327,6 +334,66 @@ enum TuyaMapper {
         }
         if let s = patch["sleep"] as? Bool, codes.contains("sleep") { out.append(["code": "sleep", "value": s]) }
         if let e = patch["eco"] as? Bool, codes.contains("eco") { out.append(["code": "eco", "value": e]) }
+        return out
+    }
+
+    // MARK: Cameras ("sp" and friends)
+
+    /// Tuya's camera categories; a device with the camera data points counts too.
+    static let cameraCategories: Set<String> = ["sp", "dghsxj", "sp_wnq", "spxj", "ipc"]
+    static func isCamera(category: String, codes: Set<String>) -> Bool {
+        cameraCategories.contains(category) || codes.contains("basic_private") || codes.contains("ptz_control")
+            || (codes.contains("record_switch") && codes.contains("motion_switch"))
+    }
+
+    /// The panel's night vision and Tuya's `basic_nightvision` enum.
+    private static let nightModes = ["auto": "0", "off": "1", "on": "2"]
+    private static let ptzDirections = ["up": "0", "right": "2", "down": "4", "left": "6"]
+
+    static func cameraFeatures(codes: Set<String>) -> [String: Any] {
+        [
+            "privacy": codes.contains("basic_private"),
+            "night": codes.contains("basic_nightvision"),
+            "motion": codes.contains("motion_switch"),
+            "record": codes.contains("record_switch"),
+            "flip": codes.contains("basic_flip"),
+            "led": codes.contains("basic_indicator"),
+            "ptz": codes.contains("ptz_control"),
+            "snapshot": false, // Tuya only streams
+            "stream": true,
+        ]
+    }
+
+    static func cameraState(from status: [[String: Any]]) -> [String: Any] {
+        var out: [String: Any] = [:]
+        for dp in status {
+            guard let code = dp["code"] as? String, let value = dp["value"] else { continue }
+            switch code {
+            case "basic_private": if let v = value as? Bool { out["on"] = !v }
+            case "basic_nightvision":
+                let v = (value as? String) ?? (value as? NSNumber)?.stringValue ?? ""
+                if let mode = nightModes.first(where: { $0.value == v })?.key { out["night"] = mode }
+            case "motion_switch": if let v = value as? Bool { out["motion"] = v }
+            case "record_switch": if let v = value as? Bool { out["record"] = v }
+            case "basic_flip": if let v = value as? Bool { out["flip"] = v }
+            case "basic_indicator": if let v = value as? Bool { out["led"] = v }
+            default: break
+            }
+        }
+        return out
+    }
+
+    /// The panel's change to a camera as data points; `ptz` turns it one step (followed by a stop).
+    static func cameraCommands(patch: [String: Any], codes: Set<String>) -> [[String: Any]] {
+        var out: [[String: Any]] = []
+        func add(_ code: String, _ value: Any) { if codes.isEmpty || codes.contains(code) { out.append(["code": code, "value": value]) } }
+        if let on = patch["on"] as? Bool { add("basic_private", !on) }
+        if let night = patch["night"] as? String, let v = nightModes[night] { add("basic_nightvision", v) }
+        if let v = patch["motion"] as? Bool { add("motion_switch", v) }
+        if let v = patch["record"] as? Bool { add("record_switch", v) }
+        if let v = patch["flip"] as? Bool { add("basic_flip", v) }
+        if let v = patch["led"] as? Bool { add("basic_indicator", v) }
+        if let dir = patch["ptz"] as? String, let v = ptzDirections[dir] { add("ptz_control", v) }
         return out
     }
 

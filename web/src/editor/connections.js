@@ -4,7 +4,7 @@
 import { h } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { isNative, call } from '../bridge.js';
-import { SERVICES, linkOf } from '../config.js';
+import { SERVICES, linkOf, streamOf } from '../config.js';
 import { t, tn, lang, locale } from '../i18n.js';
 
 const ORDER = ['smartlife', 'homeassistant', 'hue', 'homebridge', 'homekit'];
@@ -15,7 +15,7 @@ const LOOK = {
   homebridge: { icon: 'homebridge', tint: '#8f6bff', blurb: t('Every accessory its plugins bring: Govee, Xiaomi, Nest, Sonoff…') },
   homekit: { icon: 'home', tint: '#ffb340', blurb: t('HomeKit and Matter accessories, through your iPhone') },
 };
-const KIND_TITLES = { light: t('Lights and plugs'), ac: t('Air conditioners'), sensor: t('Temperature sensors') };
+const KIND_TITLES = { light: t('Lights and plugs'), ac: t('Air conditioners'), camera: t('Cameras'), sensor: t('Temperature sensors') };
 // What a lamp can do, as the note after linking one names it.
 const CAPABILITY_LABEL = { brightness: t('brightness'), temp: t('white temperature'), color: t('colour') };
 
@@ -115,7 +115,7 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
     if (!state.devices) return null;
     if (!list.length) return h('p.note', t('Connected, but no lamps, air conditioners or temperature sensors were found.'));
     const used = usedBy();
-    const groups = ['light', 'ac', 'sensor'].map((kind) => [kind, list.filter((d) => d.kind === kind)]).filter(([, l]) => l.length);
+    const groups = ['light', 'ac', 'camera', 'sensor'].map((kind) => [kind, list.filter((d) => d.kind === kind)]).filter(([, l]) => l.length);
     return h('div.devices-list', groups.map(([kind, items]) => [
       h('h3', `${KIND_TITLES[kind]} · ${items.length}`),
       items.map((d) => h('div.device',
@@ -390,7 +390,7 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
 
   function picker(kind, current, include = () => true) {
     const select = h('select');
-    select.append(h('option', { value: '' }, kind === 'sensor' ? t('None — estimated') : t('Not linked — simulated')));
+    select.append(h('option', { value: '' }, kind === 'sensor' ? t('None — estimated') : kind === 'camera' ? t('Not linked — demo camera') : t('Not linked — simulated')));
     let found = false;
     for (const id of offered()) {
       const list = devicesOf(id).filter((d) => d.kind === kind && include(d));
@@ -426,6 +426,7 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
       snapshot();
       const value = select.value;
       delete item.link;
+      if (value) delete item.stream;
       if (item.tuya) { delete item.tuya.deviceId; delete item.tuya.sceneSwitch; if (!Object.keys(item.tuya).length) delete item.tuya; }
       const device = find(value);
       if (value) {
@@ -458,6 +459,38 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
       Object.keys(state.errors).length ? h('p.note.bad', Object.entries(state.errors).map(([s, e]) => `${SERVICES[s]?.name || s}: ${e}`).join(' · ')) : null);
   }
 
+  /** A camera's "Real camera" section: a camera of a connected platform, or its own stream address. */
+  function cameraSection(item, hooks) {
+    const own = streamOf(item) || item.stream?.url || '';
+    const url = h('input', { type: 'url', placeholder: 'http://192.168.1.20/stream.m3u8', value: own, spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' });
+    const kind = h('select',
+      h('option', { value: '' }, t('Recognise by the address')),
+      h('option', { value: 'hls' }, t('HLS video (.m3u8)')),
+      h('option', { value: 'mjpeg' }, t('MJPEG stream')),
+      h('option', { value: 'jpeg' }, t('Still picture, refreshed')));
+    kind.value = item.stream?.kind || '';
+    const apply = () => {
+      hooks.snapshot();
+      const value = url.value.trim();
+      if (!value) delete item.stream;
+      else {
+        item.stream = { url: value, ...(kind.value ? { kind: kind.value } : {}) };
+        delete item.link;
+        if (item.tuya) delete item.tuya;
+      }
+      hooks.changed(value && !/^https?:\/\//i.test(value) ? t('A stream address starts with http:// or https://') : null);
+    };
+    url.addEventListener('change', apply);
+    kind.addEventListener('change', apply);
+    const platform = anyConnected() ? deviceSection(item, 'camera', hooks) : section(t('Real camera'),
+      h('p.note', t('A demo camera: it films the 3D model. Connect Home Assistant or Smart Life to show a real camera, or enter its stream address below.')),
+      h('button.btn.wide', { onclick: () => onOpen(null) }, icon('link', 14), t('Open Connections')));
+    return [platform, section(t('Stream address'),
+      h('label.field', h('span', t('Address')), url),
+      h('label.field', h('span', t('Kind')), kind),
+      h('p.note', t('For a camera on your network that serves its own picture: an HLS playlist, an MJPEG stream or a JPEG snapshot. The address may carry the camera’s user name and password.')))];
+  }
+
   /** An AC's thermometer: any platform's sensor (a Smart Life one only beside a Smart Life AC). */
   function sensorSection(item, { snapshot, changed }) {
     const link = linkOf(item);
@@ -481,7 +514,7 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
   /** "id → plan item name" for every device the plan links, to mark them in the lists. */
   function usedMap(doc) {
     const out = new Map();
-    for (const d of [...doc.lights, ...doc.acs]) {
+    for (const d of [...doc.lights, ...doc.acs, ...(doc.cameras || [])]) {
       const l = linkOf(d);
       if (l) out.set(`${l.service}|${l.id}`, d.name || d.id);
       if (d.sensor?.id) out.set(`${d.sensor.service}|${d.sensor.id}`, t('{name} · room', { name: d.name || d.id }));
@@ -491,7 +524,7 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
   }
 
   return {
-    state, load, refreshInfo, sidebarRow, overview, detail, tile, deviceSection, sensorSection, usedMap,
+    state, load, refreshInfo, sidebarRow, overview, detail, tile, deviceSection, sensorSection, cameraSection, usedMap,
     connected, stopPairing,
     title: (id) => SERVICES[id]?.name,
     blurb: (id) => LOOK[id]?.blurb,

@@ -3,6 +3,26 @@
 What changed in each release of House Control. The Mac app is on
 [Releases](https://github.com/0xProbabillity/house-control/releases); the iPhone app is on the App Store and TestFlight.
 
+## 1.8.0 — 2026-11-25 (TestFlight, team only)
+
+### Cameras
+
+- **Cameras in the panel.** A camera tile shows its live picture beside its name, its room and what it saw last
+  ("Motion · 2 min ago"). Its sheet plays the camera live, with full screen (double-click or the button), a
+  snapshot (to Photos through the share sheet on the iPhone, to `~/Pictures/House Control` on the Mac), arrows for
+  a camera that pans and tilts, and its switches: night vision (auto, on, off), motion detection, recording, flip
+  image, status light, and privacy mode on the power button.
+- **In the 3D model** a camera hangs on its wall with a status light (red while it records); open it and the
+  model shows the cone of what it sees. In privacy mode it tucks its lens away.
+- **Home Assistant cameras** (`camera.*`): the live stream when the camera has one, otherwise its snapshots;
+  on/off and motion detection. **Smart Life / Tuya cameras**: the live stream from Tuya's cloud, privacy, night
+  vision, motion, recording, flip, status light and pan/tilt. **Any IP camera** by its own address: an HLS
+  playlist, an MJPEG stream or a JPEG snapshot.
+- **Demo cameras.** A camera that is not linked films the 3D model from where it hangs — in night vision when its
+  room is dark — and notices the lamps and ACs switched in its room. Each demo home has one; **+ Camera** in the
+  editor adds more, with **Turn**, **Tilt down** and **Angle of view** to aim it and a wedge on the plan.
+- In all ten languages.
+
 ## 1.7.0 — 2026-11-24 (TestFlight, team only)
 
 ### Homebridge, and plugs that look like outlets
