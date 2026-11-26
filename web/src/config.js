@@ -37,6 +37,7 @@ export const SERVICES = {
   tv: { name: t('TVs'), short: t('TV') },
 };
 export const FLOOR_KINDS = ['oak', 'walnut', 'tile', 'stone'];
+export const WINDOW_SASHES = ['fixed', 'casement', 'upperSliding'];
 
 // Christmas: a smart plug (or a smart string of lights) can look like a Christmas tree or a
 // garland. Both are lamps to everything else — scenes, widgets, the devices behind them — and
@@ -219,7 +220,17 @@ export function normalize(raw) {
     need(isPoint(o.from) && isPoint(o.to), t('Opening #{n} needs "from" and "to" points', { n: i + 1 }));
     need(o.from[0] === o.to[0] || o.from[1] === o.to[1], t('Opening #{n} must be axis-aligned', { n: i + 1 }));
     const level = levelOf(o, (floor) => t('Opening #{n} is on unknown floor "{floor}"', { n: i + 1, floor }));
-    return { type: o.type || 'door', from: o.from, to: o.to, sill: o.sill ?? 0.85, head: o.head ?? 2.1, level };
+    return {
+      type: o.type || 'door',
+      from: o.from,
+      to: o.to,
+      sill: o.sill ?? 0.85,
+      head: o.head ?? (o.type === 'window' ? 2.1 : undefined),
+      sash: WINDOW_SASHES.includes(o.sash) ? o.sash : 'fixed',
+      frosted: Boolean(o.frosted),
+      panes: o.panes,
+      level,
+    };
   });
 
   // An outlet ("outlet": true) is a lamp that looks like a wall socket: on/off only, drawn on
