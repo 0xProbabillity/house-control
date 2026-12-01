@@ -83,6 +83,8 @@ final class SmartLifeTests: XCTestCase {
         XCTAssertEqual(SmartLifePlatform.device(["id": "1", "category": "dj", "codes": ["switch_led", "bright_value_v2"]])["capabilities"] as? [String], ["brightness"])
         XCTAssertEqual(SmartLifePlatform.device(["id": "4", "category": "sp", "codes": ["basic_private", "motion_switch"]])["kind"] as? String, "camera")
         XCTAssertEqual(SmartLifePlatform.device(["id": "5", "category": "xx", "codes": ["ptz_control", "ptz_stop"]])["kind"] as? String, "camera")
+        XCTAssertEqual(SmartLifePlatform.device(["id": "6", "category": "sd", "codes": ["power_go", "status"]])["kind"] as? String, "vacuum")
+        XCTAssertEqual(SmartLifePlatform.device(["id": "7", "category": "xx", "codes": ["power_go", "suction", "seek"]])["kind"] as? String, "vacuum")
     }
 
     func testCameraDataPoints() {
@@ -103,5 +105,50 @@ final class SmartLifeTests: XCTestCase {
         XCTAssertEqual(commands[2]["value"] as? String, "6")
         // A camera without status light leaves that switch alone.
         XCTAssertTrue(TuyaMapper.cameraCommands(patch: ["led": false], codes: ["basic_private"]).isEmpty)
+    }
+
+    func testVacuumDataPoints() {
+        let codes: Set<String> = ["power_go", "mode", "status", "electricity_left", "suction", "cistern", "seek",
+                                  "switch_charge", "clean_area", "clean_time", "fault", "pause"]
+        let enums: TuyaMapper.Enums = ["suction": ["closed", "gentle", "normal", "strong", "max"],
+                                       "cistern": ["closed", "low", "middle", "high"],
+                                       "fault": ["edge_sweep", "middle_sweep", "left_wheel"]]
+        let state = TuyaMapper.vacuumState(from: [
+            ["code": "status", "value": "smart_clean"], ["code": "electricity_left", "value": 76],
+            ["code": "suction", "value": "strong"], ["code": "cistern", "value": "middle"],
+            ["code": "clean_area", "value": 18], ["code": "clean_time", "value": 22], ["code": "fault", "value": 0],
+        ], enums: enums)
+        XCTAssertEqual(state as NSDictionary, ["status": "cleaning", "battery": 76, "fan": "max", "mop": "medium", "area": 18, "time": 22])
+        XCTAssertEqual(TuyaMapper.vacuumState(from: [["code": "status", "value": "goto_charge"]])["status"] as? String, "returning")
+        XCTAssertEqual(TuyaMapper.vacuumState(from: [["code": "status", "value": "charging"], ["code": "electricity_left", "value": 40]])["status"] as? String, "charging")
+        XCTAssertEqual(TuyaMapper.vacuumState(from: [["code": "status", "value": "charging"], ["code": "electricity_left", "value": 100]])["status"] as? String, "docked")
+        XCTAssertEqual(TuyaMapper.vacuumState(from: [["code": "status", "value": "standby"]])["status"] as? String, "idle")
+        XCTAssertEqual(TuyaMapper.vacuumState(from: [["code": "pause", "value": true]])["status"] as? String, "paused")
+        let fault = TuyaMapper.vacuumState(from: [["code": "status", "value": "standby"], ["code": "fault", "value": 5]], enums: enums)
+        XCTAssertEqual(fault["status"] as? String, "error")
+        XCTAssertEqual(fault["error"] as? String, "edge sweep, left wheel")
+
+        let features = TuyaMapper.vacuumFeatures(codes: codes, enums: enums)
+        // "normal" and "max" both fit: strong and max are one panel power, the first one wins.
+        XCTAssertEqual(features?["fans"] as? [String], ["quiet", "balanced", "max"])
+        XCTAssertEqual(features?["mops"] as? [String], ["off", "low", "medium", "high"])
+        XCTAssertEqual(features?["locate"] as? Bool, true)
+        XCTAssertEqual(features?["stop"] as? Bool, true)
+        XCTAssertNil(TuyaMapper.vacuumFeatures(codes: []))
+        XCTAssertEqual(TuyaMapper.vacuumFeatures(codes: ["power_go"])?["fans"] as? [String], [])
+
+        XCTAssertEqual(json(TuyaMapper.vacuumCommands(patch: ["action": "clean", "fan": "quiet", "mop": "high"], codes: codes, enums: enums)),
+                       #"[{"code":"suction","value":"gentle"},{"code":"cistern","value":"high"},{"code":"pause","value":false},{"code":"power_go","value":true}]"#)
+        XCTAssertEqual(json(TuyaMapper.vacuumCommands(patch: ["action": "pause"], codes: codes)), #"[{"code":"pause","value":true}]"#)
+        XCTAssertEqual(json(TuyaMapper.vacuumCommands(patch: ["action": "pause"], codes: ["power_go"])), #"[{"code":"power_go","value":false}]"#)
+        XCTAssertEqual(json(TuyaMapper.vacuumCommands(patch: ["action": "stop"], codes: codes)), #"[{"code":"power_go","value":false}]"#)
+        XCTAssertEqual(json(TuyaMapper.vacuumCommands(patch: ["action": "dock"], codes: codes)), #"[{"code":"switch_charge","value":true}]"#)
+        XCTAssertEqual(json(TuyaMapper.vacuumCommands(patch: ["action": "dock"], codes: ["power_go", "mode"])), #"[{"code":"mode","value":"chargego"}]"#)
+        XCTAssertEqual(json(TuyaMapper.vacuumCommands(patch: ["action": "locate"], codes: codes)), #"[{"code":"seek","value":true}]"#)
+        XCTAssertEqual(json(TuyaMapper.vacuumCommands(patch: ["action": "clean"], codes: ["switch_go", "mode"])), #"[{"code":"switch_go","value":true}]"#)
+        // Before the device has reported anything: the standard set.
+        XCTAssertEqual(json(TuyaMapper.vacuumCommands(patch: ["action": "clean", "fan": "max"], codes: [])),
+                       #"[{"code":"suction","value":"strong"},{"code":"power_go","value":true}]"#)
+        XCTAssertTrue(TuyaMapper.vacuumCommands(patch: ["mop": "low"], codes: ["power_go"]).isEmpty)
     }
 }

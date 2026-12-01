@@ -26,7 +26,7 @@
 
   "furniture": [
     { "type": "rug",         "pos": [2.3, 6.0],  "size": [2.5, 3.1], "color": "#3b4a66" },
-    { "type": "tv",          "pos": [0.32, 6.0], "rot": 90,  "width": 1.7 },
+    { "type": "tv",          "pos": [0.32, 6.0], "rot": 90,  "width": 1.7, "device": "living.screen" },
     { "type": "sofa",        "pos": [3.95, 6.0], "rot": -90, "width": 2.5, "color": "#8b93a7" },
     { "type": "coffeeTable", "pos": [2.3, 6.0],  "rot": 90 },
     { "type": "armchair",    "pos": [1.9, 4.35], "rot": 12,  "color": "#c28a5a" },
@@ -75,7 +75,11 @@
     { "id": "bath.main",      "name": "Ceiling",       "room": "bath",    "type": "ceiling", "pos": [5.2, 2.0],
       "capabilities": ["brightness"] },
     { "id": "bath.mirror",    "name": "Mirror light",  "room": "bath",    "type": "strip",   "pos": [4.95, 0.14], "y": 1.95,
-      "length": 0.8, "capabilities": ["brightness", "temp"] }
+      "length": 0.8, "capabilities": ["brightness", "temp"] },
+    { "id": "living.tree",    "name": "Christmas tree", "room": "living", "type": "floor",   "pos": [5.55, 4.35], "seasonal": true,
+      "tree": { "style": "classic", "height": 1.9, "color": "green", "ornaments": "classic", "topper": "star", "lights": "multi", "effect": "twinkle" } },
+    { "id": "living.garland", "name": "Garland",       "room": "living",  "type": "strip",   "pos": [0.15, 5.9], "length": 3.4, "seasonal": true,
+      "garland": { "style": "swag", "lights": "warm", "effect": "steady" } }
   ],
 
   "acs": [
@@ -85,6 +89,13 @@
 
   "cameras": [
     { "id": "living.camera", "name": "Living camera", "room": "living", "wall": "north", "pos": [6.05, 3.6], "aim": -38, "tilt": 30 }
+  ],
+
+  "tvs": [
+    { "id": "living.screen", "name": "TV", "room": "living", "pos": [0.32, 6.0], "rot": 90, "width": 1.43 }
+  ],
+  "vacuums": [
+    { "id": "living.vacuum", "name": "Robot vacuum", "room": "living", "pos": [1.2, 3.75] }
   ],
 
   "scenes": [
@@ -101,6 +112,7 @@
         "bedroom.right":  { "on": true }
       } },
     { "id": "movie", "name": "Movie", "icon": "film",
+      "tvs": { "living.screen": { "on": true } },
       "lights": {
         "*": { "on": false },
         "living.tv":     { "on": true, "brightness": 0.9, "color": "#6a4cff" },
@@ -115,6 +127,6 @@
       "acs": { "bedroom.ac": { "sleep": true } } },
     { "id": "away", "name": "Away", "icon": "door",
       "lights": { "*": { "on": false } },
-      "acs": { "*": { "on": false } } }
+      "acs": { "*": { "on": false } }, "tvs": { "*": { "on": false } } }
   ]
 }

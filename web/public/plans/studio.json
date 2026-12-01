@@ -43,7 +43,9 @@
       "rot": 90, "length": 0.9, "capabilities": ["brightness", "color"], "color": "#ff5fc4" },
     { "id": "bath.ceiling", "name": "Ceiling",    "room": "bath", "type": "ceiling", "pos": [7.3, 1.4],
       "capabilities": ["brightness"] },
-    { "id": "hall.ceiling", "name": "Ceiling",    "room": "hall", "type": "spots",   "pos": [7.3, 3.7], "rot": 90 }
+    { "id": "hall.ceiling", "name": "Ceiling",    "room": "hall", "type": "spots",   "pos": [7.3, 3.7], "rot": 90 },
+    { "id": "main.tree", "name": "Christmas tree", "room": "main", "type": "floor", "pos": [5.75, 1.6], "seasonal": true,
+      "tree": { "style": "slim", "height": 1.6, "color": "frosted", "ornaments": "silver", "topper": "snowflake", "lights": "icy", "effect": "twinkle" } }
   ],
 
   "acs": [
@@ -54,12 +56,19 @@
     { "id": "main.camera", "name": "Studio camera", "room": "main", "wall": "north", "pos": [5.85, 0], "aim": -38, "tilt": 30 }
   ],
 
+  "tvs": [
+    { "id": "main.screen", "name": "TV", "room": "main", "pos": [6.1, 3.1], "rot": -90, "width": 1.1, "wall": true }
+  ],
+  "vacuums": [
+    { "id": "hall.vacuum", "name": "Robot vacuum", "room": "hall", "pos": [7.9, 4.7] }
+  ],
+
   "scenes": [
     { "id": "bright", "name": "Bright", "icon": "sun",  "lights": { "*": { "on": true, "brightness": 1, "temp": 4200 } } },
     { "id": "work",   "name": "Work",   "icon": "table",
       "lights": { "*": { "on": false }, "main.desk": { "on": true }, "main.ceiling": { "on": true, "brightness": 0.6, "temp": 4500 } } },
     { "id": "chill",  "name": "Chill",  "icon": "sofa",
       "lights": { "*": { "on": false }, "main.shelf": { "on": true, "brightness": 0.8, "color": "#ff5fc4" }, "main.bed": { "on": true } } },
-    { "id": "off",    "name": "All off", "icon": "moon", "lights": { "*": { "on": false } }, "acs": { "*": { "on": false } } }
+    { "id": "off",    "name": "All off", "icon": "moon", "lights": { "*": { "on": false } }, "acs": { "*": { "on": false } }, "tvs": { "*": { "on": false } } }
   ]
 }

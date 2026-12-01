@@ -25,8 +25,8 @@ public struct HomeSnapshot: Codable, Equatable, Sendable {
         public var id: String
         public var name: String
         public var room: String
-        /// "ceiling", "pendant", "spots", "floor", "table", "strip", or "outlet" for a plug
-        /// shown as a wall socket.
+        /// "ceiling", "pendant", "spots", "floor", "table", "strip", "outlet" for a plug
+        /// shown as a wall socket, or "tree" / "garland" for Christmas lights.
         public var type: String
         public var x: Double, z: Double
         /// Which of "brightness", "temp", "color" it supports.
@@ -337,6 +337,8 @@ public extension HomeSnapshot.Light {
         case "table": return "lamp.table.fill"
         case "strip": return "light.strip.2.fill"
         case "outlet": return "powerplug.fill"
+        case "tree": return "tree.fill"
+        case "garland": return "sparkles"
         default: return "lightbulb.fill"
         }
     }

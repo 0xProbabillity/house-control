@@ -2,7 +2,8 @@
 import HomeKit
 
 /// Apple Home through HomeKit: every lamp, outlet, air conditioner (heater cooler or
-/// thermostat) and temperature sensor in the user's homes, Matter devices included.
+/// thermostat), temperature sensor and TV (a Television service with its speaker and inputs)
+/// in the user's homes, Matter devices included.
 /// HomeKit is only offered to iPhone and iPad apps (and to Mac Catalyst apps from the
 /// App Store), so the Mac reaches it through the iPhone's catalog — see `RemoteCatalogService`.
 ///
@@ -110,6 +111,25 @@ public final class HomeKitService: NSObject, DeviceService {
         return out
     }
 
+    /// A TV's Television Speaker and Input Sources: the services it links to, or (when it
+    /// links none of a kind) the accessory's own.
+    private func parts(of entry: Entry) -> (speaker: HMService?, inputs: [HMService]) {
+        func pick(_ type: String) -> [HMService] {
+            let linked = (entry.service.linkedServices ?? []).filter { $0.serviceType.uppercased() == type }
+            return linked.isEmpty ? entry.accessory.services.filter { $0.serviceType.uppercased() == type } : linked
+        }
+        return (pick(HomeKitMapper.televisionSpeaker).first, pick(HomeKitMapper.inputSource))
+    }
+
+    private func values(_ service: HMService) async -> [String: Any] {
+        var values: [String: Any] = [:]
+        for (name, characteristic) in names(service) where characteristic.properties.contains(HMCharacteristicPropertyReadable) {
+            try? await characteristic.readValue()
+            if let value = characteristic.value { values[name] = value }
+        }
+        return values
+    }
+
     private func names(_ service: HMService) -> [String: HMCharacteristic] {
         var out: [String: HMCharacteristic] = [:]
         for c in service.characteristics {
@@ -164,6 +184,17 @@ public final class HomeKitService: NSObject, DeviceService {
                                         features: HomeKitMapper.acFeatures(kind: entry.kind, has: has, validModes: valid))
             case .sensor:
                 out[id] = DeviceReading(temperature: values.double("currentTemperature"))
+            case .television:
+                let (speaker, inputServices) = parts(of: entry)
+                let speakerValues = speaker == nil ? nil : await self.values(speaker!)
+                var inputs: [[String: String]] = []
+                for input in inputServices {
+                    if let listed = HomeKitMapper.tvInput(await self.values(input), name: input.name) { inputs.append(listed) }
+                }
+                out[id] = DeviceReading(tv: HomeKitMapper.tvState(values, speaker: speakerValues),
+                                        tvFeatures: HomeKitMapper.tvFeatures(has: Set(names(entry.service).keys),
+                                                                             speakerHas: speaker.map { Set(names($0).keys) },
+                                                                             speaker: speakerValues ?? [:], inputs: inputs))
             }
         }
         return out
@@ -175,6 +206,7 @@ public final class HomeKitService: NSObject, DeviceService {
         }
         guard entry.accessory.isReachable else { throw ServiceFailure("\(entry.accessory.name) is not responding") }
         let characteristics = names(entry.service)
+        if entry.kind == .television { return try await sendTV(entry, patch: patch, state: state) }
         var limits: [String: (Double, Double)] = [:]
         for (name, c) in characteristics {
             if let lo = c.metadata?.minimumValue?.doubleValue, let hi = c.metadata?.maximumValue?.doubleValue { limits[name] = (lo, hi) }
@@ -195,14 +227,39 @@ public final class HomeKitService: NSObject, DeviceService {
         }
     }
 
+    private func sendTV(_ entry: Entry, patch: [String: Any], state: [String: Any]) async throws {
+        let (speaker, inputServices) = parts(of: entry)
+        var inputs: [[String: String]] = []
+        for input in inputServices {
+            if let listed = HomeKitMapper.tvInput(await values(input), name: input.name) { inputs.append(listed) }
+        }
+        let tv = names(entry.service), sound = speaker.map(names)
+        let writes = HomeKitMapper.tvWrites(patch, state: state, has: Set(tv.keys), speakerHas: sound.map { Set($0.keys) }, inputs: inputs)
+        for (part, name, value) in writes {
+            guard let characteristic = (part == .speaker ? sound : tv)?[name] else { continue }
+            do {
+                try await characteristic.writeValue(value)
+            } catch {
+                throw ServiceFailure("\(entry.accessory.name): \(error.localizedDescription)")
+            }
+        }
+    }
+
     // MARK: - Live updates
 
     private func subscribe() {
         for entry in entries() where watched.contains(entry.service.uniqueIdentifier.uuidString) {
             entry.accessory.delegate = self
-            for (_, characteristic) in names(entry.service)
-            where characteristic.properties.contains(HMCharacteristicPropertySupportsEventNotification) && !characteristic.isNotificationEnabled {
-                characteristic.enableNotification(true) { _ in }
+            var services = [entry.service]
+            if entry.kind == .television {
+                let (speaker, inputs) = parts(of: entry)
+                services += [speaker].compactMap { $0 } + inputs
+            }
+            for service in services {
+                for (_, characteristic) in names(service)
+                where characteristic.properties.contains(HMCharacteristicPropertySupportsEventNotification) && !characteristic.isNotificationEnabled {
+                    characteristic.enableNotification(true) { _ in }
+                }
             }
         }
     }

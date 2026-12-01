@@ -37,7 +37,7 @@ public extension DeviceService {
 }
 
 public enum DeviceKind: String {
-    case light, ac, sensor, camera
+    case light, ac, sensor, camera, vacuum, tv
 
     /// A lamp the panel shows as on, given a new brightness or colour, is switched on as well:
     /// the real one may be off (switched off elsewhere since the last read), and some
@@ -92,17 +92,33 @@ public struct DeviceReading {
     public var camera: [String: Any]?
     /// What a camera can do: `privacy`, `motion`, `record`, `night`, `flip`, `led`, `ptz`, `snapshot`.
     public var cameraFeatures: [String: Any]?
+    /// A robot vacuum in the panel's terms (see `VacuumVocabulary`): `status`, `battery` 0…100,
+    /// `fan`, `mop`, `area` (m² of the current or last clean), `time` (its minutes), `error`.
+    public var vacuum: [String: Any]?
+    /// What a robot vacuum can do: `fans` and `mops` (the panel's names it accepts, in order),
+    /// `locate`, `stop`, `rooms` ([{"id", "name"}] it can be sent to clean one by one).
+    public var vacuumFeatures: [String: Any]?
+    /// A TV in the panel's terms (see `TVVocabulary`): `on`, `volume` 0…100, `muted`, `app`,
+    /// `appId`, `source`, `playing`, `title`.
+    public var tv: [String: Any]?
+    /// What a TV can do (see `TVVocabulary.features`).
+    public var tvFeatures: [String: Any]?
     public var online = true
 
     public init(light: [String: Any]? = nil, ac: [String: Any]? = nil, features: [String: Any]? = nil,
                 temperature: Double? = nil, camera: [String: Any]? = nil, cameraFeatures: [String: Any]? = nil,
-                online: Bool = true) {
+                vacuum: [String: Any]? = nil, vacuumFeatures: [String: Any]? = nil,
+                tv: [String: Any]? = nil, tvFeatures: [String: Any]? = nil, online: Bool = true) {
         self.light = light
         self.ac = ac
         self.features = features
         self.temperature = temperature
         self.camera = camera
         self.cameraFeatures = cameraFeatures
+        self.vacuum = vacuum
+        self.vacuumFeatures = vacuumFeatures
+        self.tv = tv
+        self.tvFeatures = tvFeatures
         self.online = online
     }
 }
@@ -211,6 +227,118 @@ public enum ColorMath {
     /// Kelvin ↔ mired (what Hue and HomeKit use for white temperature).
     public static func mired(kelvin: Double) -> Double { 1_000_000 / max(1000, kelvin) }
     public static func kelvin(mired: Double) -> Double { 1_000_000 / max(1, mired) }
+}
+
+// MARK: - Robot vacuum vocabulary
+
+/// The panel's words for a robot vacuum, whatever platform it is on.
+///
+/// State (`DeviceReading.vacuum`): `status` is one of `statuses`; `battery` 0…100; `fan` one of
+/// `fans`; `mop` one of `mops` (for a vacuum that mops); `area` in m² and `time` in minutes of
+/// the clean under way or the last one; `error` a short text while `status` is "error".
+///
+/// Commands (`send(kind: .vacuum, …)`, patch): `action` is one of `actions`; "clean" with
+/// `rooms` (the platform's own room ids from `vacuumFeatures.rooms`) cleans only those; `fan`
+/// or `mop` set the suction power or the water flow, alone or with an action.
+public enum VacuumVocabulary {
+    public static let statuses = ["docked", "charging", "cleaning", "returning", "paused", "idle", "error"]
+    public static let fans = ["quiet", "balanced", "turbo", "max"]
+    public static let mops = ["off", "low", "medium", "high"]
+    public static let actions = ["clean", "pause", "stop", "dock", "locate"]
+
+    /// Maps whatever a platform calls a suction power onto the panel's four.
+    public static func fan(_ name: String) -> String? {
+        let n = name.lowercased()
+        if ["max", "strong", "boost", "full", "power", "turbo+"].contains(where: n.contains) { return "max" }
+        if n.contains("turbo") || n.contains("high") { return "turbo" }
+        if ["balanced", "standard", "normal", "medium", "auto", "middle", "smart"].contains(where: n.contains) { return "balanced" }
+        if ["quiet", "silent", "gentle", "low", "eco", "min"].contains(where: n.contains) { return "quiet" }
+        return nil
+    }
+
+    /// For each panel suction power, the platform's own name for it (the first one that maps).
+    public static func fanTable(_ names: [String]) -> [String: String] {
+        var out: [String: String] = [:]
+        for name in names where !["off", "custom"].contains(name.lowercased()) {
+            if let p = fan(name), out[p] == nil { out[p] = name }
+        }
+        return out
+    }
+}
+
+// MARK: - TV vocabulary
+
+/// The panel's words for a TV, whatever it is (Android TV, Samsung, LG, Roku, Home Assistant…).
+///
+/// State (`DeviceReading.tv`): `on`; `volume` 0…100 and `muted` when the TV says; `app` the name
+/// of what is on screen ("YouTube") and `appId` the platform's own id for it (a package, an app
+/// id); `source` the input in use (an id from `sources`); `playing` "playing", "paused" or
+/// "idle" when known; `title` what is playing, when known.
+///
+/// Features (`DeviceReading.tvFeatures`): `power` (it can be switched on from here, not only
+/// off), `volume` "level" (a 0…100 level can be set), "steps" (only up and down) or "none";
+/// `mute`; `keys` (the panel keys it takes, from `keys`); `apps` and `sources`, each
+/// [{"id", "name"}]; `text` (it takes typed text).
+///
+/// Commands (`send(kind: .tv, …)`, patch): `on`; `volume` 0…100; `muted`; `key` one of `keys`;
+/// `app` an id from `apps` (or a link the platform opens); `source` an id from `sources`;
+/// `text` typed into the field on screen.
+public enum TVVocabulary {
+    public static let keys = [
+        "up", "down", "left", "right", "ok", "back", "home", "menu", "info", "guide", "settings", "input",
+        "playpause", "play", "pause", "stop", "next", "previous", "rewind", "forward",
+        "volumeUp", "volumeDown", "mute", "channelUp", "channelDown", "power",
+        "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+    ]
+    /// The keys every remote has: what a TV that does not say otherwise is offered.
+    public static let basicKeys = ["up", "down", "left", "right", "ok", "back", "home", "menu",
+                                   "playpause", "volumeUp", "volumeDown", "mute"]
+    public static let playing = ["playing", "paused", "idle"]
+
+    /// A friendly name for an Android package or a similar app id, for the apps the panel offers
+    /// and the ones a TV reports by id only.
+    public static func appName(_ id: String) -> String {
+        if let known = knownApps.first(where: { $0.ids.contains(id) }) { return known.name }
+        let last = id.split(separator: ".").last.map(String.init) ?? id
+        return last.prefix(1).uppercased() + last.dropFirst()
+    }
+
+    /// Apps a TV is likely to have, with their Android TV package and the ids other platforms use.
+    public static let knownApps: [(name: String, ids: [String])] = [
+        ("YouTube", ["com.google.android.youtube.tv", "com.google.android.youtube.tvkids", "youtube.leanback.v4", "837", "111299001912", "233637DE"]),
+        ("Netflix", ["com.netflix.ninja", "netflix", "12", "3201907018807", "CA5E8412"]),
+        ("Prime Video", ["com.amazon.amazonvideo.livingroom", "amazon", "13", "3201910019365"]),
+        ("Disney+", ["com.disney.disneyplus", "291097", "3201901017640"]),
+        ("Apple TV", ["com.apple.atve.androidtv.appletv", "com.apple.appletv", "551012", "3201807016597"]),
+        ("Spotify", ["com.spotify.tv.android", "spotify-beehive", "22297", "3201606009684", "CC32E753"]),
+        ("Twitch", ["tv.twitch.android.app", "tv.twitch.android.viewer", "50539"]),
+        ("Plex", ["com.plexapp.android", "cdm.plex", "13535", "3201512006963"]),
+        ("Kodi", ["org.xbmc.kodi"]),
+        ("VLC", ["org.videolan.vlc"]),
+        ("Max", ["com.wbd.stream", "com.hbo.hbonow", "61322"]),
+        ("YouTube Music", ["com.google.android.youtube.tvmusic"]),
+        ("Kinopoisk", ["ru.kinopoisk.tv", "ru.kinopoisk"]),
+        ("Okko", ["ru.more.play", "tv.okko.androidtv"]),
+        ("Ivi", ["ru.ivi.client"]),
+        ("Wink", ["ru.rt.video.app.tv"]),
+        ("VK Video", ["com.vk.tv"]),
+        ("Google TV", ["com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx"]),
+        ("Home", ["com.google.android.leanbacklauncher", "com.mitv.tvhome", "com.tcl.home"]),
+        ("Live TV", ["com.google.android.tv", "com.android.tv", "com.tcl.tvinput", "com.tcl.tv", "com.mitv.livetv"]),
+        ("Settings", ["com.android.tv.settings", "com.android.settings"]),
+        ("Play Store", ["com.android.vending"]),
+    ]
+
+    /// The apps the panel offers on an Android TV, which cannot list its own: the common ones.
+    public static let androidTVApps: [[String: String]] = [
+        ("YouTube", "com.google.android.youtube.tv"), ("Netflix", "com.netflix.ninja"),
+        ("Prime Video", "com.amazon.amazonvideo.livingroom"), ("Disney+", "com.disney.disneyplus"),
+        ("Apple TV", "com.apple.atve.androidtv.appletv"), ("Max", "com.wbd.stream"),
+        ("Spotify", "com.spotify.tv.android"), ("YouTube Music", "com.google.android.youtube.tvmusic"),
+        ("Twitch", "tv.twitch.android.app"), ("Plex", "com.plexapp.android"), ("Kodi", "org.xbmc.kodi"),
+        ("Kinopoisk", "ru.kinopoisk.tv"), ("Okko", "ru.more.play"), ("Wink", "ru.rt.video.app.tv"),
+        ("VK Video", "com.vk.tv"), ("Play Store", "com.android.vending"),
+    ].map { ["id": $0.1, "name": $0.0] }
 }
 
 // MARK: - Air conditioner vocabulary

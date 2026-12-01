@@ -701,6 +701,233 @@ struct HomebridgeView: View {
     }
 }
 
+/// Connects this iPhone to a Roborock account: the email of the Roborock app's account, then
+/// the code Roborock emails to it. The paired Mac gets the connection too.
+struct RoborockView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.insideEditor) private var insideEditor
+    @State private var email = ""
+    @State private var code = ""
+    /// The address the last code went to: the code field shows while the email still matches it.
+    @State private var sentTo: String?
+    @State private var busy = false
+    @State private var problem: String?
+    @State private var confirmDisconnect = false
+    @FocusState private var focus: Field?
+
+    private enum Field { case email, code }
+
+    private var connectedName: String? { model.roborockNeedsSignIn ? nil : model.roborockName }
+    private var address: String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var codeSent: Bool { sentTo != nil && sentTo == address }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 26) {
+                if let name = connectedName {
+                    connected(name)
+                } else {
+                    if model.roborockNeedsSignIn {
+                        ProblemLabel(text: String(localized: "Roborock ended the session. Sign in again to keep controlling your robots."))
+                    }
+                    form
+                }
+            }
+            .padding(.horizontal, 18)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
+            .readableWidth()
+            .animation(.spring(response: 0.45, dampingFraction: 0.85), value: connectedName)
+            .animation(.spring(response: 0.45, dampingFraction: 0.85), value: codeSent)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Theme.background)
+        .navigationTitle("Roborock")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Theme.background, for: .navigationBar)
+        .task {
+            if model.roborockNeedsSignIn, email.isEmpty { email = model.roborockInfo["email"] as? String ?? "" }
+        }
+    }
+
+    // MARK: - Not connected
+
+    private var form: some View {
+        VStack(spacing: 10) {
+            SectionTitle("Sign in")
+            Card(padding: 16) {
+                VStack(alignment: .leading, spacing: 14) {
+                    InputField(title: String(localized: "Email", comment: "Roborock: label of the field for the email of the Roborock account"), text: $email,
+                               prompt: "you@example.com", focused: focus == .email) {
+                        TextField("", text: $email)
+                            .keyboardType(.emailAddress)
+                            .textContentType(.emailAddress)
+                            .focused($focus, equals: .email)
+                            .submitLabel(.send)
+                            .onSubmit(sendCode)
+                    }
+                    if codeSent {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text("Roborock emailed a code to \(sentTo ?? ""). It can take a minute; look in the spam folder too.",
+                                 comment: "Roborock: after asking for a sign-in code; the placeholder is the email address")
+                                .font(.system(size: 14)).foregroundStyle(Theme.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                            InputField(title: String(localized: "Code", comment: "Roborock: label of the field for the code Roborock emailed"), text: $code,
+                                       prompt: "123456", focused: focus == .code) {
+                                TextField("", text: $code)
+                                    .keyboardType(.numberPad)
+                                    .textContentType(.oneTimeCode)
+                                    .focused($focus, equals: .code)
+                            }
+                        }
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
+                }
+            }
+            if let problem {
+                ProblemLabel(text: problem)
+            }
+            if codeSent {
+                Button(action: connect) {
+                    if busy { ProgressView().tint(.white) } else { Text("Connect") }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(!canConnect)
+                .padding(.top, 4)
+                Button(action: sendCode) { Text("Send a new code") }
+                    .buttonStyle(SecondaryButtonStyle(tint: Theme.accent))
+                    .disabled(!canSend)
+            } else {
+                Button(action: sendCode) {
+                    if busy { ProgressView().tint(.white) } else { Text("Send code") }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(!canSend)
+                .padding(.top, 4)
+            }
+            if model.roborockNeedsSignIn {
+                disconnectButton
+            }
+
+            Card(padding: 16) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("Before you connect", systemImage: "questionmark.circle")
+                        .font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.text)
+                    Text("Use the email of the account you use in the Roborock app. Roborock emails you a code: no password needed. Accounts made in Mi Home or Xiaomi Home cannot sign in here.")
+                        .font(.system(size: 14)).foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Robot vacuums of the S, Q and Qrevo lines can be controlled; newer models (Q10, the new Q7, Dyad, Zeo) are listed but not supported yet.")
+                        .font(.system(size: 14)).foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Footnote(text: Device.isPad
+                ? String(localized: "The session stays on this iPad, in the Keychain, and goes to the computer you paired, over your encrypted link.")
+                : String(localized: "The session stays on this iPhone, in the Keychain, and goes to the computer you paired, over your encrypted link."))
+        }
+    }
+
+    private var canSend: Bool { !busy && address.contains("@") && address.count > 3 }
+    private var canConnect: Bool { !busy && codeSent && code.filter(\.isNumber).count >= 6 }
+
+    private func sendCode() {
+        guard canSend else { return }
+        focus = nil
+        busy = true
+        problem = nil
+        let to = address
+        Task {
+            defer { busy = false }
+            do {
+                try await model.requestRoborockCode(email: to)
+                sentTo = to
+                code = ""
+                focus = .code
+            } catch {
+                problem = error.localizedDescription
+                Haptics.shared.play("error")
+            }
+        }
+    }
+
+    private func connect() {
+        guard canConnect else { return }
+        focus = nil
+        busy = true
+        problem = nil
+        Task {
+            defer { busy = false }
+            do {
+                try await model.connectRoborock(email: address, code: code.filter(\.isNumber))
+                code = ""
+                sentTo = nil
+            } catch {
+                problem = error.localizedDescription
+                Haptics.shared.play("error")
+            }
+        }
+    }
+
+    // MARK: - Connected
+
+    private func connected(_ name: String) -> some View {
+        VStack(spacing: 10) {
+            SectionTitle("Account")
+            Card {
+                HStack(spacing: 14) {
+                    IconBadge(symbol: ConnectionLook.symbol("roborock"), tint: ConnectionLook.roborock)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(name).font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
+                        HStack(spacing: 7) {
+                            StatusDot(color: Theme.green)
+                            Text(accountLine).font(.system(size: 13.5)).foregroundStyle(Theme.muted).lineLimit(1)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 14)
+                .frame(minHeight: 70)
+            }
+            if let error = model.roborockInfo["error"] as? String, !error.isEmpty {
+                ProblemLabel(text: error)
+            }
+            if !insideEditor {
+                NavigationLink(value: SettingsRoute.devices) {
+                    Label("Link devices to your plan", systemImage: "link")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .padding(.top, 6)
+            }
+            disconnectButton
+            Footnote(text: Device.isPad
+                ? String(localized: "Connected on this iPad or on your paired computer, it works on both: they share the connection over their encrypted link.", comment: "Home Assistant: “it” is the connection to the server")
+                : String(localized: "Connected on this iPhone or on your paired computer, it works on both: they share the connection over their encrypted link.", comment: "Home Assistant: “it” is the connection to the server"))
+        }
+        .transition(.opacity)
+    }
+
+    private var disconnectButton: some View {
+        Button { confirmDisconnect = true } label: { Text("Disconnect") }
+            .buttonStyle(SecondaryButtonStyle(tint: Theme.red))
+            .confirmationDialog("Disconnect Roborock?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
+                Button("Disconnect", role: .destructive) { model.disconnect(service: "roborock") }
+            } message: {
+                Text("Its devices go back to being simulated, here and on your paired computer.")
+            }
+    }
+
+    /// The email (when the nickname is shown above it) and the account's region.
+    private var accountLine: String {
+        let info = model.roborockInfo
+        let email = info["email"] as? String ?? ""
+        let nickname = info["nickname"] as? String ?? ""
+        let region = (info["region"] as? String).flatMap {
+            $0.isEmpty ? nil : String(localized: "region \($0)", comment: "Roborock: after the account's email; the placeholder is a region code like EU or US")
+        }
+        return [nickname.isEmpty ? nil : email, region].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
 // MARK: - Shared pieces
 
 extension EnvironmentValues {
@@ -714,6 +941,8 @@ enum ConnectionLook {
     static let homeAssistant = Color(red: 0.09, green: 0.74, blue: 0.95)
     static let hue = Color(red: 0.76, green: 0.55, blue: 1)
     static let homebridge = Color(red: 0.56, green: 0.42, blue: 1)
+    static let roborock = Color(red: 0.24, green: 0.78, blue: 0.63)
+    static let tv = Color(red: 1.0, green: 0.35, blue: 0.48)
     static let homeKit = Color(red: 1, green: 0.7, blue: 0.25)
 
     static func tint(_ service: String) -> Color {
@@ -722,6 +951,7 @@ enum ConnectionLook {
         case "homeassistant": homeAssistant
         case "hue": hue
         case "homebridge": homebridge
+        case "roborock": roborock
         default: homeKit
         }
     }
@@ -732,6 +962,7 @@ enum ConnectionLook {
         case "homeassistant": "server.rack"
         case "hue": "lightbulb.led.fill"
         case "homebridge": "point.3.connected.trianglepath.dotted"
+        case "roborock": robotVacuum
         default: "homekit"
         }
     }
@@ -742,9 +973,16 @@ enum ConnectionLook {
         case "homeassistant": "Home Assistant"
         case "hue": "Philips Hue"
         case "homebridge": "Homebridge"
+        case "roborock": "Roborock"
         default: "Apple Home"
         }
     }
+
+    /// A robot vacuum where the system has one (iOS 18), a fan before that.
+    static let robotVacuum: String = {
+        if #available(iOS 18, *) { return "robotic.vacuum.fill" }
+        return "fan.fill"
+    }()
 }
 
 /// A labelled text field in the style of the Smart Life screen.

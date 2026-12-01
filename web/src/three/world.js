@@ -9,6 +9,10 @@ import { buildFurniture } from './furniture.js';
 import { LightUnit } from './lights.js';
 import { ACUnit } from './ac.js';
 import { CameraUnit, verticalFov } from './camera.js';
+import { festiveUnit } from './festive.js';
+import { createChristmas } from './christmas.js';
+import { VacuumUnit } from './vacuum.js';
+import { TVUnit } from './tv.js';
 
 export const STAGE_BG = '#0a0e1a';
 
@@ -64,7 +68,8 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
   // lamp. They are drawn on request, the moon's whenever any shadow map is.
   const lampShadows = [];
   for (const cfg of config.lights) {
-    const unit = new LightUnit(cfg, levelById.get(cfg.level).wallHeight);
+    const H = levelById.get(cfg.level).wallHeight;
+    const unit = cfg.festive ? festiveUnit(cfg, H) : new LightUnit(cfg, H);
     lights.set(cfg.id, unit);
     floors.get(cfg.level).group.add(unit.group);
     for (const l of unit.lights) {
@@ -114,13 +119,38 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
     cameras.set(cfg.id, unit);
     floors.get(cfg.level).group.add(unit.group);
   }
+  const vacuums = new Map();
+  for (const cfg of config.vacuums || []) {
+    const unit = new VacuumUnit(cfg, config, { onReturnTime: (seconds) => store.setReturnTime?.(cfg.id, seconds) });
+    vacuums.set(cfg.id, unit);
+    floors.get(cfg.level).group.add(unit.group);
+  }
+  const tvs = new Map();
+  for (const cfg of config.tvs || []) {
+    const unit = new TVUnit(cfg);
+    tvs.set(cfg.id, unit);
+    floors.get(cfg.level).group.add(unit.group);
+  }
+  // What a vacuum unit is shown: its state, and whether it is a real one (whose clean never ends here).
+  const vacuumState = (id) => ({ ...store.state.vacuums[id], real: !store.isDemoVacuum(id) });
   let hitTargets = [];
+  // Christmas mode round the home: made the first time it is switched on.
+  let christmas = null;
+  function setFestive(on) {
+    if (on && !christmas) christmas = createChristmas(scene, config, [...floors.values()], { azimuth: () => rig.az });
+    if (!christmas) return;
+    christmas.set(on);
+    christmas.setLevel(level);
+    wake(4);
+  }
 
   // The floors above the one on show are lifted off; the ones under it stay, unlit, as its base.
   function showLevel() {
     for (const [id, { group }] of floors) group.visible = levelById.get(id).elevation <= level.elevation;
-    for (const unit of [...lights.values(), ...acs.values(), ...cameras.values()]) unit.group.visible = unit.cfg.level === level.id;
+    for (const unit of [...lights.values(), ...acs.values(), ...cameras.values(), ...vacuums.values(), ...tvs.values()]) unit.group.visible = unit.cfg.level === level.id;
     hitTargets = [
+      ...[...tvs.values()].filter((u) => u.group.visible).map((u) => u.hit),
+      ...[...vacuums.values()].filter((u) => u.group.visible).map((u) => u.hit),
       ...[...lights.values()].filter((u) => u.group.visible).map((u) => u.hit),
       ...[...acs.values()].filter((u) => u.group.visible).map((u) => u.hit),
       ...[...cameras.values()].filter((u) => u.group.visible).map((u) => u.hit),
@@ -128,6 +158,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
     ];
     assignShadows();
     moon.target.position.set(center.x, level.elevation, center.z);
+    christmas?.setLevel(level);
     shadowFrames = 3;
   }
 
@@ -234,6 +265,33 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
       box = new THREE.Box3().setFromCenterAndSize(
         new THREE.Vector3(p.x + out.x * 1.5, y + 1.1, p.z + out.z * 1.5), new THREE.Vector3(3.8, 2.6, 3.8));
       fill = 0.9;
+    } else if (f?.kind === 'tv') {
+      // The screen and the sofa side of the room in front of it.
+      const unit = tvs.get(f.id);
+      const p = unit.focusPoint(new THREE.Vector3());
+      const out = new THREE.Vector3(0, 0, 1).applyQuaternion(unit.group.quaternion);
+      const w = unit.cfg.width;
+      box = new THREE.Box3().setFromCenterAndSize(
+        new THREE.Vector3(p.x + out.x * 0.9, p.y - 0.2, p.z + out.z * 0.9), new THREE.Vector3(w + 1.6, w * 0.8 + 0.6, w + 1.6));
+      fill = 0.9;
+    } else if (f?.kind === 'vacuum') {
+      // The room the robot is in, or its dock's.
+      const unit = vacuums.get(f.id);
+      const id = unit.roomOf(unit.where) || unit.cfg.room;
+      const r = config.rooms.find((x) => x.id === id);
+      box = new THREE.Box3(new THREE.Vector3(r.x, y, r.z), new THREE.Vector3(r.x + r.w, y + H * 0.5, r.z + r.d));
+      fill = 0.84;
+    } else if (f?.kind === 'light') {
+      // A tree or a garland, and a little of the room round it.
+      const unit = lights.get(f.id);
+      const p = unit.group.getWorldPosition(new THREE.Vector3());
+      const tree = unit.cfg.festive?.kind === 'tree';
+      const size = tree ? Math.max(1.6, unit.cfg.festive.width + 1) : Math.max(2.2, (unit.cfg.festive?.length ?? 1) + 0.8);
+      const out = new THREE.Vector3(0, 0, 1).applyQuaternion(unit.group.quaternion);
+      const c = tree ? p.clone() : p.clone().addScaledVector(out, 0.9);
+      const h = tree ? unit.cfg.festive.height + 0.2 : H;
+      box = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(c.x, y + h / 2, c.z), new THREE.Vector3(size, h, size));
+      fill = 0.86;
     } else if (f?.kind === 'ac') {
       const unit = acs.get(f.id);
       const p = unit.group.getWorldPosition(new THREE.Vector3());
@@ -276,7 +334,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
 
   // The person moved the camera: remember it, so it is still there after a room or a device.
   function userMoved() {
-    if (rig.focus?.kind !== 'ac' && rig.focus?.kind !== 'camera') { home.az = rig.goal.az; home.el = rig.goal.el; }
+    if (!['ac', 'camera', 'light', 'tv'].includes(rig.focus?.kind)) { home.az = rig.goal.az; home.el = rig.goal.el; }
     if (!rig.focus) { home.zoom = rig.zoom; home.pan.copy(rig.pan); }
     reportView();
   }
@@ -298,6 +356,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
     camera.lookAt(rig.target);
     const a = rad(rig.az);
     for (const { house } of floors.values()) house.view(Math.sin(a), Math.cos(a));
+    if (instant) hangOnWalls();
     placeMoon(rig.az);
     return delta > 0.002;
   }
@@ -310,7 +369,20 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
       if (state) active = true;
       if (state === 'stopped') wallsMoved = true;
     }
+    if (active) hangOnWalls();
     return active;
+  }
+
+  // A garland on an outer wall goes with the wall when it is cut away for the camera, instead
+  // of hanging in the air where the wall was.
+  const onOuterWalls = [...lights.values()].filter((u) => u.cfg.festive?.kind === 'garland' && u.cfg.mount && !u.cfg.mount.interior);
+  function hangOnWalls() {
+    for (const unit of onOuterWalls) {
+      const [nx, nz] = unit.cfg.mount.out;
+      const standing = floors.get(unit.cfg.level).house.standing(nx, nz);
+      unit.model.visible = standing;
+      for (const l of unit.lights) l.visible = standing;
+    }
   }
 
   /* ---------- state sync ---------- */
@@ -322,12 +394,24 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
     }
     for (const [id, unit] of acs) unit.apply(store.state.acs[id], opts);
     for (const [id, unit] of cameras) unit.apply(store.state.cameras[id], opts);
+    for (const [id, unit] of vacuums) unit.apply(vacuumState(id), opts);
+    for (const [id, unit] of tvs) unit.apply(store.state.tvs[id], opts);
+    setFestive(store.state.festive);
     wake();
   }
 
   const unsubscribe = store.on((change) => {
     if (change.type === 'tick' || change.type === 'event') return;
     if (change.type === 'camera') cameras.get(change.id)?.apply(store.state.cameras[change.id]);
+    else if (change.type === 'tv') {
+      const unit = tvs.get(change.id);
+      unit?.apply(store.state.tvs[change.id]);
+      if (change.key) unit?.pulse();
+    }
+    else if (change.type === 'vacuum') {
+      const unit = vacuums.get(change.id);
+      if (change.locate) unit?.locate(); else unit?.apply(vacuumState(change.id));
+    }
     else if (change.type === 'light') lights.get(change.id).apply(store.state.lights[change.id]);
     else if (change.type === 'ac') acs.get(change.id).apply(store.state.acs[change.id]);
     else syncAll();
@@ -353,7 +437,8 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
   }
 
   function unitOf(t) {
-    return t?.kind === 'light' ? lights.get(t.id) : t?.kind === 'ac' ? acs.get(t.id) : t?.kind === 'camera' ? cameras.get(t.id) : null;
+    return t?.kind === 'light' ? lights.get(t.id) : t?.kind === 'ac' ? acs.get(t.id) : t?.kind === 'camera' ? cameras.get(t.id)
+      : t?.kind === 'vacuum' ? vacuums.get(t.id) : t?.kind === 'tv' ? tvs.get(t.id) : null;
   }
 
   function screenAnchor(t) {
@@ -525,6 +610,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
   /* ---------- loop ---------- */
 
   let raf = 0;
+  let gentle = 0;      // the timer of a frame drawn at the gentler pace (see frame)
   let last = 0;
   let awake = 0;       // frames still owed after the last change
   let running = false;
@@ -532,6 +618,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
 
   function wake(frames = 2) {
     awake = Math.max(awake, frames);
+    if (gentle) { clearTimeout(gentle); gentle = 0; }
     if (running && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
 
@@ -544,6 +631,19 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
     for (const unit of lights.values()) active = unit.update(dt) || active;
     for (const unit of acs.values()) active = unit.update(dt) || active;
     for (const unit of cameras.values()) active = unit.update(dt) || active;
+    for (const unit of vacuums.values()) if (unit.group.visible) active = unit.update(dt) || active;
+    // A TV that plays is ambient, like a twinkling tree; one fading in or out is a real change.
+    for (const unit of tvs.values()) if (unit.group.visible) active = (unit.update(dt) && !unit.animating) || active;
+    // Trees that twinkle and snow that falls keep the stage drawing, but at a gentler pace than
+    // a real change: about 30 frames a second, which is plenty for lights and costs half.
+    let ambient = false;
+    for (const unit of lights.values()) if (unit.animating && unit.group.visible) ambient = true;
+    if (christmas?.animating) {
+      christmas.update(dt);
+      ambient = true;
+    }
+    for (const unit of vacuums.values()) if (unit.animating && unit.group.visible) ambient = true;
+    for (const unit of tvs.values()) if (unit.animating && unit.group.visible) ambient = true;
     if (shadowFrames > 0 || (!active && (wallsMoved || Math.abs(rig.az - shadowAz) > 1))) {
       if (shadowFrames > 0 || wallsMoved) for (const shadow of lampShadows) shadow.needsUpdate = true;
       renderer.shadowMap.needsUpdate = true;
@@ -552,12 +652,15 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
       shadowAz = rig.az;
       active = true;
     }
-    if (active || awake > 0) {
+    if (active || awake > 0 || ambient) {
       composer.render(dt);
       awake = Math.max(0, awake - 1);
       if (hovered && active) onHover({ ...hovered, ...screenAnchor(hovered) });
     }
     if (running && (active || awake > 0)) raf = requestAnimationFrame(frame);
+    else if (running && ambient) {
+      gentle = setTimeout(() => { gentle = 0; if (running && !raf) raf = requestAnimationFrame(frame); }, 1000 / 30 - 16);
+    }
   }
 
   function resize() {
@@ -612,7 +715,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
     const show = (obj, on) => { shown.set(obj, obj.visible); obj.visible = on; };
     if (camLevel !== level) {
       for (const [lid, { group }] of floors) show(group, levelById.get(lid).elevation <= camLevel.elevation);
-      for (const u of [...lights.values(), ...acs.values(), ...cameras.values()]) show(u.group, u.cfg.level === camLevel.id);
+      for (const u of [...lights.values(), ...acs.values(), ...cameras.values(), ...vacuums.values(), ...tvs.values()]) show(u.group, u.cfg.level === camLevel.id);
     }
     for (const u of cameras.values()) show(u.cone, false);
     const before = renderer.getRenderTarget();
@@ -634,7 +737,10 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
     lights,
     acs,
     cameras,
+    vacuums,
+    tvs,
     renderFeed,
+    get debug() { return import.meta.env.DEV ? { renderer, composer, scene, camera, christmas } : null; },
 
     setInsets(top, bottom) { topInset = top; bottomInset = bottom; resize(); },
     resize,
@@ -662,8 +768,9 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
       rig.zoom = next ? 1 : home.zoom;
       if (next) rig.pan.set(0, 0, 0);
       else rig.pan.copy(home.pan);
-      rig.goal.az = nearestAz(next?.kind === 'ac' ? acView(acs.get(next.id).cfg) : next?.kind === 'camera' ? acView(cameras.get(next.id).cfg) : home.az, rig.goal.az);
-      rig.goal.el = next?.kind === 'ac' ? 30 : next?.kind === 'camera' ? 36 : home.el;
+      rig.goal.az = nearestAz(next?.kind === 'ac' ? acView(acs.get(next.id).cfg) : next?.kind === 'camera' ? acView(cameras.get(next.id).cfg)
+        : next?.kind === 'light' ? festiveView(lights.get(next.id)) : next?.kind === 'tv' ? tvView(tvs.get(next.id)) : home.az, rig.goal.az);
+      rig.goal.el = next?.kind === 'ac' ? 30 : next?.kind === 'camera' ? 36 : next?.kind === 'light' ? 24 : next?.kind === 'tv' ? 22 : home.el;
       for (const [id, unit] of cameras) unit.showCone(next?.kind === 'camera' && next.id === id);
       frameGoal();
       reportView();
@@ -704,12 +811,17 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
     setRunning(on) {
       running = on;
       if (on) wake(4);
-      else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      else {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        if (gentle) { clearTimeout(gentle); gentle = 0; }
+      }
     },
 
     dispose() {
       unsubscribe();
       running = false;
+      if (gentle) clearTimeout(gentle);
+      christmas?.dispose();
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       composer.dispose();
@@ -721,6 +833,9 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
       renderer.forceContextLoss();
     },
 
+    /** Sends Santa's sleigh over the home now, in Christmas mode (it also comes by itself now and then). */
+    santa() { christmas?.santa(); wake(); },
+
     // Jump every running animation to its end state (used by tests and screenshots).
     settle(seconds = 6) {
       for (let t = 0; t < seconds; t += 0.05) {
@@ -729,6 +844,9 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
         for (const unit of lights.values()) unit.update(0.05);
         for (const unit of acs.values()) unit.update(0.05);
         for (const unit of cameras.values()) unit.update(0.05);
+        for (const unit of vacuums.values()) unit.update(0.05);
+        for (const unit of tvs.values()) unit.update(0.05);
+        christmas?.update(0.05);
       }
       for (const shadow of lampShadows) shadow.needsUpdate = true;
       renderer.shadowMap.needsUpdate = true;
@@ -738,11 +856,19 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
 
   // Looking at an AC slightly from the side shows its airflow better.
   const acView = (cfg) => baseAz + (WALL_SIDE[cfg.wall] ?? 0);
+  // A garland is looked at face on, from the room; a tree from where the home is looked at.
+  const festiveView = (unit) => {
+    if (unit.cfg.festive?.kind !== 'garland') return home.az;
+    return THREE.MathUtils.radToDeg(unit.group.rotation.y);
+  };
+
+  // A TV is looked at from in front, a little to the side, the way one sits to watch it.
+  const tvView = (unit) => THREE.MathUtils.radToDeg(unit.group.rotation.y) + 18;
 
   // The floor a room, a lamp or an AC is on.
   function levelOf(t) {
     if (t.kind === 'room') return config.rooms.find((r) => r.id === t.id)?.level;
-    return (t.kind === 'ac' ? acs : t.kind === 'camera' ? cameras : lights).get(t.id)?.cfg.level;
+    return (t.kind === 'ac' ? acs : t.kind === 'camera' ? cameras : t.kind === 'vacuum' ? vacuums : t.kind === 'tv' ? tvs : lights).get(t.id)?.cfg.level;
   }
 
   syncAll({ instant: true });

@@ -8,16 +8,33 @@ import { lightColor } from '../three/lights.js';
 // The glow of an outlet that is on: what is plugged in has no colour of its own.
 const OUTLET_ON = '#62f0a2';
 import { MODE_COLORS } from '../three/ac.js';
-import { AC_SWINGS, AC_TIMER_STEPS } from '../store.js';
+import { AC_SWINGS, AC_TIMER_STEPS, PALETTE_COLORS } from '../store.js';
+import { FESTIVE_PALETTES, FESTIVE_EFFECTS } from '../config.js';
 import { t, tc, tn, formatDuration, formatNumber } from '../i18n.js';
-import { haptic, isPhone } from '../bridge.js';
+import { haptic, isPhone, isNative, post } from '../bridge.js';
 import { createCameraFeeds, cameraSheet, cameraTile } from './camera.js';
+import { christmasSeason } from '../config.js';
+import { vacuumTile, vacuumSheet, vacuumStatus, VACUUM_COLOR } from './vacuum.js';
+import { tvTile, tvSheet, tvStatus, tvColor } from './tv.js';
 
 // t() knows the language when this module loads, so the labels are translated once, here.
 const MODE_LABEL = { cool: tc('ac mode', 'Cool'), heat: tc('ac mode', 'Heat'), dry: tc('ac mode', 'Dry'), fan: tc('ac mode', 'Fan'), auto: tc('ac mode', 'Auto') };
 const FAN_LABEL = { auto: tc('fan speed', 'Auto'), low: tc('fan speed', 'Low'), medium: tc('fan speed', 'Medium'), high: tc('fan speed', 'High'), turbo: tc('fan speed', 'Turbo') };
 // L1–L5 are the louvre positions as an AC's remote names them: not translated.
 const SWING_LABEL = { swing: tc('airflow', 'Swing'), l1: 'L1', l2: 'L2', l3: 'L3', l4: 'L4', l5: 'L5', off: tc('airflow', 'Off') };
+// The bulbs' colours and what they do, as the tree and garland sheets name them.
+const PALETTE_LABEL = {
+  multi: tc('lights', 'Multicolour'), warm: tc('lights', 'Warm white'), cool: tc('lights', 'Cool white'), blue: tc('lights', 'Blue'),
+  icy: tc('lights', 'Icy'), red: tc('lights', 'Red'), green: tc('lights', 'Green'), purple: tc('lights', 'Purple'),
+};
+const EFFECT_LABEL = { steady: tc('lights', 'Steady'), twinkle: tc('lights', 'Twinkle'), chase: tc('lights', 'Chase'), fade: tc('lights', 'Fade') };
+const EFFECT_ICON = { steady: 'bulb', twinkle: 'sparkles', chase: 'waves', fade: 'moon' };
+/** A palette as a swatch: its colours side by side. */
+export const paletteCss = (palette) => {
+  const c = PALETTE_COLORS[palette] || PALETTE_COLORS.warm;
+  return c.length === 1 ? c[0] : `linear-gradient(90deg, ${c.map((x, i) => `${x} ${(i / c.length) * 100}% ${((i + 1) / c.length) * 100}%`).join(', ')})`;
+};
+const festiveIcon = (cfg) => (cfg.festive?.kind === 'tree' ? 'tree' : 'garland');
 const SWATCHES = ['#ff5a4f', '#ff9a3c', '#ffd84a', '#5fe08a', '#42d6e8', '#4f8dff', '#8b5cff', '#ff5fc4'];
 
 const TEMP_GRADIENT = 'linear-gradient(90deg, #2f7df6 0%, #58b4f5 34%, #f3e2c0 62%, #f6a54a 82%, #f0762c 100%)';
@@ -30,6 +47,7 @@ const css = (c) => `#${c.getHexString()}`;
 
 function lightStatus(cfg, s) {
   if (!s.on) return t('Off');
+  if (cfg.festive) return EFFECT_LABEL[s.effect] || t('On');
   return cfg.capabilities.includes('brightness') ? t('{percent}%', { percent: formatNumber(Math.round(s.brightness * 100)) }) : t('On');
 }
 
@@ -107,7 +125,17 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     sceneButtons.set(s.id, b);
     scenes.append(b);
   }
-  if (!config.scenes.length) scenes.style.display = 'none';
+  // Christmas: a button of its own after the scenes, while the home has a tree or a garland or
+  // it is the season. It dresses the home (snow, lights on the walls) and lights its trees.
+  const festiveIds = store.festiveLights();
+  const christmas = festiveIds.length || christmasSeason()
+    ? h('button.scene.festive', {
+      'aria-label': t('Christmas mode'),
+      onclick: () => { haptic('medium'); store.setFestive(!state.festive); },
+    }, icon('tree', 19), t('Christmas'))
+    : null;
+  if (christmas) scenes.append(christmas);
+  if (!config.scenes.length && !christmas) scenes.style.display = 'none';
 
   /* ---------- rooms ---------- */
 
@@ -169,14 +197,14 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
 
   function lightTile(cfg) {
     const dimmable = cfg.capabilities.includes('brightness');
-    const hasSheet = cfg.capabilities.length > 0;
+    const hasSheet = cfg.capabilities.length > 0 || Boolean(cfg.festive);
     const sub = h('div.tile-sub');
     // A phone has no room for the button: touching and holding the tile opens the sheet there.
     const more = hasSheet && !isPhone
       ? h('button.tile-more', { 'aria-label': t('{name} settings', { name: cfg.name }), onclick: (e) => { e.stopPropagation(); openSheet({ kind: 'light', id: cfg.id }); } }, icon('sliders', 15))
       : null;
-    const el = h(`div.tile${dimmable ? '.dimmable' : ''}`, { role: 'button', tabindex: 0, 'aria-label': cfg.name },
-      h('div.bubble', icon(cfg.outlet ? 'plug' : cfg.type, 19)),
+    const el = h(`div.tile${dimmable ? '.dimmable' : ''}${cfg.festive ? '.festive' : ''}`, { role: 'button', tabindex: 0, 'aria-label': cfg.name },
+      h('div.bubble', icon(cfg.outlet ? 'plug' : cfg.festive ? festiveIcon(cfg) : cfg.type, 19)),
       h('div.tile-text', h('div.tile-name', cfg.name), sub),
       more,
       h('div.tile-level'));
@@ -234,7 +262,8 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
       update() {
         const s = state.lights[cfg.id];
         el.classList.toggle('on', s.on);
-        el.style.setProperty('--c', cfg.outlet ? OUTLET_ON : css(lightColor(s, tmp)));
+        el.style.setProperty('--c', cfg.outlet ? OUTLET_ON : cfg.festive ? (PALETTE_COLORS[s.palette] || PALETTE_COLORS.warm)[0] : css(lightColor(s, tmp)));
+        if (cfg.festive) el.style.setProperty('--festive', paletteCss(s.palette));
         el.style.setProperty('--level', s.on ? String(s.brightness) : '0');
         // On a phone the group heading above the tile already names the room.
         sub.textContent = ui.room === 'all' && !isPhone ? `${lightStatus(cfg, s)} · ${roomName.get(cfg.room)}` : lightStatus(cfg, s);
@@ -291,6 +320,20 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
       roomLabel: () => (ui.room === 'all' && !isPhone ? roomName.get(cfg.room) : ''),
     }));
   }
+  for (const cfg of config.vacuums || []) {
+    tiles.set(cfg.id, vacuumTile({
+      store, cfg,
+      open: () => openSheet({ kind: 'vacuum', id: cfg.id }),
+      roomLabel: () => (ui.room === 'all' && !isPhone ? roomName.get(cfg.room) : ''),
+    }));
+  }
+  for (const cfg of config.tvs || []) {
+    tiles.set(cfg.id, tvTile({
+      store, cfg,
+      open: () => openSheet({ kind: 'tv', id: cfg.id }),
+      roomLabel: () => (ui.room === 'all' && !isPhone ? roomName.get(cfg.room) : ''),
+    }));
+  }
   for (const cfg of config.lights) tiles.set(cfg.id, lightTile(cfg));
 
   function toggleLight(id) {
@@ -314,6 +357,8 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
         if (ui.room === 'all') nodes.push(h('div.group-label', room.name));
         devices.filter((t) => t.kind === 'ac').forEach(add);
         devices.filter((t) => t.kind === 'camera').forEach(add);
+        devices.filter((t) => t.kind === 'tv').forEach(add);
+        devices.filter((t) => t.kind === 'vacuum').forEach(add);
         devices.filter((t) => t.kind === 'light').forEach(add);
       }
       if (multiLevel && ui.room === 'all' && nodes.length > before) nodes.splice(before, 0, h('div.level-label', level.name));
@@ -334,9 +379,12 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     sheetView?.dispose?.();
     ui.sheet = target;
     sheetView = target.kind === 'ac' ? acSheet(target.id)
+      : target.kind === 'tv' ? tvSheet({ store, id: target.id, head: sheetHead, toast: (text) => api.toast(text) })
+      : target.kind === 'vacuum' ? vacuumSheet({ store, id: target.id, head: sheetHead, clip, toast: (text) => api.toast(text) })
       : target.kind === 'camera' ? cameraSheet({ store, feeds, id: target.id, head: sheetHead, clip, roomName: roomName.get(store.cameraCfg.get(target.id).room), toast: (text) => api.toast(text) })
-        : lightSheet(target.id);
+        : store.lightCfg.get(target.id)?.festive ? festiveSheet(target.id) : lightSheet(target.id);
     sheet.classList.toggle('camera', target.kind === 'camera');
+    sheet.classList.toggle('tv', target.kind === 'tv');
     sheet.replaceChildren(...sheetView.nodes);
     sheetView.start?.();
     sheet.scrollTop = 0;
@@ -348,7 +396,7 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     hideTooltip();
     update();
     fitSheet();
-    onFocus(target.kind === 'ac' || target.kind === 'camera' ? target : { kind: 'room', id: store.lightCfg.get(target.id).room });
+    onFocus(target.kind === 'ac' || target.kind === 'camera' || target.kind === 'vacuum' || target.kind === 'tv' || store.lightCfg.get(target.id)?.festive ? target : { kind: 'room', id: store.lightCfg.get(target.id).room });
   }
 
   function closeSheet() {
@@ -601,6 +649,52 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     };
   }
 
+  // A Christmas tree or a garland: the colour of its bulbs and what they do, its brightness when
+  // it dims, and a way to the editor for the rest of its look (style, height, decorations).
+  function festiveSheet(id) {
+    const cfg = store.lightCfg.get(id);
+    const s = () => state.lights[id];
+    const set = (patch) => store.setLight(id, patch);
+    const tree = cfg.festive.kind === 'tree';
+    const sub = h('div.sheet-sub');
+    const powerBtn = h('button.round.power', { 'aria-label': t('Power'), onclick: () => toggleLight(id) }, icon('power', 21, 2.2));
+    const paletteLabel = h('span');
+    const palettes = FESTIVE_PALETTES.map((p) => h('button.swatch.bulbs', {
+      'aria-label': PALETTE_LABEL[p], title: PALETTE_LABEL[p], vars: { '--sw': paletteCss(p), '--glow': PALETTE_COLORS[p][0] },
+      onclick: () => { haptic('light'); set({ on: true, palette: p }); },
+    }));
+    const effects = FESTIVE_EFFECTS.map((e) => h('button.option.effect', {
+      'aria-label': EFFECT_LABEL[e],
+      onclick: () => { haptic('light'); set({ on: true, effect: e }); },
+    }, icon(EFFECT_ICON[e], 24, 1.6), h('span.corner.dot'), h('div.option-label', EFFECT_LABEL[e])));
+    const nodes = [sheetHead(cfg.name, sub, powerBtn),
+      h('div.field-label', h('span', t('Lights')), paletteLabel), h('div.swatches.palettes', palettes),
+      h('div.field-label', h('span', t('Effect'))), h('div.options.effects', effects)];
+    let slider = null;
+    if (cfg.capabilities.includes('brightness')) {
+      slider = createSlider({
+        min: 5, max: 100, value: Math.round(s().brightness * 100), gradient: DIM_GRADIENT, detent: 5,
+        onInput: (v) => set({ on: true, brightness: v / 100 }),
+      });
+      nodes.push(h('div.field-label', h('span', t('Brightness'))), h('div.slider-row', slider.el));
+    }
+    const look = tree ? t('Style, height, colour, baubles and topper are set in the editor.') : t('Style and length are set in the editor.');
+    nodes.push(h('div.sheet-note.festive-note', icon(festiveIcon(cfg), 20), h('span', look),
+      isNative ? h('button.pill', { onclick: () => post('openEditor', { section: `light:${id}` }) }, icon('edit', 13, 2.2), t('Change the look')) : null));
+    return {
+      nodes,
+      update() {
+        const l = s();
+        powerBtn.classList.toggle('on', l.on);
+        sub.replaceChildren(roomName.get(cfg.room), ' · ', h('b', l.on ? EFFECT_LABEL[l.effect] : t('Off')));
+        paletteLabel.textContent = PALETTE_LABEL[l.palette] || '';
+        palettes.forEach((el, i) => el.classList.toggle('selected', FESTIVE_PALETTES[i] === l.palette));
+        effects.forEach((el, i) => el.classList.toggle('active', FESTIVE_EFFECTS[i] === l.effect));
+        slider?.set(Math.round(l.brightness * 100));
+      },
+    };
+  }
+
   /* ---------- tooltip ---------- */
 
   function hideTooltip() { tooltip.classList.remove('show'); }
@@ -611,14 +705,22 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     let status;
     let on;
     let color;
-    if (hit.kind === 'camera') {
+    if (hit.kind === 'tv') {
+      const s = state.tvs[hit.id];
+      name = store.tvCfg.get(hit.id).name; status = tvStatus(s); on = s.on; color = tvColor(s);
+    } else if (hit.kind === 'vacuum') {
+      const cfg = store.vacuumCfg.get(hit.id);
+      const s = state.vacuums[hit.id];
+      name = cfg.name; status = vacuumStatus(s); on = ['cleaning', 'returning'].includes(s.status); color = VACUUM_COLOR[s.status] || VACUUM_COLOR.idle;
+    } else if (hit.kind === 'camera') {
       const cfg = store.cameraCfg.get(hit.id);
       const s = state.cameras[hit.id];
       name = cfg.name; status = s.on ? (s.record ? t('Recording') : tc('camera', 'Live')) : t('Privacy mode'); on = s.on; color = s.record ? '#ff4157' : '#4fa8ff';
     } else if (hit.kind === 'light') {
       const cfg = store.lightCfg.get(hit.id);
       const s = state.lights[hit.id];
-      name = cfg.name; status = lightStatus(cfg, s); on = s.on; color = cfg.outlet ? OUTLET_ON : css(lightColor(s, tmp));
+      name = cfg.name; status = lightStatus(cfg, s); on = s.on;
+      color = cfg.outlet ? OUTLET_ON : cfg.festive ? (PALETTE_COLORS[s.palette] || PALETTE_COLORS.warm)[0] : css(lightColor(s, tmp));
     } else {
       const cfg = store.acCfg.get(hit.id);
       const s = state.acs[hit.id];
@@ -635,7 +737,7 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
   /* ---------- derived state ---------- */
 
   function mood() {
-    if (ui.sheet?.kind === 'camera') return NAVY.clone().multiplyScalar(0.7);
+    if (ui.sheet?.kind === 'camera' || ui.sheet?.kind === 'vacuum' || ui.sheet?.kind === 'tv') return NAVY.clone().multiplyScalar(0.7);
     if (ui.sheet?.kind === 'ac') {
       const a = state.acs[ui.sheet.id];
       if (!a.on) return NAVY.clone().multiplyScalar(0.8);
@@ -647,8 +749,8 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     for (const cfg of config.lights) {
       const s = state.lights[cfg.id];
       if (!s.on || cfg.outlet) continue; // an outlet does not light the room
-      const w = cfg.capabilities.includes('brightness') ? s.brightness : 1;
-      lightColor(s, tmp);
+      const w = (cfg.capabilities.includes('brightness') ? s.brightness : 1) * (cfg.festive ? 0.6 : 1);
+      if (cfg.festive) tmp.set((PALETTE_COLORS[s.palette] || PALETTE_COLORS.warm)[0]); else lightColor(s, tmp);
       sum.r += tmp.r * w; sum.g += tmp.g * w; sum.b += tmp.b * w;
       weight += w;
     }
@@ -670,6 +772,8 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     power.classList.toggle('on', anyOn);
 
     for (const [id, b] of sceneButtons) b.classList.toggle('active', store.sceneActive(id));
+    if (christmas) { christmas.classList.toggle('active', state.festive); christmas.setAttribute('aria-pressed', String(state.festive)); }
+    card.classList.toggle('festive', state.festive);
 
     for (const [id, { b, count }] of roomButtons) {
       b.classList.toggle('active', ui.room === id);

@@ -12,10 +12,13 @@ public final class DeviceHub {
     public let homeAssistant: HomeAssistantService
     public let hue: HueService
     public let homebridge: HomebridgeService
+    public let roborock: RoborockService
+    /// The TVs paired with this device (Android TV, Samsung, LG, Roku, Cast), each spoken to directly.
+    public let tvs: TVService
     /// Apple Home: HomeKit itself on the iPhone, the iPhone's catalog on the Mac.
     public let homeKit: DeviceService
     /// The platforms other than Smart Life, by the id a plan's `link.service` uses.
-    public var services: [DeviceService] { [homeAssistant, hue, homebridge, homeKit] }
+    public var services: [DeviceService] { [homeAssistant, hue, homebridge, roborock, tvs, homeKit] }
     private func service(_ id: String) -> DeviceService? { services.first { $0.id == id } }
     /// Smart Life when it is part of this build and signed in.
     private var connectedCloud: LinkedCloud? { cloud?.isConnected == true ? cloud : nil }
@@ -53,6 +56,8 @@ public final class DeviceHub {
         homeAssistant = HomeAssistantService(vault: vault("homeassistant"))
         hue = HueService(vault: vault("hue"))
         homebridge = HomebridgeService(vault: vault("homebridge"))
+        roborock = RoborockService(vault: vault("roborock"))
+        tvs = TVService(vault: vault("tvs"))
         self.homeKit = homeKit ?? RemoteCatalogService(id: "homekit", title: "Apple Home",
                                                        file: directory.appendingPathComponent("homekit-devices.json"))
         for service in services {
@@ -88,7 +93,7 @@ public final class DeviceHub {
         tuyaSensors = [:]
         defer { watchLinks() }
         guard let plan else { return }
-        for (kind, key) in [("light", "lights"), ("ac", "acs"), ("camera", "cameras")] {
+        for (kind, key) in [("light", "lights"), ("ac", "acs"), ("camera", "cameras"), ("vacuum", "vacuums"), ("tv", "tvs")] {
             for device in plan[key] as? [[String: Any]] ?? [] {
                 guard let id = device["id"] as? String else { continue }
                 let sensor = Self.sensorLink(device["sensor"])
@@ -192,7 +197,7 @@ public final class DeviceHub {
         let (fromTuya, fromServices) = await (tuyaPart, servicePart)
         guard fromTuya != nil || fromServices != nil else { return nil }
         var merged: [String: Any] = [:]
-        for key in ["lights", "acs", "features", "cameras", "cameraFeatures"] {
+        for key in ["lights", "acs", "features", "cameras", "cameraFeatures", "vacuums", "vacuumFeatures", "tvs", "tvFeatures"] {
             var section = fromTuya?[key] as? [String: Any] ?? [:]
             for (id, value) in fromServices?[key] as? [String: Any] ?? [:] {
                 if var existing = section[id] as? [String: Any], let more = value as? [String: Any] {
@@ -226,10 +231,22 @@ public final class DeviceHub {
         guard answered else { return nil }
         var lights: [String: Any] = [:], acs: [String: Any] = [:], features: [String: Any] = [:]
         var cameras: [String: Any] = [:], cameraFeatures: [String: Any] = [:]
+        var vacuums: [String: Any] = [:], vacuumFeatures: [String: Any] = [:]
+        var tvs: [String: Any] = [:], tvFeatures: [String: Any] = [:]
         for (id, link) in serviceLinks {
+            if link.kind == .tv, let reading = readings[link.service]?[link.id] {
+                tvs[id] = (reading.tv ?? [:]).merging(["online": reading.online]) { a, _ in a }
+                if let known = reading.tvFeatures { tvFeatures[id] = known }
+                continue
+            }
             if link.kind == .camera, let reading = readings[link.service]?[link.id] {
                 cameras[id] = reading.camera ?? ["online": reading.online]
                 if let known = reading.cameraFeatures { cameraFeatures[id] = known }
+                continue
+            }
+            if link.kind == .vacuum, let reading = readings[link.service]?[link.id] {
+                vacuums[id] = (reading.vacuum ?? [:]).merging(["online": reading.online]) { a, _ in a }
+                if let known = reading.vacuumFeatures { vacuumFeatures[id] = known }
                 continue
             }
             let reading = readings[link.service]?[link.id]
@@ -244,7 +261,8 @@ public final class DeviceHub {
         for (id, sensor) in tuyaSensors {
             if let t = readings[sensor.service]?[sensor.id]?.temperature { acs[id] = ["roomTemp": t] }
         }
-        return ["lights": lights, "acs": acs, "features": features, "cameras": cameras, "cameraFeatures": cameraFeatures]
+        return ["lights": lights, "acs": acs, "features": features, "cameras": cameras, "cameraFeatures": cameraFeatures,
+                "vacuums": vacuums, "vacuumFeatures": vacuumFeatures, "tvs": tvs, "tvFeatures": tvFeatures]
     }
 
     private func pollCloud() async -> [String: Any]? {
@@ -314,7 +332,7 @@ public final class DeviceHub {
 
     /// The platforms whose connection travels between paired devices. (Apple Home is the
     /// phone's own; a Smart Life session cannot be shared, Tuya rotates its tokens.)
-    public static let shareablePlatforms = ["homeassistant", "hue", "homebridge"]
+    public static let shareablePlatforms = ["homeassistant", "hue", "homebridge", "roborock", "tv"]
 
     /// When each shareable platform was last connected or disconnected on this device, or
     /// adopted from another one: the newer side wins when two devices disagree.
@@ -333,6 +351,8 @@ public final class DeviceHub {
         case "homeassistant": homeAssistant.shareable
         case "hue": hue.shareable
         case "homebridge": homebridge.shareable
+        case "roborock": roborock.shareable
+        case "tv": tvs.shareable
         default: nil
         }
     }
@@ -354,6 +374,44 @@ public final class DeviceHub {
     public func connectHomebridge(url: String, username: String, password: String, code: String?) async throws {
         try await homebridge.connect(url: url, username: username, password: password, code: code)
         stamp("homebridge")
+    }
+
+    /// Asks Roborock to email a sign-in code; `connectRoborock` takes it.
+    public func roborockRequestCode(email: String) async throws {
+        try await roborock.requestCode(email: email)
+    }
+
+    /// Signs in to Roborock with the emailed code.
+    public func connectRoborock(email: String, code: String) async throws {
+        try await roborock.connect(email: email, code: code)
+        stamp("roborock")
+    }
+
+    /// The editor's TV messages: "tv.discover" (TVs on this network), "tv.pair" (`kind`, `host`,
+    /// `port`, `name`, `model`, `maker`, `castHost`), "tv.code" (`code`, the one on the TV's
+    /// screen), "tv.cancel" and "tv.remove" (`id`). Answers the services' info (or `found`); nil
+    /// for a message that is not about TVs.
+    public func handleTV(_ name: String, _ m: [String: Any]) async throws -> [String: Any]? {
+        let text = { (key: String) -> String? in (m[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
+        switch name {
+        case "tv.discover":
+            return ["found": await tvs.discover()]
+        case "tv.pair":
+            _ = try await tvs.pair(kind: text("kind") ?? "", host: text("host") ?? "", port: (m["port"] as? NSNumber)?.intValue,
+                                   name: text("name"), model: text("model"), maker: text("maker"), castHost: text("castHost"))
+            if !tvs.isPairing { stamp("tv") }
+        case "tv.code":
+            _ = try await tvs.finishPairing(code: text("code") ?? "")
+            stamp("tv")
+        case "tv.cancel":
+            tvs.cancelPairing()
+        case "tv.remove":
+            tvs.remove(text("id") ?? "")
+            stamp("tv")
+        default:
+            return nil
+        }
+        return servicesInfo
     }
 
     /// Disconnects a platform; for Home Assistant, Hue and Homebridge the paired devices follow.
@@ -406,6 +464,10 @@ public final class DeviceHub {
                 homeAssistant.adopt(incoming)
             } else if id == "homebridge" {
                 homebridge.adopt(incoming)
+            } else if id == "roborock" {
+                roborock.adopt(incoming)
+            } else if id == "tv" {
+                tvs.adopt(incoming)
             } else {
                 hue.adopt(incoming)
             }

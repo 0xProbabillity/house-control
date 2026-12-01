@@ -32,6 +32,20 @@
   snapshots, night vision, motion detection, recording, privacy mode and, for a camera that turns, arrows to aim
   it. Cameras from Home Assistant and Smart Life, or any camera on your network by its own stream address (HLS,
   MJPEG, JPEG). An unlinked camera is a demo camera that films the 3D model itself. See [Cameras](#cameras).
+- **Robot vacuums.** A robot and its dock in the 3D model that drives up and down its rooms while it cleans and goes
+  home through the doors. Start, pause, send it home, make it beep, clean just the rooms you pick, set suction and
+  mopping. Roborock (with your Roborock app account), Home Assistant (Xiaomi, Ecovacs, iRobot and the rest) and
+  Smart Life vacuums. See [Robot vacuums](#robot-vacuums).
+- **TVs.** A TV on its cabinet or on the wall, its screen lit in the colours of the app on it — YouTube red,
+  Netflix black and red — throwing that light into the room. In the panel a remote: a touch pad with OK, back,
+  home and menu, play and pause, volume and mute, channels, the apps to open and the inputs, and typing into the
+  TV's search. Android TV and Google TV (TCL, Xiaomi, Sony, Philips, Hisense…), Samsung, LG, Roku and Google Cast,
+  paired straight over Wi-Fi, plus the TVs of Home Assistant and Homebridge. See [TVs](#tvs).
+- **Christmas.** A Christmas tree or a garland on a smart plug: pick its style, height, needles, baubles and topper,
+  then the colour of its lights (multicolour, warm, cool, blue…) and what they do (steady, twinkle, chase, fade).
+  The **Christmas** button dresses the whole home — snow falling outside, snowy firs and a snowman, lights along
+  its walls and round its windows, and now and then Santa's sleigh flying over — and switches every tree and
+  garland on. See [Christmas](#christmas).
 - **Scenes.** One tap sets every light and AC — "Cozy", "Movie", "Night", or your own.
 - **A visual editor.** Draw the rooms, drop in furniture, place lamps and ACs, and link each one to a real device.
 - **Your devices, wherever they live.** Smart Life / Tuya, Home Assistant (and the thousands of brands it runs),
@@ -367,6 +381,7 @@ Right-click the icon → **Edit Home… → Connections**, and connect what you 
 | **Home Assistant** | Found on your network by itself; paste a long-lived access token | [docs/connections.md](docs/connections.md#home-assistant) |
 | **Philips Hue** | Found on your network by itself; press the button on the bridge | [docs/connections.md](docs/connections.md#philips-hue) |
 | **Homebridge** | Found on your network by itself; sign in as on its web page | [docs/connections.md](docs/connections.md#homebridge) |
+| **Roborock** | The email of your Roborock app account and a code it is sent | [docs/connections.md](docs/connections.md#roborock) |
 | **Apple Home** | Allow access on your iPhone; its devices are listed on the Mac for linking | [docs/connections.md](docs/connections.md#apple-home) |
 
 Then select a lamp or an AC on the plan, choose its device under **Real device** (lamps take over what the
@@ -394,10 +409,57 @@ under **Activity**. To show a real one, pick it under **Real camera**:
 Snapshots go to Photos (through the share sheet) on the iPhone and to `~/Pictures/House Control` on the Mac.
 Philips Hue, Homebridge and Apple Home cameras are not shown yet: their streams are not reachable from a web view.
 
+### Robot vacuums
+
+**+ Vacuum** in the editor puts a robot's dock against the nearest wall of a room. In the panel its tile says what
+it is doing and how much battery it has, with a button to start or pause it; its sheet has **Clean** (everywhere,
+or only the rooms you pick), **Go home**, **Stop**, a button that makes it beep, its suction and, for a robot that
+mops, the water. In the 3D model it drives lanes up and down its rooms and comes back through the doors.
+
+| Source | What works |
+| --- | --- |
+| **Roborock** (the Roborock app's account; S, Q, Qrevo, Saros series) | Status, battery, errors, start / pause / stop / dock / beep, suction, mopping water, its own rooms |
+| **Home Assistant** (`vacuum.*`: Xiaomi, Roborock, Ecovacs, iRobot, Dreame…) | Status, battery, start / pause / stop / dock / beep, suction; rooms where Home Assistant maps its areas to the vacuum |
+| **Smart Life / Tuya** robot vacuums | Status, battery, errors, start / pause / dock / beep, suction, water |
+
+A vacuum that is not linked is a demo one: it cleans the 3D model by itself, runs its battery down and charges.
+A real vacuum does not say where it is in the room, so the 3D robot shows what it is doing, not its exact spot.
+
+### TVs
+
+**Connections → TVs** in the editor lists the TVs on your Wi-Fi: press **Pair** (an Android TV then shows a code to
+type; Samsung and LG ask to allow House Control on their screen). **+ TV** adds a TV to the plan, and a TV cabinet
+you drew before becomes a real TV with **Make it a smart TV**. In the panel its tile shows what is on and the volume,
+with a power button; its sheet is a remote. See [Connect real devices → TVs](docs/connections.md#tvs).
+
+| Source | What works |
+| --- | --- |
+| **Android TV / Google TV** (pair with the code on the TV) | Power, volume, mute, the app on screen, every remote key, apps, typing; what plays through its Chromecast |
+| **Samsung** (Tizen) and **LG** (webOS) | Power (on through Wake-on-LAN), volume, mute, remote keys, apps; LG also inputs and the app on screen |
+| **Roku** | Power, remote keys, apps, inputs, the app on screen |
+| **Google Cast** | What plays, volume, mute, play and pause |
+| **Home Assistant** (`media_player.*`) and **Homebridge** / **Apple Home** (HomeKit *Television*) | Power, volume, inputs, media keys; arrows where they offer a remote |
+| **Smart Life IR blaster** (a TV, set-top box or projector remote added in Smart Life, or keys it learned) | Power, volume steps, mute, channels and numbers, arrows, OK, back, home, menu, input; the state is the app's guess |
+
+A TV that is not linked is a demo TV: it plays YouTube, Netflix and the rest by itself.
+
+### Christmas
+
+**+ Tree** and **+ Garland** in the editor (or **Shown as → Christmas tree / Garland** on a lamp) put up a tree on
+the floor or a garland under the ceiling on the nearest wall. Link it to the smart plug its lights are plugged
+into, and switching it in the panel switches them for real. In the editor choose the tree's style (classic, slim,
+full, or a spiral of lights), height and width, needles (green, blue spruce, snowy, white, silver, gold), baubles,
+what is on top and the presents under it; a garland is draped, straight or a curtain of lights. Its card in the
+panel picks the colour of the bulbs and their effect — for a smart string of lights that takes a colour, the
+colour is sent to it too. The **Christmas** button after the scenes (shown while there is a tree or a garland, and
+from mid-November) dresses the home — snow falling and lying on the walls, snowy firs and a snowman round it,
+lights along the walls and round the windows — and switches every tree and garland on; again, and it is all off.
+Keep it on for a minute or two and Santa flies over on his sleigh. "Turn on the Christmas lights" works through AI Access too.
+
 ## Privacy
 
-House Control talks to the platforms you connect — Tuya's servers for Smart Life, your own Home Assistant,
-your Hue Bridge, your Homebridge, Apple Home on the iPhone — and to nothing else. There is no telemetry and no backend of its own.
+House Control talks to the platforms you connect — Tuya's servers for Smart Life, Roborock's servers for
+Roborock, your own Home Assistant, your Hue Bridge, your Homebridge, your TVs, Apple Home on the iPhone — and to nothing else. There is no telemetry and no backend of its own.
 The one exception is yours to switch on: [AI Access](#ai-access) opens a Cloudflare tunnel to your Mac while it is on.
 
 Everything personal stays in `~/Library/Application Support/HouseControl/` on your Mac:
@@ -411,6 +473,7 @@ Everything personal stays in `~/Library/Application Support/HouseControl/` on yo
 | `homeassistant.json` | Your Home Assistant's address and access token. Mode `600` |
 | `hue.json` | Your Hue Bridge's address, the key it issued and its certificate's fingerprint. Mode `600` |
 | `homebridge.json` | Your Homebridge UI's address, user name, password and session token. Mode `600` |
+| `tvs.json` | The TVs you paired: their addresses, an Android TV's client certificate, a Samsung token, an LG key. Mode `600` |
 | `homekit-devices.json` | The Apple Home devices your iPhone listed for the editor: names and ids |
 | `events.log` | Commands sent to real devices and the cloud's answers. No tokens |
 | `sync.json` | The key your paired iPhones use. Only there once you paired one. Mode `600` |

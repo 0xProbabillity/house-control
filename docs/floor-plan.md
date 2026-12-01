@@ -158,8 +158,72 @@ Decoration only. Every piece has `type`, `pos` (`[x, z]` of its centre), an opti
 | `length` | Length of a `strip` |
 | `capabilities` | Any of `brightness`, `temp`, `color`. Leave it out for a plain smart plug that only switches |
 | `outlet` | `true` shows it as an outlet (a socket on the nearest wall of its room, on/off only) instead of a lamp. Apps before 1.7 ignore it and show the `type` |
+| `tree` | Shows it as a Christmas tree standing where `pos` is — see below. Give it `"type": "floor"`, which apps before 1.9 show instead |
+| `garland` | Shows it as a garland on the nearest wall of its room, `length` metres long — see below. Give it `"type": "strip"` |
 | `color` | Initial colour of a colour light |
 | `link`, `tuya` | Link to a real device (`"service"`: `homeassistant`, `hue`, `homebridge`, `homekit`) — see below |
+
+### Christmas trees and garlands
+
+A tree or a garland is a lamp to everything else — scenes, widgets, the smart plug (or smart string of lights)
+it is linked to. Its look is in the plan; the colour of its bulbs and what they do are changed in its card in the
+panel, like a lamp's colour, and start as the plan says.
+
+| `tree` field | Meaning |
+| --- | --- |
+| `style` | `classic`, `slim`, `full` or `spiral` (a cone of lights on a wire). Default `classic` |
+| `height` | Metres, `0.4` up to just under the ceiling. Default `1.8` |
+| `width` | Metres across at the bottom. Default: from the style and the height |
+| `color` | The needles: `green`, `blue` (blue spruce), `frosted`, `white`, `silver` or `gold` |
+| `ornaments` | `classic` (red and gold), `silver` (silver and blue), `candy`, `rainbow` or `none` |
+| `topper` | `star`, `snowflake` or `none` |
+| `gifts` | `false` for no presents under it |
+| `lights` | `multi`, `warm`, `cool`, `blue`, `icy`, `red`, `green` or `purple` |
+| `effect` | `steady`, `twinkle`, `chase` or `fade` |
+
+| `garland` field | Meaning |
+| --- | --- |
+| `style` | `swag` (draped between hooks), `straight` or `curtain` (strands hanging down) |
+| `drop` | How far a curtain hangs, metres |
+| `lights`, `effect` | As for a tree. Default `warm`, `steady` |
+
+```jsonc
+{ "id": "living.tree", "name": "Christmas tree", "room": "living", "type": "floor", "pos": [5.5, 4.3],
+  "tree": { "style": "classic", "height": 1.9, "lights": "multi", "effect": "twinkle" },
+  "link": { "service": "homeassistant", "id": "switch.tree_plug" } }
+```
+
+A light with `"seasonal": true` is only put up from mid-November to January 20 (the demo homes' trees).
+
+## `vacuums`
+
+A robot vacuum and its dock. It cleans the rooms of its floor and drives between them through the doors and open
+passages. Apps before 1.9 ignore `vacuums`.
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `name` | As for lights |
+| `room` | The room its dock is in |
+| `pos` | `[x, z]` of the dock; it stands against the nearest wall of the room |
+| `link`, `tuya` | Link to a real vacuum (`"service"`: `roborock`, `homeassistant`); one that is not linked is a demo vacuum that cleans the 3D model |
+
+## `tvs`
+
+A TV on its cabinet or on the wall. Apps before 1.10 ignore `tvs`; for them the editor also keeps a plain TV cabinet
+in `furniture` (with `"device"` naming the TV) under each TV that stands.
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `name` | As for lights |
+| `room` | The room it is in |
+| `pos` | `[x, z]` of its middle |
+| `rot` | Which way the screen faces, in degrees, like furniture: `0` faces south (+z) |
+| `width` | The screen's width in metres (default `1.22`, a 55-inch screen; 65 inches is `1.43`) |
+| `wall` | `true` for a TV on the wall instead of on a cabinet |
+| `link` | Link to a real TV (`"service"`: `tv`, `homeassistant`, `homebridge`, `homekit`); one that is not linked is a demo TV that plays by itself |
+| `tuya` | Instead of `link`, an IR remote of a Smart Life blaster: `{"deviceId": "<remote>"}`, plus for learned keys `"homeId"` and `"keys": {"power": "<Tap-to-Run scene id>", "volumeUp": "…"}` (key names as the remote's: `power`, `powerOn`, `powerOff`, `volumeUp`, `volumeDown`, `mute`, `channelUp`, `channelDown`, `up`, `down`, `left`, `right`, `ok`, `back`, `home`, `menu`, `input`, `playpause`, `info`, `settings`) |
+
+A scene can switch TVs too: `"tvs": { "living.screen": { "on": true, "volume": 20 }, "*": { "on": false } }`.
 
 ## `acs`
 

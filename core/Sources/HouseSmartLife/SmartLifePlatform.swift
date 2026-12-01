@@ -10,6 +10,7 @@ public final class SmartLifePlatform: LinkedCloud {
     private let tuya: TuyaService
     private let smartLife: SmartLifeService
     private let infrared = InfraredRemote()
+    private let infraredTV = InfraredTV()
 
     /// `secret("smartlife")` keeps the session; the Tuya Cloud project lives in `directory`.
     public init(directory: URL, secret: (String) -> SecretStore) {
@@ -34,6 +35,26 @@ public final class SmartLifePlatform: LinkedCloud {
     public func command(appId id: String, kind: String, link: [String: Any], patch: [String: Any],
                         state: [String: Any], log: EventLog) async throws {
         guard let cloud = active, let deviceId = link["deviceId"] as? String else { return }
+        if kind == "tv" {
+            await cloud.prepare(deviceId)
+            let usesScenes = (link["keys"] as? [String: Any])?.isEmpty == false
+            if usesScenes, !smartLife.isConfigured {
+                throw SmartLifeService.Failure(message: "Connect Smart Life by QR code to use learned IR keys")
+            }
+            let what = patch.keys.sorted().map { "\($0)=\(patch[$0] ?? "")" }.joined(separator: " ")
+            do {
+                try await infraredTV.apply(
+                    patch: patch, state: state, link: link, codes: cloud.knownCodes[deviceId] ?? [], to: deviceId,
+                    send: { command in try await cloud.send([command], to: deviceId) },
+                    trigger: { [smartLife] home, scene in try await smartLife.triggerScene(homeId: home, sceneId: scene) },
+                    note: { log.write("\(id) \($0)") })
+                log.write("\(id) IR \(what) → ok")
+            } catch {
+                log.write("\(id) IR \(what) → \((error as? CommandRejection)?.message ?? error.localizedDescription)")
+                throw error
+            }
+            return
+        }
         if kind == "light", link["sceneSwitch"] != nil {
             let command = try SceneSwitch.command(link: link, patch: patch)
             guard smartLife.isConfigured else { throw SmartLifeService.Failure(message: "Connect Smart Life to use this IR switch") }
@@ -58,6 +79,19 @@ public final class SmartLifePlatform: LinkedCloud {
             if patch["ptz"] != nil, codes.isEmpty || codes.contains("ptz_stop") {
                 try? await Task.sleep(nanoseconds: 450_000_000)
                 try? await cloud.send([["code": "ptz_stop", "value": true]], to: deviceId)
+            }
+            return
+        }
+        if kind == "vacuum" {
+            // Tuya has no standard way to clean single rooms: "rooms" just starts a clean.
+            let commands = TuyaMapper.vacuumCommands(patch: patch, codes: codes, enums: cloud.knownEnums[deviceId] ?? [:])
+            guard !commands.isEmpty else { return }
+            do {
+                try await cloud.send(commands, to: deviceId)
+                log.write("\(id) \(EventLog.describe(commands)) → ok")
+            } catch {
+                log.write("\(id) \(EventLog.describe(commands)) → \(error.localizedDescription)")
+                throw error
             }
             return
         }
@@ -96,11 +130,30 @@ public final class SmartLifePlatform: LinkedCloud {
         var features: [String: Any] = [:]
         var cameras: [String: Any] = [:]
         var cameraFeatures: [String: Any] = [:]
+        var vacuums: [String: Any] = [:]
+        var vacuumFeatures: [String: Any] = [:]
+        var tvFeatures: [String: Any] = [:]
         for (id, entry) in entries {
             guard let deviceId = entry.link["deviceId"] as? String else { continue }
+            if entry.kind == "tv" {
+                // An IR remote reports nothing back: only what it can do.
+                await cloud.prepare(deviceId)
+                tvFeatures[id] = TuyaMapper.InfraredTVKeys(codes: cloud.knownCodes[deviceId] ?? [], link: entry.link).features
+                continue
+            }
             if entry.kind == "camera" {
                 cameraFeatures[id] = TuyaMapper.cameraFeatures(codes: cloud.knownCodes[deviceId] ?? [])
                 if let dps = status[deviceId] { cameras[id] = TuyaMapper.cameraState(from: dps).merging(["online": true]) { a, _ in a } }
+                continue
+            }
+            if entry.kind == "vacuum" {
+                let enums = cloud.knownEnums[deviceId] ?? [:]
+                if let known = TuyaMapper.vacuumFeatures(codes: cloud.knownCodes[deviceId] ?? [], enums: enums) {
+                    vacuumFeatures[id] = known
+                }
+                if let dps = status[deviceId] {
+                    vacuums[id] = TuyaMapper.vacuumState(from: dps, enums: enums).merging(["online": true]) { a, _ in a }
+                }
                 continue
             }
             // A learned IR key has no reported power state; retain the last command.
@@ -122,7 +175,8 @@ public final class SmartLifePlatform: LinkedCloud {
             }
             if !state.isEmpty { acs[id] = state }
         }
-        return ["lights": lights, "acs": acs, "features": features, "cameras": cameras, "cameraFeatures": cameraFeatures]
+        return ["lights": lights, "acs": acs, "features": features, "cameras": cameras, "cameraFeatures": cameraFeatures,
+                "vacuums": vacuums, "vacuumFeatures": vacuumFeatures, "tvFeatures": tvFeatures]
     }
 
     /// A Smart Life camera's live stream, HLS (what WebKit plays).
@@ -147,8 +201,12 @@ public final class SmartLifePlatform: LinkedCloud {
         let codes = Set(d["codes"] as? [String] ?? [])
         let category = d["category"] as? String ?? ""
         let kind: DeviceKind
-        if TuyaMapper.isCamera(category: category, codes: codes) {
+        if TuyaMapper.infraredTVCategories.contains(category) {
+            kind = .tv
+        } else if TuyaMapper.isCamera(category: category, codes: codes) {
             kind = .camera
+        } else if TuyaMapper.isVacuum(category: category, codes: codes) {
+            kind = .vacuum
         } else if ["kt", "ktkzq", "infrared_ac"].contains(category) || TuyaMapper.isInfraredAC(codes) || codes.contains("temp_set") {
             kind = .ac
         } else if ["wsdcg", "wk", "wnykq"].contains(category) || (codes.contains("temp_current") && !codes.contains("switch_led")) {
@@ -164,6 +222,9 @@ public final class SmartLifePlatform: LinkedCloud {
         out["service"] = "smartlife"
         out["kind"] = kind.rawValue
         out["capabilities"] = caps
+        // A learned remote can be a lamp's switch or a TV's keys (as Tap-to-Run scenes).
+        if category == "infrared_diy" { out["also"] = ["tv"] }
+        if kind == .tv || category == "infrared_diy" { out["infrared"] = true }
         out["room"] = nil
         out["detail"] = [d["product"] as? String, category].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         return out
@@ -200,6 +261,12 @@ public final class SmartLifePlatform: LinkedCloud {
     }
 
     public func signOut() { smartLife.signOut() }
+
+    /// The account's Tap-to-Run scenes, for keys learned by an IR blaster.
+    public func smartLifeScenes() async throws -> [[String: Any]] {
+        guard smartLife.isConfigured else { throw SmartLifeService.Failure(message: "Connect Smart Life first") }
+        return try await smartLife.scenes()
+    }
 
     // MARK: - Tuya Cloud project ("Advanced")
 

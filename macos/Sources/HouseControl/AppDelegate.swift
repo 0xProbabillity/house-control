@@ -311,7 +311,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let section = editorSection { boot["section"] = section }
         switch ProcessInfo.processInfo.environment["HOUSE_OPEN_EDITOR"] {
         case "smartlife": boot["section"] = "service:smartlife"
-        case "homeassistant", "hue", "homebridge", "homekit", "connections":
+        case "homeassistant", "hue", "homebridge", "roborock", "tv", "homekit", "connections":
             let section = ProcessInfo.processInfo.environment["HOUSE_OPEN_EDITOR"]!
             boot["section"] = section == "connections" ? "connections" : "service:\(section)"
         default: break
@@ -542,7 +542,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "loadPlan": loadPlan()
         case "openAgent": openAgent()
         case "revealPlan": revealPlan()
-        case "openEditor": openEditor()
+        case "openEditor": showEditor(section: message["section"] as? String)
         case "openSettings": showSettings()
         case "quit": NSApp.terminate(nil)
         case "setOpenAtLogin": setOpenAtLogin(message["on"] as? Bool ?? false)
@@ -624,6 +624,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             smartLife.signOut()
             host.reply(to: message, smartLife.smartLifeInfo)
             sync.broadcast()
+        case "smartlife.scenes":
+            Task { @MainActor in
+                do { host.reply(to: message, ["scenes": try await smartLife.smartLifeScenes()]) }
+                catch { host.reply(to: message, ["error": error.localizedDescription]) }
+            }
 
         // Home Assistant, Philips Hue, Homebridge, Apple Home
         case "services.info":
@@ -639,6 +644,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 let found = switch service {
                 case "hue": await ServiceDiscovery.hueBridges()
                 case "homebridge": await ServiceDiscovery.homebridges()
+                case "tv": await hub.tvs.discover()
                 default: await ServiceDiscovery.homeAssistants()
                 }
                 host.reply(to: message, ["found": found])
@@ -675,6 +681,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     host.reply(to: message, hub.servicesInfo)
                 } catch is HomebridgeService.CodeRequired {
                     host.reply(to: message, ["needsCode": true])
+                } catch {
+                    host.reply(to: message, ["error": error.localizedDescription])
+                }
+            }
+        case "roborock.requestCode":
+            Task { @MainActor in
+                do {
+                    try await hub.roborockRequestCode(email: message["email"] as? String ?? "")
+                    host.reply(to: message, ["sent": true])
+                } catch {
+                    host.reply(to: message, ["error": error.localizedDescription])
+                }
+            }
+        case "roborock.connect":
+            Task { @MainActor in
+                do {
+                    try await hub.connectRoborock(email: message["email"] as? String ?? "", code: message["code"] as? String ?? "")
+                    connectionsChanged()
+                    host.reply(to: message, hub.servicesInfo)
+                } catch {
+                    host.reply(to: message, ["error": error.localizedDescription])
+                }
+            }
+        case let name? where name.hasPrefix("tv."):
+            Task { @MainActor in
+                do {
+                    guard let answer = try await hub.handleTV(name, message) else { return }
+                    if name != "tv.discover" { connectionsChanged() }
+                    host.reply(to: message, answer)
                 } catch {
                     host.reply(to: message, ["error": error.localizedDescription])
                 }
@@ -977,6 +1012,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                   detail: entry("homebridge")["expired"] as? Bool == true ? "Sign in again"
                     : connected("homebridge") ? entry("homebridge")["name"] as? String ?? "Connected" : "Not connected",
                   connected: connected("homebridge"), expired: entry("homebridge")["expired"] as? Bool == true),
+            .init(id: "roborock", name: "Roborock", symbol: robotVacuumSymbol, tint: .teal,
+                  detail: entry("roborock")["needsSignIn"] as? Bool == true ? "Sign in again"
+                    : connected("roborock") ? [entry("roborock")["nickname"], entry("roborock")["email"]]
+                        .compactMap { $0 as? String }.first { !$0.isEmpty } ?? "Connected" : "Not connected",
+                  connected: connected("roborock"), expired: entry("roborock")["needsSignIn"] as? Bool == true),
+            .init(id: "tv", name: "TVs", symbol: "tv", tint: .pink,
+                  detail: connected("tv") ? "\((entry("tv")["tvs"] as? [Any])?.count ?? 0) paired" : "Android TV, Samsung, LG, Roku",
+                  connected: connected("tv")),
             .init(id: "homekit", name: "Apple Home", symbol: "homekit", tint: .yellow,
                   detail: connected("homekit")
                     ? "\(homeKit["count"] as? Int ?? 0) devices, from \(homeKit["from"] as? String ?? "your iPhone")"
@@ -984,6 +1027,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ]
         model.phones = sync.connectedDevices
         model.aiLive = agent.isLive
+    }
+
+    /// A robot vacuum where the system has one (macOS 15), a fan before that.
+    private var robotVacuumSymbol: String {
+        if #available(macOS 15, *) { return "robotic.vacuum.fill" }
+        return "fan.fill"
     }
 
     // MARK: - Menu (gives the editor window the usual shortcuts)

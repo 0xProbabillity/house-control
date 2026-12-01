@@ -9,6 +9,8 @@ protocol DeviceCloud: AnyObject {
     var knownCodes: [String: Set<String>] { get }
     /// Numeric ranges of each device's data points (brightness scales differ per model).
     var knownRanges: [String: TuyaMapper.Ranges] { get }
+    /// Values of each device's enum data points (a vacuum's suction powers differ per model).
+    var knownEnums: [String: TuyaMapper.Enums] { get }
     func listDevices() async throws -> [[String: Any]]
     func status(of ids: [String]) async throws -> [String: [[String: Any]]]
     func send(_ commands: [[String: Any]], to deviceId: String) async throws
@@ -69,6 +71,7 @@ final class SmartLifeService: DeviceCloud {
     private var loaded = false
     private(set) var knownCodes: [String: Set<String>] = [:]
     private(set) var knownRanges: [String: TuyaMapper.Ranges] = [:]
+    private(set) var knownEnums: [String: TuyaMapper.Enums] = [:]
     /// The refresh in flight; every request that needs one waits for this same one.
     private var refreshTask: Task<Void, Never>?
     /// Called with true when the session died (a new QR login is needed), false once it works again.
@@ -114,6 +117,7 @@ final class SmartLifeService: DeviceCloud {
         store(nil)
         knownCodes = [:]
         knownRanges = [:]
+        knownEnums = [:]
     }
 
     // MARK: - QR login
@@ -219,6 +223,24 @@ final class SmartLifeService: DeviceCloud {
         guard result as? Bool == true else { throw Failure(message: "Smart Life did not run the linked IR command") }
     }
 
+    /// The account's Tap-to-Run scenes (`id`, `name`, `homeId`), which can wrap learned IR keys.
+    func scenes() async throws -> [[String: Any]] {
+        var out: [[String: Any]] = []
+        let homes = try await request("GET", "/v1.0/m/life/users/homes") as? [[String: Any]] ?? []
+        for home in homes {
+            guard let homeId = (home["ownerId"] as? String) ?? (home["ownerId"] as? NSNumber)?.stringValue else { continue }
+            let list = try await request("GET", "/v1.0/m/scene/ha/home/scenes", query: ["homeId": homeId]) as? [[String: Any]] ?? []
+            for s in list {
+                guard let id = (s["scene_id"] as? String) ?? (s["id"] as? String) else { continue }
+                // The devices its actions drive, so a remote's own scenes can be listed first.
+                let targets = (s["actions"] as? [[String: Any]] ?? []).compactMap { $0["entity_id"] as? String }
+                out.append(["id": id, "name": s["name"] as? String ?? id, "homeId": homeId, "devices": targets,
+                            "enabled": (s["enabled"] as? NSNumber)?.boolValue ?? true])
+            }
+        }
+        return out
+    }
+
     /// Read-only snapshot for diagnostics: raw status and specification of the given devices.
     func diagnostics(for ids: [String]) async -> [String: Any] {
         var out: [String: Any] = [:]
@@ -248,19 +270,22 @@ final class SmartLifeService: DeviceCloud {
         knownRanges[id] = [:] // remembered even on failure so it is not retried on every poll
         guard let spec = try? await request("GET", "/v1.1/m/life/\(id)/specifications") as? [String: Any] else { return }
         var ranges: TuyaMapper.Ranges = [:]
+        var enums: TuyaMapper.Enums = [:]
         var codes = knownCodes[id] ?? []
         for key in ["status", "functions"] {
             for item in spec[key] as? [[String: Any]] ?? [] {
                 guard let code = item["code"] as? String else { continue }
                 codes.insert(code)
                 guard let raw = item["values"] as? String,
-                      let values = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any],
-                      let lo = values["min"] as? Double, let hi = values["max"] as? Double else { continue }
-                ranges[code] = (lo, hi)
+                      let values = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any] else { continue }
+                if let lo = values["min"] as? Double, let hi = values["max"] as? Double { ranges[code] = (lo, hi) }
+                // An enum lists its values under "range", a bitmap names its bits under "label".
+                if let list = (values["range"] ?? values["label"]) as? [String] { enums[code] = list }
             }
         }
         knownCodes[id] = codes
         knownRanges[id] = ranges
+        knownEnums[id] = enums
     }
 
     // MARK: - Encrypted, signed transport

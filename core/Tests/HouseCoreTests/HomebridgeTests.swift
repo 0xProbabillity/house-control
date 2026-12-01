@@ -82,6 +82,117 @@ final class HomebridgeTests: XCTestCase {
         XCTAssertEqual(reading.features?["modes"] as? [String], ["cool", "heat"])
     }
 
+    // MARK: - TVs
+
+    /// A TV as homebridge-lgwebos-tv and the like publish it: a Television service linked to its
+    /// inputs, a Television Speaker (left unlinked, as plugins often do), in the UI's API.
+    private func television(volume: Bool = true, activeInput: Int = 2) -> [[String: Any]] {
+        let instance: [String: Any] = ["name": "LG", "username": "0E:AA:BB:CC:DD:EE"]
+        func service(_ uniqueId: String, _ uuid: String, _ type: String, iid: Int, name: String,
+                     _ characteristics: [[String: Any]], linked: [Int]? = nil) -> [String: Any] {
+            var s: [String: Any] = ["uniqueId": uniqueId, "uuid": "\(uuid)-0000-1000-8000-0026BB765291", "type": type,
+                                    "humanType": type, "serviceName": name, "aid": 1, "iid": iid, "instance": instance,
+                                    "accessoryInformation": ["Manufacturer": "LG Electronics", "Name": "LG TV"],
+                                    "serviceCharacteristics": characteristics]
+            if let linked { s["linked"] = linked }
+            return s
+        }
+        /// A characteristic by its short HomeKit id ("E6", "11A", "200").
+        func c(_ short: String, _ type: String, _ value: Any, max: Double? = nil) -> [String: Any] {
+            var out: [String: Any] = ["uuid": String(repeating: "0", count: 8 - short.count) + short + "-0000-1000-8000-0026BB765291",
+                                      "type": type, "value": value]
+            if let max { out["minValue"] = 0; out["maxValue"] = max }
+            return out
+        }
+        func input(_ iid: Int, _ id: Int, _ name: String, configured: Int = 1, hidden: Int = 0) -> [String: Any] {
+            service("in\(id)", "000000D9", "InputSource", iid: iid, name: name, [
+                c("E6", "Identifier", id), c("E3", "ConfiguredName", name),
+                c("200", "IsConfigured", configured), c("135", "CurrentVisibilityState", hidden),
+            ])
+        }
+        var speaker: [[String: Any]] = [c("B0", "Active", 1), c("11A", "Mute", false),
+                                        c("E9", "VolumeControlType", volume ? 3 : 1), c("EA", "VolumeSelector", NSNull())]
+        if volume { speaker.append(c("119", "Volume", 23, max: 100)) }
+        return [
+            service("tv1", "000000D8", "Television", iid: 8, name: "LG TV", [
+                c("B0", "Active", 1), c("E7", "ActiveIdentifier", activeInput),
+                c("E3", "ConfiguredName", "Living Room TV"), c("E8", "SleepDiscoveryMode", 1),
+                c("E1", "RemoteKey", NSNull()), c("DF", "PowerModeSelection", NSNull()),
+            ], linked: [20, 21, 22, 23]),
+            service("spk1", "00000113", "TelevisionSpeaker", iid: 30, name: "LG TV", speaker),
+            input(20, 1, "HDMI 1"), input(21, 2, "Netflix"), input(22, 3, "HDMI 3", hidden: 1), input(23, 4, "AV", configured: 0),
+            // Another accessory's input: not this TV's.
+            ["uniqueId": "other", "uuid": "000000D9-0000-1000-8000-0026BB765291", "type": "InputSource", "aid": 2, "iid": 20,
+             "instance": instance, "serviceCharacteristics": [c("E6", "Identifier", 9)]],
+        ]
+    }
+
+    func testTelevisionsAreListedAndRead() throws {
+        let list = television()
+        XCTAssertEqual(list.compactMap(HomebridgeService.device(from:)).map(\.id), ["tv1"], "speakers and inputs are not devices")
+        let device = try XCTUnwrap(HomebridgeService.device(from: list[0]))
+        XCTAssertEqual(device.kind, .tv)
+        XCTAssertEqual(device.name, "Living Room TV")
+        XCTAssertEqual(device.detail, "LG Electronics · television")
+
+        let entries = HomebridgeService.entries(from: list)
+        let entry = try XCTUnwrap(entries["tv1"])
+        XCTAssertEqual(entry.speaker?.id, "spk1")
+        XCTAssertEqual(entry.inputs.map(\.id), ["in1", "in2", "in3", "in4"])
+        let reading = HomebridgeService.reading(entry)
+        XCTAssertEqual(reading.tv as NSDictionary?, ["on": true, "source": "2", "volume": 23, "muted": false])
+        let features = try XCTUnwrap(reading.tvFeatures)
+        XCTAssertEqual(features["power"] as? Bool, true)
+        XCTAssertEqual(features["volume"] as? String, "level")
+        XCTAssertEqual(features["mute"] as? Bool, true)
+        // Hidden and unconfigured inputs are left out.
+        XCTAssertEqual(features["sources"] as? [[String: String]], [["id": "1", "name": "HDMI 1"], ["id": "2", "name": "Netflix"]])
+        XCTAssertEqual(features["keys"] as? [String], ["up", "down", "left", "right", "ok", "back", "home", "info", "settings",
+                                                       "playpause", "next", "previous", "rewind", "forward",
+                                                       "volumeUp", "volumeDown", "mute", "power"])
+
+        // Without a Volume characteristic, only steps.
+        let relative = try XCTUnwrap(HomebridgeService.entries(from: television(volume: false))["tv1"])
+        let stepped = HomebridgeService.reading(relative)
+        XCTAssertEqual(stepped.tvFeatures?["volume"] as? String, "steps")
+        XCTAssertNil(stepped.tv?["volume"])
+
+        // A TV without a speaker or inputs still works.
+        let bare = try XCTUnwrap(HomebridgeService.entries(from: [list[0]])["tv1"])
+        let alone = HomebridgeService.reading(bare)
+        XCTAssertEqual(alone.tvFeatures?["volume"] as? String, "none")
+        XCTAssertEqual((alone.tvFeatures?["sources"] as? [Any])?.count, 0)
+        XCTAssertEqual(alone.tv?["on"] as? Bool, true)
+    }
+
+    func testTelevisionWrites() throws {
+        let entry = try XCTUnwrap(HomebridgeService.entries(from: television())["tv1"])
+        let has = Set(entry.types.keys), speakerHas = entry.speaker.map { Set($0.types.keys) }
+        let inputs = HomebridgeService.inputs(of: entry)
+        func writes(_ patch: [String: Any], state: [String: Any] = [:], speaker: Set<String>? = nil) -> [String] {
+            HomeKitMapper.tvWrites(patch, state: state, has: has, speakerHas: speaker ?? speakerHas, inputs: inputs)
+                .map { "\($0.0 == .speaker ? "speaker" : "tv").\($0.1)=\($0.2)" }
+        }
+        XCTAssertEqual(writes(["on": true]), ["tv.active=1"])
+        XCTAssertEqual(writes(["on": false]), ["tv.active=0"])
+        XCTAssertEqual(writes(["source": "1"]), ["tv.activeIdentifier=1"])
+        XCTAssertEqual(writes(["app": "com.netflix.ninja"]), ["tv.activeIdentifier=2"], "an app is the input of its name")
+        XCTAssertEqual(writes(["volume": 40]), ["speaker.volume=40"])
+        XCTAssertEqual(writes(["muted": true]), ["speaker.mute=true"])
+        for (key, value) in [("up", 4), ("down", 5), ("left", 6), ("right", 7), ("ok", 8), ("back", 9), ("home", 10),
+                             ("playpause", 11), ("info", 15), ("rewind", 0), ("forward", 1), ("next", 2), ("previous", 3)] {
+            XCTAssertEqual(writes(["key": key]), ["tv.remoteKey=\(value)"], key)
+        }
+        XCTAssertEqual(writes(["key": "volumeUp"]), ["speaker.volumeSelector=0"])
+        XCTAssertEqual(writes(["key": "volumeDown"]), ["speaker.volumeSelector=1"])
+        XCTAssertEqual(writes(["key": "mute"], state: ["muted": false]), ["speaker.mute=true"])
+        XCTAssertEqual(writes(["key": "power"], state: ["on": true]), ["tv.active=0"])
+        XCTAssertEqual(writes(["key": "settings"]), ["tv.powerModeSelection=0"])
+        XCTAssertEqual(writes(["key": "menu"]), [], "HomeKit has no menu key")
+        // A speaker with only the selector steps towards a level.
+        XCTAssertEqual(writes(["volume": 10], state: ["volume": 30], speaker: ["mute", "volumeSelector"]), ["speaker.volumeSelector=1"])
+    }
+
     func testAddressIsNormalized() throws {
         XCTAssertEqual(try HomebridgeService.normalize("homebridge.local"), "http://homebridge.local:8581")
         XCTAssertEqual(try HomebridgeService.normalize(" http://10.0.0.5:8080/ "), "http://10.0.0.5:8080")

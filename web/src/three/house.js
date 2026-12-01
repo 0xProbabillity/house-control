@@ -131,7 +131,7 @@ export function buildHouse(config, level = config.levels[0]) {
   const sideOf = (nx, nz) => {
     const k = `${nx},${nz}`;
     if (!sides.has(k)) {
-      const side = { nx, nz, tall: new THREE.Group(), curb: new THREE.Group(), near: null, up: 1 };
+      const side = { nx, nz, tall: new THREE.Group(), curb: new THREE.Group(), near: null, up: 1, decor: [], snow: [] };
       group.add(side.tall, side.curb);
       sides.set(k, side);
     }
@@ -146,13 +146,31 @@ export function buildHouse(config, level = config.levels[0]) {
     const type = s.opening?.type;
     let parent = group;
 
+    let side = null;
     if (exterior) {
       // Outward normal of an exterior wall points away from its room.
-      const side = sideOf(s.axis === 'z' ? -s.inside : 0, s.axis === 'x' ? -s.inside : 0);
+      side = sideOf(s.axis === 'z' ? -s.inside : 0, s.axis === 'x' ? -s.inside : 0);
       if (type !== 'door') piece(s, a, b, 0, CURB, t, wallMats, side.curb);
       parent = side.tall;
     }
     if (type === 'door' || type === 'open') continue;
+
+    // Christmas mode hangs lights along the top of every outer wall and round its windows, on
+    // the inside, where the camera sees them (festive.js). Points along `u` at height `y`, `off`
+    // metres in from the wall's middle.
+    if (side) {
+      const put = (u, y, off = 0) => (s.axis === 'x' ? side.decor.push(u, y, s.c + off) : side.decor.push(s.c + off, y, u));
+      for (let u = a + 0.08; u < b - 0.04; u += 0.16) put(u, H + 0.06);
+      // ...and lays snow along that top, which the lights sit on.
+      side.snow.push({ axis: s.axis, c: s.c, a, b, y: H });
+      if (type === 'window') {
+        const { sill, head } = s.opening;
+        const off = s.inside * (t / 2 + 0.02);
+        const top = Math.min(head, H) - 0.05;
+        for (let u = s.a + 0.06; u < s.b - 0.03; u += 0.11) { put(u, top, off); put(u, sill + 0.05, off); }
+        for (let y = sill + 0.16; y < top - 0.05; y += 0.11) { put(s.a + 0.06, y, off); put(s.b - 0.06, y, off); }
+      }
+    }
 
     const height = exterior ? H : Hi;
     if (type === 'window' && exterior) {
@@ -186,6 +204,10 @@ export function buildHouse(config, level = config.levels[0]) {
   return {
     group,
     floors,
+    // Where Christmas mode's lights go on each outer side: [x, y, z, …] in that side's wall group.
+    decor: [...sides.values()].map((side) => ({ parent: side.tall, points: side.decor, snow: side.snow })),
+    /** Whether the outer walls facing (nx, nz) are standing (not cut away for the camera). */
+    standing(nx, nz) { const side = sides.get(`${nx},${nz}`); return !side || side.up > 0.5; },
     // The camera looks from (dx, dz), a horizontal unit vector. The first call sets the walls at once.
     view(dx, dz) {
       for (const side of sides.values()) {

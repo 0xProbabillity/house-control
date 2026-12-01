@@ -24,6 +24,7 @@ struct EditorScreen: View {
                     case .homeAssistant: HomeAssistantView()
                     case .hue: HueView()
                     case .homebridge: HomebridgeView()
+                    case .roborock: RoborockView()
                     default: EmptyView()
                     }
                 }

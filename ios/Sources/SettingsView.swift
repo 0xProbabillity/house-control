@@ -53,6 +53,7 @@ struct SettingsView: View {
                 case .homeAssistant: HomeAssistantView()
                 case .hue: HueView()
                 case .homebridge: HomebridgeView()
+                case .roborock: RoborockView()
                 case .devices: DevicesView()
                 case .language: LanguagePage()
                 }
@@ -281,7 +282,7 @@ struct SettingsView: View {
                     Text(Device.isPad ? String(localized: "The floor plan stays on this iPad but no longer follows the computer.")
                          : String(localized: "The floor plan stays on this iPhone but no longer follows the computer."))
                 }
-                footnote(String(localized: "Changes saved on either one reach the other while both are on the same Wi-Fi: the floor plan, device links, Home Assistant, Hue and Homebridge."))
+                footnote(String(localized: "Changes saved on either one reach the other while both are on the same Wi-Fi: the floor plan, device links, Home Assistant, Hue, Homebridge and Roborock."))
             } else {
                 Card(padding: 16) {
                     HStack(alignment: .top, spacing: 14) {
@@ -401,7 +402,7 @@ struct SettingsView: View {
     }
     #endif
 
-    // MARK: - Home Assistant, Hue, Homebridge, Apple Home
+    // MARK: - Home Assistant, Hue, Homebridge, Roborock, Apple Home
 
     private var connectionsSection: some View {
         VStack(spacing: 10) {
@@ -424,6 +425,24 @@ struct SettingsView: View {
                                detail: model.homebridgeExpired ? String(localized: "Sign in again", comment: "Settings: under Homebridge when its session ran out")
                                    : model.homebridgeName ?? String(localized: "Plugins for hundreds of brands", comment: "Settings: under Homebridge while not connected"),
                                on: model.homebridgeName != nil && !model.homebridgeExpired)
+                }
+                .buttonStyle(RowButtonStyle())
+                RowDivider()
+                NavigationLink(value: SettingsRoute.roborock) {
+                    serviceRow(symbol: ConnectionLook.symbol("roborock"), tint: ConnectionLook.roborock, title: "Roborock",
+                               detail: model.roborockNeedsSignIn ? String(localized: "Sign in again", comment: "Settings: under Homebridge when its session ran out")
+                                   : model.roborockName ?? String(localized: "Robot vacuums from your Roborock app", comment: "Settings: under Roborock while not connected"),
+                               on: model.roborockName != nil && !model.roborockNeedsSignIn)
+                }
+                .buttonStyle(RowButtonStyle())
+                RowDivider()
+                // TVs are paired in the editor's Connections, where the code on the TV is typed.
+                Button { model.openEditor(section: "service:tv") } label: {
+                    serviceRow(symbol: "tv", tint: ConnectionLook.tv, title: String(localized: "TVs", comment: "Settings: the TV connection's title"),
+                               detail: model.tvCount > 0
+                                   ? String(localized: "\(model.tvCount) paired", comment: "Settings: under TVs; the placeholder is how many TVs are paired")
+                                   : String(localized: "Android TV, Samsung, LG, Roku", comment: "Settings: under TVs while none is paired"),
+                               on: model.tvCount > 0)
                 }
                 .buttonStyle(RowButtonStyle())
                 RowDivider()
@@ -499,7 +518,7 @@ struct SettingsView: View {
                 ? String(localized: "This iPad switches your Apple Home devices; your paired computer lists them for its editor, but only the iPad app may use HomeKit.")
                 : String(localized: "This iPhone switches your Apple Home devices; your paired computer lists them for its editor, but only the iPhone app may use HomeKit.")
         }
-        return String(localized: "Home Assistant, Hue and Homebridge set up here or on your paired computer work on both, shared over your encrypted link.")
+        return String(localized: "Home Assistant, Hue, Homebridge and Roborock set up here or on your paired computer work on both, shared over your encrypted link.")
     }
 
     // MARK: - About
@@ -547,10 +566,10 @@ struct SettingsView: View {
 
     private var privacyFootnote: String {
         switch (AppModel.includesSmartLife, Device.isPad) {
-        case (true, false): String(localized: "House Control talks to your own devices: Tuya's servers for Smart Life, your Home Assistant, your Hue Bridge, your Homebridge, Apple Home, and your paired computer. Nothing else leaves this iPhone.")
-        case (true, true): String(localized: "House Control talks to your own devices: Tuya's servers for Smart Life, your Home Assistant, your Hue Bridge, your Homebridge, Apple Home, and your paired computer. Nothing else leaves this iPad.")
-        case (false, false): String(localized: "House Control talks to your own devices: your Home Assistant, your Hue Bridge, your Homebridge, Apple Home, and your paired computer. Nothing else leaves this iPhone.")
-        case (false, true): String(localized: "House Control talks to your own devices: your Home Assistant, your Hue Bridge, your Homebridge, Apple Home, and your paired computer. Nothing else leaves this iPad.")
+        case (true, false): String(localized: "House Control talks to your own devices: Tuya's servers for Smart Life, your Home Assistant, your Hue Bridge, your Homebridge, Roborock's servers for your robot vacuums, Apple Home, and your paired computer. Nothing else leaves this iPhone.")
+        case (true, true): String(localized: "House Control talks to your own devices: Tuya's servers for Smart Life, your Home Assistant, your Hue Bridge, your Homebridge, Roborock's servers for your robot vacuums, Apple Home, and your paired computer. Nothing else leaves this iPad.")
+        case (false, false): String(localized: "House Control talks to your own devices: your Home Assistant, your Hue Bridge, your Homebridge, Roborock's servers for your robot vacuums, Apple Home, and your paired computer. Nothing else leaves this iPhone.")
+        case (false, true): String(localized: "House Control talks to your own devices: your Home Assistant, your Hue Bridge, your Homebridge, Roborock's servers for your robot vacuums, Apple Home, and your paired computer. Nothing else leaves this iPad.")
         }
     }
 

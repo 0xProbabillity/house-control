@@ -3,6 +3,89 @@
 What changed in each release of House Control. The Mac app is on
 [Releases](https://github.com/0xProbabillity/house-control/releases); the iPhone app is on the App Store and TestFlight.
 
+## 1.10.0 — 2026-12-01
+
+### TVs
+
+- **A TV in the 3D model**, on its cabinet or on the wall. Switched on, its screen shows the app in that app's
+  colours — YouTube red, Netflix black and red, a home screen of tiles — moving while something plays, and throws
+  its light into the room.
+- **In the panel** a tile says what is on and how loud, with a power button. Its sheet is a remote: a touch pad
+  (tap the edges or the middle, or swipe; hold an arrow to repeat it), back, home, menu, play and pause, rewind and
+  fast forward, the volume with mute, channels, the apps to open, the inputs, and typing into the TV's search.
+- **Connections → TVs** finds the TVs on your Wi-Fi and pairs them, no account needed:
+  - **Android TV and Google TV** — TCL, Xiaomi Mi TV and TV Stick, Sony, Philips, Hisense, Chromecast with Google
+    TV and the rest: type the code the TV shows. Power, volume, mute, the app on screen, every remote key, apps
+    and typing; with its Chromecast, the title of what plays.
+  - **Samsung** (Tizen) and **LG** (webOS): allow House Control on the TV once. Power (on through Wake-on-LAN),
+    volume, keys and apps; on LG the inputs and the app on screen too.
+  - **Roku** and **Google Cast**, with nothing to confirm.
+  - Paired TVs travel to the iPhones and Macs you paired, like the other connections.
+- **Home Assistant** media players and **Homebridge** / **Apple Home** televisions are TVs too.
+- **TVs without a network, through a Smart Life IR blaster.** A TV, set-top box, TV box or projector remote you
+  added in Smart Life (from its library of brands) is a TV in House Control: power, volume, mute, channels and the
+  channel number pad, arrows and OK, back, home, menu, input, info. For a remote whose keys the blaster learned,
+  link each key to a Smart Life Tap-to-Run that sends it (the editor lists them); learned keys also fill in what a
+  library remote lacks. Infrared goes one way, so on/off and the volume are the app's guess, and the remote says so.
+- **+ TV** in the editor adds one; a TV cabinet you drew before becomes a real TV with **Make it a smart TV**.
+  Older apps keep seeing the cabinet.
+- **Demo TVs.** Each demo home has one that plays by itself, and the *Movie* scene switches it on. Scenes can
+  switch TVs on and off and set their volume. AI Access can switch TVs, set their volume, open apps and press keys.
+
+## 1.9.2 — 2026-11-27
+
+### Christmas mode, lighter
+
+- **No more stutter on phones.** What stands outside — the snowy ground, the trees, the snowman and Santa — is lit by the
+  moon and the sky only, so it no longer works out every lamp in the home for each pixel of snow, and the trees
+  and the snowman are drawn in one go. Christmas mode now adds about a tenth to each frame instead of nearly half,
+  and no longer stalls when the trees finish growing.
+
+## 1.9.1 — 2026-11-27
+
+### Christmas mode, cosier
+
+- **The snow really falls now**, past the walls and settling on their tops, over a snowy ground that glints. With
+  **Reduce Motion** on it still falls, slower and straight down (it used to stand still in the air then), and the
+  lights stay steady.
+- **Snowy fir trees** round the home, a few of them lit, and **a snowman**: they come up out of the snow when
+  Christmas mode is switched on. The lights along the walls are bigger and brighter.
+- **Now and then Santa flies over** on his sleigh, four reindeer in front (Rudolph's nose glowing), trailing sparks:
+  a few seconds after Christmas mode is switched on, then every minute or two.
+- In a home of several floors the snow, the garden and Santa follow the floor on show.
+
+## 1.9.0 — 2026-11-26
+
+### Robot vacuums
+
+- **A robot vacuum in the 3D model**, at its dock against a wall. While it cleans it drives lanes up and down its
+  rooms, nearest first, through the doors between them; then it goes home and charges. Its light shows what it is
+  doing (blue cleaning, amber paused, green docked, red when it needs help).
+- **In the panel** a tile says what it is doing and how much battery is left, with a button to start or pause it.
+  Its sheet: **Clean** (everywhere, or only the rooms you pick), **Pause** / **Carry on**, **Go home**, **Stop**,
+  a button that makes it beep, suction power and mopping water, and the area and time of its clean.
+- **Roborock**: a new connection. Sign in with the email of your Roborock app account and the code it is sent;
+  vacuums of the S, Q, Qrevo and Saros series show up with their own rooms. The session travels to paired iPhones.
+- **Home Assistant vacuums** (`vacuum.*`: Xiaomi, Roborock, Ecovacs, iRobot, Dreame and the rest) and **Smart Life
+  / Tuya robot vacuums**.
+- **Demo vacuums.** One that is not linked cleans the 3D model by itself. Each demo home has one; **+ Vacuum** in
+  the editor adds more. AI Access can start, pause and send home a vacuum.
+
+### Christmas
+
+- **Christmas trees and garlands.** A smart plug (or a smart string of lights) can be **Shown as** a Christmas tree
+  or a garland, or added with **+ Tree** and **+ Garland**. A tree comes in four styles (classic, slim, full, a
+  spiral of lights), any height and width, six needle colours (green, blue spruce, snowy, white, silver, gold),
+  baubles in five sets, a star or a snowflake on top and presents under it. A garland is draped, straight or a
+  curtain of lights under the ceiling.
+- **Its lights in the panel**: eight colours (multicolour, warm white, cool white, blue, icy, red, green, purple) and
+  four effects (steady, twinkle, chase, fade), played by every bulb in the 3D model. A smart string of lights that
+  takes a colour is sent it too.
+- **The Christmas button** after the scenes dresses the home: snow falling round it, a snowy ground, lights along
+  the tops of its walls and round its windows — and switches every tree and garland on, and off again.
+- The demo homes put up a tree for the season. AI Access can switch Christmas mode and change the lights.
+- In all ten languages.
+
 ## 1.8.0 — 2026-11-25 (TestFlight, team only)
 
 ### Cameras

@@ -3,7 +3,10 @@
 // real devices. On a phone the same pieces are laid out for a finger: the plan fills the
 // screen, the inspector is a sheet from the bottom, pinch zooms and drag pans.
 import './editor.css';
-import { normalize, loadRawConfig, LIGHT_KINDS, FLOOR_KINDS, isLinked, levelsOf } from '../config.js';
+import {
+  normalize, loadRawConfig, LIGHT_KINDS, FLOOR_KINDS, isLinked, levelsOf,
+  TREE_STYLES, TREE_COLORS, TREE_ORNAMENTS, TREE_TOPPERS, GARLAND_STYLES, FESTIVE_PALETTES, FESTIVE_EFFECTS,
+} from '../config.js';
 import { createWorld } from '../three/world.js';
 import { FURNITURE_TYPES, footprint } from '../three/furniture.js';
 import { h, clamp } from '../ui/dom.js';
@@ -20,9 +23,9 @@ const sv = (tag, attrs = {}, ...kids) => {
   return el;
 };
 
-const KEYS = { room: 'rooms', light: 'lights', ac: 'acs', camera: 'cameras', furniture: 'furniture', opening: 'openings', scene: 'scenes' };
-const TITLES = { room: t('Rooms'), light: t('Lights'), ac: t('Air conditioners'), camera: t('Cameras'), furniture: t('Furniture'), opening: t('Doors & windows'), scene: t('Scenes') };
-const ADD_TITLES = { room: t('Add a room'), light: t('Add a lamp'), ac: t('Add an air conditioner'), camera: t('Add a camera'), furniture: t('Add furniture'), opening: t('Add a door'), scene: t('Add a scene') };
+const KEYS = { room: 'rooms', light: 'lights', ac: 'acs', camera: 'cameras', vacuum: 'vacuums', tv: 'tvs', furniture: 'furniture', opening: 'openings', scene: 'scenes' };
+const TITLES = { room: t('Rooms'), light: t('Lights'), ac: t('Air conditioners'), camera: t('Cameras'), vacuum: t('Robot vacuums'), tv: t('TVs'), furniture: t('Furniture'), opening: t('Doors & windows'), scene: t('Scenes') };
+const ADD_TITLES = { room: t('Add a room'), light: t('Add a lamp'), ac: t('Add an air conditioner'), camera: t('Add a camera'), vacuum: t('Add a robot vacuum'), tv: t('Add a TV'), furniture: t('Add furniture'), opening: t('Add a door'), scene: t('Add a scene') };
 const FLOOR_FILL = { oak: '#4a3d2e', walnut: '#3c2f28', tile: '#39424b', stone: '#30353c' };
 const WALLS = ['north', 'east', 'south', 'west'];
 // Names a new floor gets (written into the plan, in the language of the person adding it).
@@ -50,6 +53,17 @@ const ICON_LABEL = {
   sun: tc('icon', 'Sun'), sofa: tc('icon', 'Sofa'), film: tc('icon', 'Film'), moon: tc('icon', 'Moon'), door: tc('icon', 'Door'),
   table: tc('icon', 'Table'), bed: tc('icon', 'Bed'), tv: tc('icon', 'TV'), power: tc('icon', 'Power'), sparkles: tc('icon', 'Sparkles'),
 };
+// Christmas trees and garlands.
+const TREE_STYLE_LABEL = { classic: tc('tree', 'Classic'), slim: tc('tree', 'Slim'), full: tc('tree', 'Full'), spiral: tc('tree', 'Spiral of lights') };
+const TREE_COLOR_LABEL = { green: tc('tree', 'Green'), blue: tc('tree', 'Blue spruce'), frosted: tc('tree', 'Snowy'), white: tc('tree', 'White'), silver: tc('tree', 'Silver'), gold: tc('tree', 'Gold') };
+const ORNAMENT_LABEL = { classic: tc('baubles', 'Red and gold'), silver: tc('baubles', 'Silver and blue'), candy: tc('baubles', 'Candy cane'), rainbow: tc('baubles', 'Rainbow'), none: tc('baubles', 'None') };
+const TOPPER_LABEL = { star: tc('topper', 'Star'), snowflake: tc('topper', 'Snowflake'), none: tc('topper', 'None') };
+const GARLAND_STYLE_LABEL = { swag: tc('garland', 'Draped'), straight: tc('garland', 'Straight'), curtain: tc('garland', 'Curtain') };
+const PALETTE_LABEL = {
+  multi: tc('lights', 'Multicolour'), warm: tc('lights', 'Warm white'), cool: tc('lights', 'Cool white'), blue: tc('lights', 'Blue'),
+  icy: tc('lights', 'Icy'), red: tc('lights', 'Red'), green: tc('lights', 'Green'), purple: tc('lights', 'Purple'),
+};
+const EFFECT_LABEL = { steady: tc('lights', 'Steady'), twinkle: tc('lights', 'Twinkle'), chase: tc('lights', 'Chase'), fade: tc('lights', 'Fade') };
 const label = (map, key) => map[key] || key;
 const labelled = (keys, map) => keys.map((k) => [k, label(map, k)]);
 
@@ -57,15 +71,42 @@ const round = (v, step = 0.05) => Math.round(v / step) * step;
 const fix = (v) => Math.round(v * 1000) / 1000;
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
 
-export async function bootEditor(root) {
-  let doc = structuredClone(await loadRawConfig());
+// A TV on a stand leaves a plain TV cabinet in the plan's furniture too (`device` names it), so
+// apps that do not know TVs still show it. The editor works without those and puts them back
+// whenever it hands the plan over (withCabinets).
+function prepareDoc(doc) {
   for (const key of Object.values(KEYS)) doc[key] ||= [];
+  const tvIds = new Set(doc.tvs.map((v) => v.id));
+  doc.furniture = doc.furniture.filter((f) => !(f.type === 'tv' && f.device && tvIds.has(f.device)));
+  return doc;
+}
+
+function withCabinets(doc) {
+  const out = structuredClone(doc);
+  const level = (roomId) => out.rooms.find((r) => r.id === roomId)?.level;
+  for (const v of out.tvs || []) {
+    if (v.wall || !Array.isArray(v.pos)) continue;
+    const cabinet = { type: 'tv', pos: [...v.pos], rot: v.rot || 0, width: Math.round(((v.width || 1.22) / 0.84) * 100) / 100, device: v.id };
+    if (level(v.room)) cabinet.level = level(v.room);
+    out.furniture.push(cabinet);
+  }
+  return out;
+}
+
+export async function bootEditor(root) {
+  let doc = prepareDoc(structuredClone(await loadRawConfig()));
 
   // "connections", "service:smartlife|homeassistant|hue|homekit": where the editor opens
-  // (HOUSE_OPEN_EDITOR, or the Mac's Settings window through incoming.openSection).
-  const sectionSel = (at) => (at === 'connections' ? { kind: 'connections' }
-    : at.startsWith('service:') ? { kind: 'service', service: at.slice(8) }
-      : at === 'tuya' ? { kind: 'service', service: 'smartlife' } : { kind: 'home' });
+  // (HOUSE_OPEN_EDITOR, or the Mac's Settings window through incoming.openSection);
+  // "light:<id>", "vacuum:<id>"…: that device, selected (the panel's "Change the look").
+  const sectionSel = (at) => {
+    if (at === 'connections') return { kind: 'connections' };
+    if (at.startsWith('service:')) return { kind: 'service', service: at.slice(8) };
+    if (at === 'tuya') return { kind: 'service', service: 'smartlife' };
+    const [kind, id] = at.split(':');
+    const index = KEYS[kind] && id ? (doc[KEYS[kind]] || []).findIndex((x) => x.id === id) : -1;
+    return index >= 0 ? { kind, index } : { kind: 'home' };
+  };
   let sel = sectionSel(window.__HOUSE_BOOT__?.section || new URLSearchParams(location.search).get('section') || '');
   // "Unsaved changes": the plan differs from the one last loaded or saved (`saved`, as JSON), so
   // undoing back to it clears the mark and redo sets it again. Set through setDirty().
@@ -200,7 +241,7 @@ export async function bootEditor(root) {
   const levelRooms = (id = level) => doc.rooms.filter((r) => (r.level ?? firstLevel()) === id);
   // The floor an item is on; null for a scene, which is for the whole home.
   function levelOf(kind, item) {
-    if (kind === 'light' || kind === 'ac' || kind === 'camera') return roomLevel(item.room);
+    if (kind === 'light' || kind === 'ac' || kind === 'camera' || kind === 'vacuum' || kind === 'tv') return roomLevel(item.room);
     if (kind === 'room' || kind === 'furniture' || kind === 'opening') return item.level ?? firstLevel();
     return null;
   }
@@ -444,8 +485,12 @@ export async function bootEditor(root) {
       ['room', 'room', t('Room'), () => add('room'), t('Add a room')],
       ['light', 'bulb', t('Lamp'), () => add('light'), t('Add a lamp')],
       ['outlet', 'plug', t('Outlet'), () => add('light', { outlet: true }), t('Add an outlet')],
+      ['tree', 'tree', t('Tree'), () => add('light', { festive: 'tree' }), t('Add a Christmas tree')],
+      ['garland', 'garland', t('Garland'), () => add('light', { festive: 'garland' }), t('Add a garland')],
       ['ac', 'ac', t('Air conditioner'), () => add('ac'), t('Add an air conditioner')],
       ['camera', 'cctv', t('Camera'), () => add('camera'), t('Add a camera')],
+      ['vacuum', 'vacuum', t('Vacuum'), () => add('vacuum'), t('Add a robot vacuum')],
+      ['tv', 'tv', t('TV'), () => add('tv'), t('Add a TV')],
       ['door', 'opening', t('Door'), () => add('opening', { type: 'door' }), t('Add a door')],
       ['window', 'window', t('Window'), () => add('opening', { type: 'window' }), t('Add a window')],
       ['stairs', 'stairs', t('Stairs'), () => add('furniture', { type: 'stairs' }), t('Add stairs')],
@@ -465,7 +510,7 @@ export async function bootEditor(root) {
   function validate() {
     try {
       valid = normalize(structuredClone(doc));
-      const linked = [...doc.lights, ...doc.acs, ...doc.cameras].filter(isLinked).length;
+      const linked = [...doc.lights, ...doc.acs, ...doc.cameras, ...doc.vacuums, ...doc.tvs].filter(isLinked).length;
       status.className = 'status';
       const parts = [
         levelList().length > 1 ? tn(levelList().length, '{n} floor', '{n} floors') : null,
@@ -473,6 +518,8 @@ export async function bootEditor(root) {
         tn(doc.lights.length, '{n} light', '{n} lights'),
         tn(doc.acs.length, '{n} AC', '{n} ACs'),
         doc.cameras.length ? tn(doc.cameras.length, '{n} camera', '{n} cameras') : null,
+        doc.vacuums.length ? tn(doc.vacuums.length, '{n} vacuum', '{n} vacuums') : null,
+        doc.tvs.length ? tn(doc.tvs.length, '{n} TV', '{n} TVs') : null,
         tn(linked, '{n} linked to real devices', '{n} linked to real devices'),
       ].filter(Boolean);
       status.replaceChildren(h('span.ok', '●'), ` ${parts.join(' · ')}`, dirty ? h('span.dirty', ` · ${t('unsaved changes')}`) : '');
@@ -486,11 +533,15 @@ export async function bootEditor(root) {
   }
 
   function previewStore(cfg) {
-    const state = { lights: {}, acs: {}, cameras: {} };
-    for (const l of cfg.lights) state.lights[l.id] = { on: previewLights, brightness: 0.85, temp: 3200, color: l.color || null };
+    const state = { lights: {}, acs: {}, cameras: {}, vacuums: {}, tvs: {}, festive: false };
+    for (const v of cfg.tvs || []) state.tvs[v.id] = { on: previewLights, app: null, playing: null, online: true };
+    for (const l of cfg.lights) {
+      state.lights[l.id] = { on: previewLights, brightness: 0.85, temp: 3200, color: l.color || null, palette: l.festive?.lights, effect: l.festive?.effect };
+    }
+    for (const v of cfg.vacuums) state.vacuums[v.id] = { status: 'docked', battery: 100, mop: 'off', job: null, online: true };
     for (const a of cfg.acs) state.acs[a.id] = { on: previewLights, mode: 'cool', fan: 'auto', swing: 'swing', sleep: false, target: 23 };
     for (const c of cfg.cameras) state.cameras[c.id] = { on: true, record: false, led: true, online: true, pan: 0, tiltBy: 0 };
-    return { state, on: () => () => {} };
+    return { state, on: () => () => {}, isDemoVacuum: () => true };
   }
 
   let previewTimer = 0;
@@ -530,8 +581,12 @@ export async function bootEditor(root) {
 
   function rowLabel(kind, item) {
     if (kind === 'room') return [item.name || item.id, t('{width} × {depth} m', { width: formatNumber(fix(item.rect[2])), depth: formatNumber(fix(item.rect[3])) })];
-    if (kind === 'light') return [item.name || item.id, `${roomName(item.room)} · ${item.outlet ? t('Outlet') : label(LIGHT_LABEL, item.type)}`];
+    if (kind === 'light') {
+      const look = item.tree ? t('Christmas tree') : item.garland ? t('Garland') : item.outlet ? t('Outlet') : label(LIGHT_LABEL, item.type);
+      return [item.name || item.id, `${roomName(item.room)} · ${look}`];
+    }
     if (kind === 'ac' || kind === 'camera') return [item.name || item.id, `${roomName(item.room)} · ${label(WALL_LABEL, item.wall)}`];
+    if (kind === 'vacuum' || kind === 'tv') return [item.name || item.id, `${roomName(item.room)} · ${isLinked(item) ? t('Linked') : t('Demo')}`];
     if (kind === 'furniture') return [label(FURNITURE_LABEL, item.type), roomName(roomAt(item.pos)?.id) || '—'];
     if (kind === 'opening' && !item.to) return [label(OPENING_LABEL, item.type || 'door'), ''];
     if (kind === 'opening') return [label(OPENING_LABEL, item.type || 'door'), t('{length} m', { length: formatNumber(fix(Math.hypot(item.to[0] - item.from[0], item.to[1] - item.from[1]))) })];
@@ -579,12 +634,12 @@ export async function bootEditor(root) {
   }
 
   function uniqueId(base) {
-    const ids = new Set([...doc.rooms, ...doc.lights, ...doc.acs, ...doc.cameras, ...doc.scenes].map((x) => x.id));
+    const ids = new Set([...doc.rooms, ...doc.lights, ...doc.acs, ...doc.cameras, ...doc.vacuums, ...doc.tvs, ...doc.scenes].map((x) => x.id));
     if (!ids.has(base)) return base;
     for (let i = 2; ; i++) if (!ids.has(`${base}${i}`)) return `${base}${i}`;
   }
 
-  function add(kind, { type, outlet = false } = {}) {
+  function add(kind, { type, outlet = false, festive = null, from = null } = {}) {
     // On an empty floor the first room is as big as the floor below, ready to be divided.
     if (kind === 'room' && !levelRooms().length && below()) { fillLevel(); return; }
     snapshot();
@@ -599,7 +654,19 @@ export async function bootEditor(root) {
       list.push(stamp({ id: uniqueId('room'), name: t('New room'), rect: [fix(maxX), fix(rooms.length ? minZ : 0), 3, 3], floor: 'oak' }));
     } else if (kind === 'light') {
       if (!room) return toast(t('Add a room first'), true);
-      if (outlet) {
+      if (festive === 'tree') {
+        // In a corner of the room, away from the middle where people walk. Older apps show it as a floor lamp.
+        const [x, z, w, d] = room.rect;
+        list.push({ id: uniqueId(`${room.id}.tree`), name: t('Christmas tree'), room: room.id, type: 'floor',
+          pos: [fix(x + w - 0.75), fix(z + d - 0.75)], capabilities: [],
+          tree: { style: 'classic', height: 1.8, color: 'green', ornaments: 'classic', topper: 'star', lights: 'multi', effect: 'twinkle' } });
+      } else if (festive === 'garland') {
+        // Along the room's north wall, under the ceiling. Older apps show it as a light strip.
+        const [x, z, w] = room.rect;
+        list.push({ id: uniqueId(`${room.id}.garland`), name: t('Garland'), room: room.id, type: 'strip',
+          pos: [fix(x + w / 2), fix(z + 0.15)], length: fix(Math.min(3, Math.max(0.8, w - 0.6))), capabilities: [],
+          garland: { style: 'swag', lights: 'warm', effect: 'steady' } });
+      } else if (outlet) {
         // On the room's north wall, away from the outlets already there.
         const [x, z, w] = room.rect;
         const taken = doc.lights.filter((l) => l.outlet && l.room === room.id).length;
@@ -618,6 +685,19 @@ export async function bootEditor(root) {
       const right = doc.cameras.some((c) => c.room === room.id && c.pos[0] > x + w / 2);
       list.push({ id: uniqueId(`${room.id}.camera`), name: t('{room} camera', { room: room.name || room.id }), room: room.id, wall: 'north',
         pos: [fix(right ? x + 0.35 : x + w - 0.35), z], aim: right ? 38 : -38, tilt: 30 });
+    } else if (kind === 'vacuum') {
+      if (!room) return toast(t('Add a room first'), true);
+      // Its dock against the room's north wall, near a corner: a demo vacuum until it is linked.
+      const [x, z, w] = room.rect;
+      list.push({ id: uniqueId(`${room.id}.vacuum`), name: t('Robot vacuum'), room: room.id, pos: [fix(x + Math.min(w / 2, 0.8)), fix(z + 0.15)] });
+    } else if (kind === 'tv') {
+      const home = (from && roomAt(from.pos)) || room;
+      if (!home) return toast(t('Add a room first'), true);
+      // A furniture TV made smart keeps its place; a new one stands against the room's west wall.
+      const [x, z, , d] = home.rect;
+      list.push({ id: uniqueId(`${home.id}.tv`), name: t('TV'), room: home.id,
+        pos: from ? [...from.pos] : [fix(x + 0.32), fix(z + d / 2)], rot: from ? from.rot || 0 : 90,
+        width: from ? fix((from.width || 1.7) * 0.84) : 1.22 });
     } else if (kind === 'furniture') {
       list.push(stamp(type === 'stairs' ? { type, pos: center, rot: 0, width: 1, depth: 2.8 } : { type: type || 'sofa', pos: center, rot: 0 }));
     } else if (kind === 'opening') {
@@ -653,7 +733,7 @@ export async function bootEditor(root) {
       copy.id = uniqueId(item.id);
       copy.name = `${item.name || item.id} 2`;
       copy.rect[0] = fix(item.rect[0] + item.rect[2]);
-    } else if (kind === 'light' || kind === 'ac' || kind === 'camera') {
+    } else if (kind === 'light' || kind === 'ac' || kind === 'camera' || kind === 'vacuum' || kind === 'tv') {
       copy.id = uniqueId(item.id);
       for (const key of ['tuya', 'link', 'sensor', 'stream']) delete copy[key];
       if (kind === 'ac' || kind === 'camera') {
@@ -681,7 +761,7 @@ export async function bootEditor(root) {
   // Turns furniture or a lamp a quarter (or, with `step`, a little).
   function rotate(step = 90) {
     const item = sel.index != null ? doc[KEYS[sel.kind]]?.[sel.index] : null;
-    if (!item || !['furniture', 'light'].includes(sel.kind)) return;
+    if (!item || !['furniture', 'light', 'tv'].includes(sel.kind)) return;
     snapshot(`rotate${sel.kind}${sel.index}`);
     item.rot = (((item.rot || 0) + step) % 360 + 540) % 360 - 180;
     touch();
@@ -708,7 +788,7 @@ export async function bootEditor(root) {
     }
     doc.rooms.push(next);
     const inNext = ([px, pz]) => px >= next.rect[0] && px <= next.rect[0] + next.rect[2] && pz >= next.rect[1] && pz <= next.rect[1] + next.rect[3];
-    for (const dev of [...doc.lights, ...doc.acs, ...doc.cameras]) if (dev.room === room.id && inNext(dev.pos)) dev.room = next.id;
+    for (const dev of [...doc.lights, ...doc.acs, ...doc.cameras, ...doc.vacuums, ...doc.tvs]) if (dev.room === room.id && inNext(dev.pos)) dev.room = next.id;
     const mid = across ? [fix(x + cut), fix(z + d / 2)] : [fix(x + w / 2), fix(z + cut)];
     const door = across ? { from: [mid[0], fix(mid[1] - 0.45)], to: [mid[0], fix(mid[1] + 0.45)] } : { from: [fix(mid[0] - 0.45), mid[1]], to: [fix(mid[0] + 0.45), mid[1]] };
     doc.openings.push(stamp({ type: 'door', ...door, ...(room.level ? { level: room.level } : {}) }));
@@ -761,6 +841,8 @@ export async function bootEditor(root) {
     doc.lights = doc.lights.filter((l) => !ids.has(l.room));
     doc.acs = doc.acs.filter((a) => !ids.has(a.room));
     doc.cameras = doc.cameras.filter((c) => !ids.has(c.room));
+    doc.vacuums = doc.vacuums.filter((v) => !ids.has(v.room));
+    doc.tvs = doc.tvs.filter((v) => !ids.has(v.room));
     forgetDevices();
   }
 
@@ -882,14 +964,58 @@ export async function bootEditor(root) {
         sv('circle', { cx: 0, cy: 0.22, r: 0.05, class: 'lens' })));
     });
 
+    // A TV from above: its cabinet (or a thin panel on the wall) and the screen's front edge.
+    doc.tvs.forEach((v, i) => {
+      if (!here('tv', v)) return;
+      const w = v.wall ? (v.width || 1.22) : (v.width || 1.22) / 0.84;
+      const d = v.wall ? 0.12 : 0.4;
+      kids.push(sv('g', {
+        class: `p-tv${v.wall ? ' wall' : ''}${isSel('tv', i) ? ' sel' : ''}${isLinked(v) ? ' linked' : ''}`, 'data-kind': 'tv', 'data-index': i,
+        transform: `translate(${v.pos[0]} ${v.pos[1]}) rotate(${-(v.rot || 0)})`,
+      }, big ? sv('rect', { x: -w / 2 - 0.15, y: -0.45, width: w + 0.3, height: 0.9, class: 'hit' }) : null,
+        sv('rect', { x: -w / 2, y: -d / 2, width: w, height: d, rx: 0.05, class: 'body' }),
+        sv('path', { d: `M${-(v.width || 1.22) / 2} ${d / 2 - 0.03}H${(v.width || 1.22) / 2}`, class: 'screen' })));
+    });
+
+    // A robot vacuum: its dock (a square) with the robot in front of it.
+    doc.vacuums.forEach((v, i) => {
+      if (!here('vacuum', v)) return;
+      kids.push(sv('g', {
+        class: `p-vac${isSel('vacuum', i) ? ' sel' : ''}${isLinked(v) ? ' linked' : ''}`, 'data-kind': 'vacuum', 'data-index': i,
+        transform: `translate(${v.pos[0]} ${v.pos[1]})`,
+      }, big ? sv('circle', { r: 0.55, class: 'hit' }) : null,
+        sv('circle', { r: 0.24, class: 'body' }), sv('circle', { cy: -0.07, r: 0.07, class: 'turret' })));
+    });
+
     doc.lights.forEach((l, i) => {
       if (!here('light', l)) return;
       const g = sv('g', {
-        class: `p-light ${l.outlet ? 'outlet' : l.type}${isSel('light', i) ? ' sel' : ''}${isLinked(l) ? ' linked' : ''}`, 'data-kind': 'light', 'data-index': i,
+        class: `p-light ${l.tree ? 'tree' : l.garland ? 'garland' : l.outlet ? 'outlet' : l.type}${isSel('light', i) ? ' sel' : ''}${isLinked(l) ? ' linked' : ''}`, 'data-kind': 'light', 'data-index': i,
         transform: `translate(${l.pos[0]} ${l.pos[1]}) rotate(${-(l.rot || 0)})`,
       });
       if (big) g.append(sv('circle', { r: 0.58, class: 'hit' }));
-      if (l.outlet) {
+      if (l.tree) {
+        // A tree from above: its round crown, a star of branches and its height's worth of shadow.
+        const r = Math.max(0.2, (l.tree.width ?? (l.tree.height ?? 1.8) * 0.6) / 2);
+        const spokes = Array.from({ length: 8 }, (_, k) => { const a = (k * Math.PI) / 4; return `M0 0L${(Math.cos(a) * r * 0.85).toFixed(3)} ${(Math.sin(a) * r * 0.85).toFixed(3)}`; }).join('');
+        g.append(sv('circle', { r, class: 'crown' }), sv('path', { d: spokes, class: 'branches' }), sv('circle', { r: 0.07, class: 'star' }));
+      } else if (l.garland) {
+        // Along the wall it hangs on: dots on a line, turned to run along that wall.
+        const room = doc.rooms.find((r) => r.id === l.room);
+        let along = true;
+        if (room) {
+          const [x, z, w, d] = room.rect;
+          const dx = Math.min(l.pos[0] - x, x + w - l.pos[0]);
+          const dz = Math.min(l.pos[1] - z, z + d - l.pos[1]);
+          along = dz <= dx;
+        }
+        const len = l.length || 2.4;
+        const dots = [];
+        for (let k = 0; k <= Math.round(len / 0.25); k++) dots.push(sv('circle', { cx: -len / 2 + k * 0.25, cy: 0, r: 0.05, class: 'bulb' }));
+        const line = sv('g', { transform: along ? '' : 'rotate(90)' }, sv('rect', { x: -len / 2, y: -0.06, width: len, height: 0.12, rx: 0.06, class: 'wire' }), ...dots);
+        g.setAttribute('transform', `translate(${l.pos[0]} ${l.pos[1]})`);
+        g.append(line);
+      } else if (l.outlet) {
         g.append(sv('circle', { r: 0.34, class: 'halo' }), sv('rect', { x: -0.17, y: -0.17, width: 0.34, height: 0.34, rx: 0.07 }),
           sv('circle', { cx: -0.065, cy: 0, r: 0.035, class: 'pin' }), sv('circle', { cx: 0.065, cy: 0, r: 0.035, class: 'pin' }));
       } else if (l.type === 'strip') {
@@ -1056,6 +1182,8 @@ export async function bootEditor(root) {
         ...doc.lights.filter((l) => l.room === item.id).map((o) => ({ o, pos: [...o.pos] })),
         ...doc.acs.filter((a) => a.room === item.id).map((o) => ({ o, pos: [...o.pos] })),
         ...doc.cameras.filter((c) => c.room === item.id).map((o) => ({ o, pos: [...o.pos] })),
+        ...doc.vacuums.filter((v) => v.room === item.id).map((o) => ({ o, pos: [...o.pos] })),
+        ...doc.tvs.filter((v) => v.room === item.id).map((o) => ({ o, pos: [...o.pos] })),
         ...doc.furniture.filter((f) => Array.isArray(f.pos) && here('furniture', f) && inside(f.pos)).map((o) => ({ o, pos: [...o.pos] })),
       ];
       drag.openings = doc.openings.filter((o) => here('opening', o) && inside(o.from) && inside(o.to)).map((o) => ({ o, from: [...o.from], to: [...o.to] }));
@@ -1152,7 +1280,7 @@ export async function bootEditor(root) {
     } else {
       const item = doc[KEYS[drag.kind]][drag.index];
       item.pos = [fix(drag.pos[0] + dx), fix(drag.pos[1] + dz)];
-      if (drag.kind === 'light') {
+      if (drag.kind === 'light' || drag.kind === 'vacuum' || drag.kind === 'tv') {
         const room = roomAt(item.pos);
         if (room) item.room = room.id;
       }
@@ -1352,12 +1480,63 @@ export async function bootEditor(root) {
         set: (on) => { item.capabilities = item.capabilities.filter((c) => c !== name); if (on) item.capabilities.push(name); },
       });
       // A lamp or an outlet: the same device to the panel, shown as one or the other.
+      // A lamp, an outlet, a Christmas tree or a garland: the same device to the panel, shown as
+      // one or another. The lamp type is kept for older apps, which show a tree as a floor lamp.
       const look = {
-        get: () => (item.outlet ? 'outlet' : 'lamp'),
-        set: (v) => { if (v === 'outlet') { item.outlet = true; } else { delete item.outlet; } },
+        get: () => (item.tree ? 'tree' : item.garland ? 'garland' : item.outlet ? 'outlet' : 'lamp'),
+        set: (v) => {
+          if (v !== 'tree') delete item.tree;
+          if (v !== 'garland') delete item.garland;
+          if (v === 'outlet') item.outlet = true; else delete item.outlet;
+          if (v === 'tree' && !item.tree) { item.tree = { style: 'classic', height: 1.8, lights: 'multi', effect: 'twinkle' }; item.type = 'floor'; }
+          if (v === 'garland' && !item.garland) { item.garland = { style: 'swag', lights: 'warm', effect: 'steady' }; item.type = 'strip'; item.length ??= 2.4; }
+        },
       };
-      const showAs = bind(t('Shown as'), choice([['lamp', t('Lamp')], ['outlet', t('Outlet')]]), { ...look, event: 'change' });
-      if (item.outlet) {
+      const showAs = bind(t('Shown as'), choice([['lamp', t('Lamp')], ['outlet', t('Outlet')], ['tree', t('Christmas tree')], ['garland', t('Garland')]]), { ...look, event: 'change' });
+      // A field of the tree's or garland's own settings (`obj` is item.tree or item.garland).
+      const sub = (obj, key, fallback) => ({ get: () => obj[key] ?? fallback, set: (v) => { obj[key] = v; } });
+      const optSub = (obj, key) => ({ get: () => obj[key] ?? '', set: (v) => { if (v === '' || v == null) delete obj[key]; else obj[key] = v; } });
+      if (item.tree) {
+        const tr = item.tree;
+        nodes.push(section(t('Christmas tree'),
+          bind(t('Name'), text(), prop(item, 'name', '')),
+          row(bind(t('Room'), choice(doc.rooms.map((r) => [r.id, r.name || r.id])), { ...prop(item, 'room'), event: 'change' }), showAs)),
+        section(t('Look'),
+          row(bind(t('Style'), choice(labelled(TREE_STYLES, TREE_STYLE_LABEL)), { ...sub(tr, 'style', 'classic'), event: 'change' }),
+            tr.style === 'spiral' ? null : bind(t('Needles'), choice(labelled(TREE_COLORS, TREE_COLOR_LABEL)), { ...sub(tr, 'color', 'green'), event: 'change' })),
+          row(bind(t('Height, m'), number(0.1), { ...sub(tr, 'height', 1.8), parse: parseNum }),
+            bind(t('Width, m (auto if empty)'), number(0.1), { ...optSub(tr, 'width'), parse: optNum })),
+          row(tr.style === 'spiral' ? null : bind(t('Baubles'), choice(labelled(TREE_ORNAMENTS, ORNAMENT_LABEL)), { ...sub(tr, 'ornaments', 'classic'), event: 'change' }),
+            bind(t('On top'), choice(labelled(TREE_TOPPERS, TOPPER_LABEL)), { ...sub(tr, 'topper', 'star'), event: 'change' })),
+          bind(t('Presents under the tree'), h('input', { type: 'checkbox' }), {
+            get: () => tr.gifts !== false, set: (v) => { if (v) delete tr.gifts; else tr.gifts = false; }, event: 'change',
+          })),
+        section(t('Lights'),
+          row(bind(t('Colour'), choice(labelled(FESTIVE_PALETTES, PALETTE_LABEL)), { ...sub(tr, 'lights', 'multi'), event: 'change' }),
+            bind(t('Effect'), choice(labelled(FESTIVE_EFFECTS, EFFECT_LABEL)), { ...sub(tr, 'effect', 'twinkle'), event: 'change' })),
+          h('p.note', t('What the lights start with. Change them any time in the tree’s card in the panel. Link the tree to the smart plug its lights are plugged into to switch them for real.'))),
+        section(t('Position, m'),
+          row(bind('X', number(), { ...at(item, 'pos', 0), parse: parseNum }), bind('Z', number(), { ...at(item, 'pos', 1), parse: parseNum })),
+          bind(t('Rotation, °'), number(15), { ...prop(item, 'rot', 0), parse: parseNum })),
+        links.deviceSection(item, 'light', linkHooks));
+      } else if (item.garland) {
+        const gl = item.garland;
+        nodes.push(section(t('Garland'),
+          bind(t('Name'), text(), prop(item, 'name', '')),
+          row(bind(t('Room'), choice(doc.rooms.map((r) => [r.id, r.name || r.id])), { ...prop(item, 'room'), event: 'change' }), showAs)),
+        section(t('Look'),
+          row(bind(t('Style'), choice(labelled(GARLAND_STYLES, GARLAND_STYLE_LABEL)), { ...sub(gl, 'style', 'swag'), event: 'change' }),
+            bind(t('Length, m'), number(0.1), { ...prop(item, 'length', 2.4), parse: parseNum })),
+          gl.style === 'curtain' ? bind(t('Drop, m (auto if empty)'), number(0.1), { ...optSub(gl, 'drop'), parse: optNum }) : null,
+          bind(t('Height (auto if empty)'), number(), { ...optional(item, 'y'), parse: optNum }),
+          h('p.note', t('A garland hangs under the ceiling on the wall of its room nearest to where you put it.'))),
+        section(t('Lights'),
+          row(bind(t('Colour'), choice(labelled(FESTIVE_PALETTES, PALETTE_LABEL)), { ...sub(gl, 'lights', 'warm'), event: 'change' }),
+            bind(t('Effect'), choice(labelled(FESTIVE_EFFECTS, EFFECT_LABEL)), { ...sub(gl, 'effect', 'steady'), event: 'change' }))),
+        section(t('Position, m'),
+          row(bind('X', number(), { ...at(item, 'pos', 0), parse: parseNum }), bind('Z', number(), { ...at(item, 'pos', 1), parse: parseNum }))),
+        links.deviceSection(item, 'light', linkHooks));
+      } else if (item.outlet) {
         nodes.push(section(t('Outlet'),
           bind(t('Name'), text(), prop(item, 'name', '')),
           row(bind(t('Room'), choice(doc.rooms.map((r) => [r.id, r.name || r.id])), { ...prop(item, 'room'), event: 'change' }), showAs),
@@ -1413,9 +1592,42 @@ export async function bootEditor(root) {
           bind(t('Tilt down, °'), number(5), { ...prop(item, 'tilt', 28), parse: parseNum })),
         h('p.note', t('Dragging the camera on the plan snaps it to the nearest wall of its room. Turn it left (+) or right (−) to aim it where you want.'))),
       links.cameraSection(item, linkHooks));
+    } else if (kind === 'vacuum') {
+      head(item.name || item.id, t('id: {id}', { id: item.id }));
+      nodes.push(section(t('Robot vacuum'),
+        bind(t('Name'), text(), prop(item, 'name', '')),
+        bind(t('Dock in room'), choice(doc.rooms.map((r) => [r.id, r.name || r.id])), { ...prop(item, 'room'), event: 'change' }),
+        h('p.note', t('Put the dot where its dock stands: it snaps to the nearest wall of its room. It cleans the rooms of its floor and drives through the doors between them.'))),
+      section(t('Position, m'),
+        row(bind('X', number(), { ...at(item, 'pos', 0), parse: parseNum }), bind('Z', number(), { ...at(item, 'pos', 1), parse: parseNum }))),
+      links.deviceSection(item, 'vacuum', linkHooks));
+    } else if (kind === 'tv') {
+      head(item.name || item.id, t('id: {id}', { id: item.id }));
+      nodes.push(section(t('TV'),
+        bind(t('Name'), text(), prop(item, 'name', '')),
+        bind(t('Room'), choice(doc.rooms.map((r) => [r.id, r.name || r.id])), { ...prop(item, 'room'), event: 'change' }),
+        bind(t('Stands'), choice([['stand', t('On a TV cabinet')], ['wall', t('On the wall')]]),
+          { get: () => (item.wall ? 'wall' : 'stand'), set: (v) => { if (v === 'wall') item.wall = true; else delete item.wall; }, event: 'change' }),
+        row(bind(t('Screen width, m'), number(0.05), { ...prop(item, 'width', 1.22), parse: parseNum }),
+          bind(t('Rotation, °'), number(15), { ...prop(item, 'rot', 0), parse: parseNum })),
+        h('p.note', t('A 55-inch screen is 1.22 m wide, a 65-inch one 1.43 m. The short line on the plan is its screen; rotation 0° faces south.'))),
+      section(t('Position, m'),
+        row(bind('X', number(), { ...at(item, 'pos', 0), parse: parseNum }), bind('Z', number(), { ...at(item, 'pos', 1), parse: parseNum })),
+        h('div.fields', h('button.btn', { onclick: () => rotate(90) }, icon('rotateCw', 14, 2.2), t('Turn 90°')))),
+      links.deviceSection(item, 'tv', linkHooks), links.irKeysSection(item, linkHooks));
     } else if (kind === 'furniture') {
       const stairs = item.type === 'stairs';
       head(label(FURNITURE_LABEL, item.type), stairs ? t('Up to the floor above') : t('Decoration only'));
+      if (item.type === 'tv') {
+        nodes.push(section(t('A real TV?'),
+          h('p.note', t('Make it a TV you can switch on, turn up and change the channel of from the panel: a demo one, or your real TV once it is linked.')),
+          h('button.btn.wide.primary', { onclick: () => {
+            snapshot();
+            const from = doc.furniture.splice(sel.index, 1)[0];
+            sel = { kind: 'home' };
+            add('tv', { from });
+          } }, icon('tv', 14), t('Make it a smart TV'))));
+      }
       nodes.push(section(t('Furniture'),
         bind(t('Type'), choice(labelled(FURNITURE_TYPES, FURNITURE_LABEL)), { ...prop(item, 'type'), event: 'change' }),
         row(bind('X', number(), { ...at(item, 'pos', 0), parse: parseNum }), bind('Z', number(), { ...at(item, 'pos', 1), parse: parseNum })),
@@ -1627,7 +1839,7 @@ export async function bootEditor(root) {
     }
     try {
       const sent = JSON.stringify(doc);
-      await call('savePlan', { config: doc });
+      await call('savePlan', { config: withCabinets(doc) });
       saved = sent;
       setDirty(JSON.stringify(doc) !== saved);
       validate();
@@ -1639,7 +1851,7 @@ export async function bootEditor(root) {
   }
 
   function download() {
-    const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' })), download: `${slug(doc.name)}.json` });
+    const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(withCabinets(doc), null, 2)], { type: 'application/json' })), download: `${slug(doc.name)}.json` });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -1647,7 +1859,7 @@ export async function bootEditor(root) {
   async function exportPlan() {
     if (!isNative) { download(); return; }
     try {
-      const r = await call('exportPlan', { config: doc });
+      const r = await call('exportPlan', { config: withCabinets(doc) });
       if (r.ok) toast(t('Plan exported'));
     } catch (e) { toast(e.message, true); }
   }
@@ -1661,8 +1873,7 @@ export async function bootEditor(root) {
         return;
       }
       snapshot();
-      doc = json;
-      for (const key of Object.values(KEYS)) doc[key] ||= [];
+      doc = prepareDoc(json);
       nameInput.value = doc.name || t('Home');
       sel = { kind: 'home' };
       checkLevel();
@@ -2014,8 +2225,7 @@ export async function bootEditor(root) {
         : t('Your other device saved a newer plan. Saving here replaces it.'), true);
       return;
     }
-    doc = structuredClone(config);
-    for (const key of Object.values(KEYS)) doc[key] ||= [];
+    doc = prepareDoc(structuredClone(config));
     nameInput.value = doc.name || t('Home');
     checkLevel();
     if (sel.index != null && !doc[KEYS[sel.kind]]?.[sel.index]) sel = { kind: 'home' };

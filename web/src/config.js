@@ -33,8 +33,68 @@ export const SERVICES = {
   hue: { name: 'Philips Hue', short: 'Hue' },
   homebridge: { name: 'Homebridge', short: 'Homebridge' },
   homekit: { name: 'Apple Home', short: 'Apple Home' },
+  roborock: { name: 'Roborock', short: 'Roborock' },
+  tv: { name: t('TVs'), short: t('TV') },
 };
 export const FLOOR_KINDS = ['oak', 'walnut', 'tile', 'stone'];
+
+// Christmas: a smart plug (or a smart string of lights) can look like a Christmas tree or a
+// garland. Both are lamps to everything else — scenes, widgets, the devices behind them — and
+// older apps, which do not know `tree` / `garland`, show the lamp `type` they were saved with.
+export const TREE_STYLES = ['classic', 'slim', 'full', 'spiral'];
+export const TREE_COLORS = ['green', 'blue', 'frosted', 'white', 'silver', 'gold'];
+export const TREE_ORNAMENTS = ['classic', 'silver', 'candy', 'rainbow', 'none'];
+export const TREE_TOPPERS = ['star', 'snowflake', 'none'];
+export const GARLAND_STYLES = ['swag', 'straight', 'curtain'];
+// What colour the bulbs are and what they do. These are the panel's to change, like a lamp's
+// colour; the plan only says what a tree or a garland starts with.
+export const FESTIVE_PALETTES = ['multi', 'warm', 'cool', 'blue', 'icy', 'red', 'green', 'purple'];
+export const FESTIVE_EFFECTS = ['steady', 'twinkle', 'chase', 'fade'];
+// How wide a tree of each style is, for its height, when the plan does not say.
+const TREE_WIDTH = { classic: 0.6, slim: 0.36, full: 0.78, spiral: 0.5 };
+
+const pick = (value, list, fallback) => (list.includes(value) ? value : fallback);
+
+/** The Christmas season, from mid-November to the Orthodox Old New Year and a few days after. */
+export function christmasSeason(now = new Date()) {
+  const m = now.getMonth();
+  const d = now.getDate();
+  return (m === 10 && d >= 15) || m === 11 || (m === 0 && d <= 20);
+}
+
+/** A lamp's festive look, normalised, or null for an ordinary lamp. `H` is its room's ceiling. */
+function festiveOf(l, H) {
+  if (l.tree && typeof l.tree === 'object') {
+    const t = l.tree;
+    const style = pick(t.style, TREE_STYLES, 'classic');
+    const height = clampNum(t.height, 0.4, Math.max(0.6, H - 0.1), Math.min(1.8, H - 0.3));
+    return {
+      kind: 'tree',
+      style,
+      height,
+      width: clampNum(t.width, 0.25, 3, Math.round(height * TREE_WIDTH[style] * 100) / 100),
+      color: pick(t.color, TREE_COLORS, 'green'),
+      ornaments: pick(t.ornaments, TREE_ORNAMENTS, style === 'spiral' ? 'none' : 'classic'),
+      topper: pick(t.topper, TREE_TOPPERS, 'star'),
+      gifts: t.gifts !== false,
+      lights: pick(t.lights, FESTIVE_PALETTES, 'multi'),
+      effect: pick(t.effect, FESTIVE_EFFECTS, 'twinkle'),
+    };
+  }
+  if (l.garland && typeof l.garland === 'object') {
+    const g = l.garland;
+    return {
+      kind: 'garland',
+      style: pick(g.style, GARLAND_STYLES, 'swag'),
+      // Along the wall it hangs on; how far it drops for a curtain of lights.
+      length: clampNum(l.length, 0.4, 20, 2.4),
+      drop: clampNum(g.drop, 0.2, Math.max(0.3, H - 0.4), Math.min(1.1, H * 0.45)),
+      lights: pick(g.lights, FESTIVE_PALETTES, 'warm'),
+      effect: pick(g.effect, FESTIVE_EFFECTS, 'steady'),
+    };
+  }
+  return null;
+}
 
 /** Where an outlet at `pos` sits: on the nearest wall of `room`, facing into it. `rot` turns
  *  the model's front (+z) into the room; `inset` is half the wall's thickness, so the plate
@@ -57,7 +117,7 @@ export function wallMount(room, rooms, [x, z]) {
   const interior = rooms.some((r) => r !== room && r.level === room.level
     && behind[0] > r.x && behind[0] < r.x + r.w && behind[1] > r.z && behind[1] < r.z + r.d);
   const inset = (interior ? 0.05 : 0.1) + 0.002;
-  return { pos: [p[0] + wall.n[0] * inset, p[1] + wall.n[1] * inset], rot: wall.rot };
+  return { pos: [p[0] + wall.n[0] * inset, p[1] + wall.n[1] * inset], rot: wall.rot, interior, out: [-wall.n[0], -wall.n[1]] };
 }
 
 // A home on several floors lists them in "levels", lowest first: [{ id, name, wallHeight? }].
@@ -79,7 +139,7 @@ function translateDemo(raw) {
   const plan = structuredClone(raw);
   const name = (item) => { if (item && typeof item.name === 'string') item.name = tc('demo', item.name); }; // l10n-dynamic
   name(plan);
-  for (const key of ['levels', 'rooms', 'lights', 'acs', 'cameras', 'scenes']) if (Array.isArray(plan[key])) plan[key].forEach(name);
+  for (const key of ['levels', 'rooms', 'lights', 'acs', 'cameras', 'vacuums', 'tvs', 'scenes']) if (Array.isArray(plan[key])) plan[key].forEach(name);
   return plan;
 }
 
@@ -164,20 +224,26 @@ export function normalize(raw) {
 
   // An outlet ("outlet": true) is a lamp that looks like a wall socket: on/off only, drawn on
   // the wall of its room nearest to where it was put. Older apps ignore the flag and show a lamp.
-  const lights = (raw.lights || []).map((l) => {
+  // A tree stands on the floor where it was put; a garland hangs on the nearest wall, like an outlet.
+  // The trees of the demo homes ("seasonal") are only put up for the Christmas season.
+  const lights = (raw.lights || []).filter((l) => l.seasonal !== true || christmasSeason()).map((l) => {
     unique(l.id, t('A light is missing an "id"'));
     need(roomIds.has(l.room), t('Light "{id}" refers to unknown room "{room}"', { id: l.id, room: l.room }));
     need(LIGHT_TYPES.includes(l.type), t('Light "{id}" has unknown type "{type}" (use {types})', { id: l.id, type: l.type, types: LIGHT_TYPES.join(', ') }));
     need(isPoint(l.pos), t('Light "{id}" needs "pos": [x, z]', { id: l.id }));
-    const outlet = l.outlet === true;
+    const room = rooms.find((r) => r.id === l.room);
+    const festive = festiveOf(l, levels.find((v) => v.id === room.level).wallHeight);
+    const outlet = l.outlet === true && !festive;
+    const onWall = outlet || festive?.kind === 'garland';
     return {
       ...l,
       name: l.name || l.id,
       rot: l.rot || 0,
       outlet,
+      festive,
       capabilities: outlet ? [] : l.capabilities || [], // plain smart plugs: on/off only
       level: roomLevel.get(l.room),
-      ...(outlet ? { mount: wallMount(rooms.find((r) => r.id === l.room), rooms, l.pos) } : {}),
+      ...(onWall ? { mount: wallMount(room, rooms, l.pos) } : {}),
     };
   });
 
@@ -210,12 +276,42 @@ export function normalize(raw) {
     };
   });
 
-  const scenes = (raw.scenes || []).map((s) => {
-    need(typeof s.id === 'string' && s.id, t('A scene is missing an "id"'));
-    return { id: s.id, name: s.name || s.id, icon: s.icon || 'sun', lights: s.lights || {}, acs: s.acs || {}, toggle: s.toggle === true };
+  // A robot vacuum lives at its dock, against a wall of its room; it cleans the rooms of its
+  // floor. Linked like a lamp (`link`, `tuya`); one that is not is a demo that cleans by itself.
+  const vacuums = (raw.vacuums || []).map((v) => {
+    unique(v.id, t('A vacuum is missing an "id"'));
+    need(roomIds.has(v.room), t('Vacuum "{id}" refers to unknown room "{room}"', { id: v.id, room: v.room }));
+    need(isPoint(v.pos), t('Vacuum "{id}" needs "pos": [x, z]', { id: v.id }));
+    const room = rooms.find((r) => r.id === v.room);
+    return { ...v, name: v.name || v.id, level: room.level, mount: wallMount(room, rooms, v.pos) };
   });
 
-  const furniture = (raw.furniture || []).map((f, i) => {
+  // A TV stands on its cabinet (`stand`, the default) or hangs on the wall, `pos` and `rot`
+  // placing it like a piece of furniture (`rot` 0 faces south, +z); `width` is the screen's in
+  // metres (a 55" screen is 1.22 m). Linked like a lamp; one that is not is a demo TV.
+  const tvs = (raw.tvs || []).map((v) => {
+    unique(v.id, t('A TV is missing an "id"'));
+    need(roomIds.has(v.room), t('TV "{id}" refers to unknown room "{room}"', { id: v.id, room: v.room }));
+    need(isPoint(v.pos), t('TV "{id}" needs "pos": [x, z]', { id: v.id }));
+    return {
+      ...v,
+      name: v.name || v.id,
+      rot: Number(v.rot) || 0,
+      width: clampNum(v.width, 0.5, 3, 1.22),
+      wall: v.wall === true,
+      level: roomLevel.get(v.room),
+    };
+  });
+
+  const scenes = (raw.scenes || []).map((s) => {
+    need(typeof s.id === 'string' && s.id, t('A scene is missing an "id"'));
+    return { id: s.id, name: s.name || s.id, icon: s.icon || 'sun', lights: s.lights || {}, acs: s.acs || {}, tvs: s.tvs || {}, toggle: s.toggle === true };
+  });
+
+  // A TV cabinet the editor keeps under a TV for older apps (`device` names the TV) is drawn
+  // by the TV itself.
+  const tvIds = new Set(tvs.map((v) => v.id));
+  const furniture = (raw.furniture || []).filter((f) => !(f.type === 'tv' && tvIds.has(f.device))).map((f, i) => {
     const level = levelOf(f, (floor) => t('Furniture #{n} is on unknown floor "{floor}"', { n: i + 1, floor }));
     // Stairs climb to the floor above unless told otherwise.
     const H = levels.find((l) => l.id === level).wallHeight;
@@ -248,6 +344,8 @@ export function normalize(raw) {
     lights,
     acs,
     cameras,
+    vacuums,
+    tvs,
     scenes,
     bounds: all,
   };

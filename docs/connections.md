@@ -11,6 +11,7 @@ Everything you do not link stays simulated.
 | **Home Assistant** | ✓ | ✓ (from the Mac) | Your server's API, on your network | A long-lived access token |
 | **Philips Hue** | ✓ | ✓ (from the Mac) | The Hue Bridge's own API, on your network | Press the bridge's button once |
 | **Homebridge** | ✓ | ✓ (from the Mac) | The Homebridge UI's API, on your network | The user name and password of its web page |
+| **Roborock** | ✓ | ✓ | Roborock's cloud, like the Roborock app | The Roborock app account's email, and a code it gets |
 | **Apple Home** | Linking only | ✓ | HomeKit, on the iPhone | Allow access to your Home data |
 
 On the Mac all five are set up in the editor: right-click the menu bar icon → **Edit Home… → Connections**. Then
@@ -92,6 +93,84 @@ again when one runs out. An account with two-factor sign-in cannot be renewed wi
 then say **Sign in again**. A separate Homebridge user without two-factor sign-in for House Control avoids that.
 Changes made in the Homebridge UI, in Apple Home or by an automation arrive at once over the UI's live channel.
 
+## Roborock
+
+Roborock robot vacuums connect through the same account and cloud the Roborock app uses. Each robot then
+appears among the devices of kind *vacuum*: link it to a robot vacuum on the plan like a lamp to a lamp.
+
+1. In House Control: **Connections → Roborock** (on the iPhone: **Settings → Roborock**).
+2. Type the email address of the account you use in the **Roborock app** and press **Send code**.
+3. Roborock emails a 6-digit code (look in the spam folder if it does not arrive within a minute). Type it and
+   press **Connect**.
+
+No password is involved, and the session does not run out by itself; if Roborock ends it anyway, Settings and the
+editor say **Sign in again**. Like Home Assistant, Hue and Homebridge, the connection travels between a Mac and
+its paired iPhones, so it is set up once.
+
+Good to know:
+
+- **Mi Home / Xiaomi Home accounts are not supported**, only accounts of the Roborock app.
+- When Roborock asks you to **accept its user agreement**, or says the account lives in **another region**,
+  open the Roborock app once, accept or sign in there, and try again.
+- Roborock sends only a few codes to an address; when it says it has sent too many, wait an hour.
+- Robots that speak Roborock's original protocol (the S, Q and Qrevo lines) are supported. Robots on the newer
+  protocols — the **Q10**, the **new Q7 ("B01")**, and the **Dyad** and **Zeo** ("A01") — are listed with
+  *not supported yet* and cannot be controlled for now.
+
+## TVs
+
+TVs are paired straight over your Wi-Fi, each one once: no account and no cloud. Open **Connections → TVs** in the
+editor (on the iPhone: **Settings → TVs**). TVs switched on and on the same network are listed by themselves;
+press **Pair**. One that is not listed can be paired by its address (the TV's **Settings → Network**).
+
+| TV | Pairing | What works |
+| --- | --- | --- |
+| **Android TV and Google TV** (TCL, Xiaomi Mi TV and TV Stick, Sony, Philips, Hisense, Sharp, Chromecast with Google TV, Nvidia Shield…) | The TV shows a six-character code; type it in House Control | Power (on and off), volume and mute, the app on screen, every remote key (arrows, OK, back, home, menu, media, channels, numbers), opening an app, typing into a search field |
+| **Samsung** (Tizen, 2016 and newer) | The TV asks to allow House Control: say yes with its remote | Power (on through Wake-on-LAN), volume and mute, remote keys, opening apps |
+| **LG** (webOS) | The TV asks to allow House Control: say yes with its remote | Power (on through Wake-on-LAN), volume and mute, the app on screen, remote keys, apps, inputs, typing |
+| **Roku** and Roku TVs | Nothing to confirm | Power, remote keys, the app on screen, apps, inputs, volume up and down |
+| **Google Cast** (Chromecast, TVs with Chromecast built in) | Nothing to confirm | What is playing and in which app, volume and mute, play / pause / stop |
+
+An Android TV that also has Chromecast built in (most do) is paired once: House Control uses the Cast side to show
+the title of what is playing. Like Home Assistant, Hue and Homebridge, the paired TVs travel between a Mac and its
+paired iPhones, so each TV is paired once.
+
+TVs that Home Assistant (`media_player.*`, with the keys of a matching `remote.*`) or Homebridge (any plugin that
+publishes a HomeKit *Television*: LG, Samsung, Sony, Android TV and many more) already control are listed under
+those connections too, and can be linked the same way.
+
+### TVs through a Smart Life IR blaster
+
+A TV with no network (or one you would rather not pair) can still be switched from House Control when a Smart Life
+IR blaster ("Smart IR", "universal remote") sees it. Connect Smart Life first, then:
+
+- **A remote from Smart Life's library.** In the Smart Life app, open the blaster, **Add remote → TV** (or Set-top
+  box, TV box, Projector), pick the brand and test a key. It shows up under **Real device** of a TV in the editor.
+  Power, volume up and down, mute, channels, the channel number (typed on the remote's **123** pad and sent as one
+  number), arrows, OK, back, home, menu, input and info work as the library's remote has them.
+- **A remote whose keys the blaster learned (DIY).** Learned keys are not commands Smart Life lets other apps send,
+  but a Tap-to-Run can send one. In Smart Life make a Tap-to-Run per key ("TV Power", "TV Volume Up"…) whose action
+  is that learned key, then link the DIY remote to the TV and pick each key's Tap-to-Run under **Learned keys**. The
+  scenes that send keys of this remote are listed first. A library remote can take learned keys too, for the ones
+  it lacks.
+
+Infrared goes one way: the TV never says whether it is on or how loud it is. The panel keeps its own guess and
+says so on the remote. A remote with a single power key toggles, so if the guess is wrong (someone used the real
+remote), press power twice. Commands go through the Smart Life cloud, a third of a second apart.
+
+To put a TV on the plan, select the TV standing on its cabinet (if your plan has one) and press **Make it a smart
+TV**, or add one with **+ TV**, then choose it under **Real device**.
+
+Good to know:
+
+- A TV that is off may sleep too deeply to be woken over the network. Android TV and Google TV usually wake (turn
+  on **Settings → System → Power → Network standby** or similar if it does not); Samsung and LG wake by Wake-on-LAN,
+  which needs the TV connected by cable on some models.
+- An Android TV keeps the certificate House Control made when it was paired. If it stops answering after a reset,
+  **Forget** it and pair it again.
+- Android TV says which app is on screen but has no list of its apps, so the panel offers the common ones (YouTube,
+  Netflix, Prime Video, Disney+…); one that is not installed opens its page in the store.
+
 ## Lamps and outlets
 
 Most smart plugs power a lamp, so a plug is linked as a lamp that switches on and off, and looks like one. When it
@@ -156,9 +235,10 @@ See [tools/lab/README.md](../tools/lab/README.md).
 
 Credentials stay on your devices. On the Mac they are in `~/Library/Application Support/HouseControl/` (readable only by you):
 `homeassistant.json` (address and token), `hue.json` (bridge address, key and certificate fingerprint), `homebridge.json` (the Homebridge UI's address, user
-name, password and session token) and
+name, password and session token), `roborock.json` (the Roborock account's email and session), `tvs.json` (each paired TV's address and what
+pairing gave: an Android TV's client certificate, a Samsung token, an LG key) and
 `homekit-devices.json` (the device list your iPhone sent: names and HomeKit ids, no credentials).
 On the iPhone they are in the Keychain. **Disconnect** deletes them, on both when they are paired. A Mac and its
-paired iPhones exchange the Home Assistant, Hue and Homebridge connections over their encrypted link. Nothing goes through a server of ours — there is none.
+paired iPhones exchange the Home Assistant, Hue, Homebridge, Roborock and TV connections over their encrypted link. Nothing goes through a server of ours — there is none.
 
 When something does not react, **Reveal Device Log** in the menu bar icon's menu shows each command and the answer.

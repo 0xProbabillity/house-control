@@ -1506,6 +1506,101 @@
         }
       }
     },
+    "%lld paired" : {
+      "comment" : "Settings: under TVs; the placeholder is how many TVs are paired",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gekoppelt"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld σε σύζευξη"
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld enlazado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld enlazados"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jumelé"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jumelés"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld abbinata"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld abbinate"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld台とペアリング済み"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связано: %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld TV eşlendi"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已配對 %lld 台"
+          }
+        }
+      }
+    },
     "%lld pieces of furniture" : {
       "comment" : "Scan review: how much furniture the scan found",
       "localizations" : {
@@ -2409,6 +2504,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關於"
+          }
+        }
+      }
+    },
+    "Account" : {
+      "comment" : "Roborock: section title over the signed-in account",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λογαριασμός"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウント"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аккаунт"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳號"
           }
         }
       }
@@ -3349,6 +3503,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請在「設定」中允許 House Control 使用相機，或在下方貼上配對連結。"
+          }
+        }
+      }
+    },
+    "Android TV, Samsung, LG, Roku" : {
+      "comment" : "Settings: under TVs while none is paired",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android TV, Samsung, LG, Roku"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android TV, Samsung, LG, Roku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android TV, Samsung, LG, Roku"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android TV, Samsung, LG, Roku"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android TV, Samsung, LG, Roku"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android TV、Samsung、LG、Roku"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android TV, Samsung, LG, Roku"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android TV, Samsung, LG, Roku"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android TV、Samsung、LG、Roku"
           }
         }
       }
@@ -4353,6 +4566,64 @@
         }
       }
     },
+    "Changes saved on either one reach the other while both are on the same Wi-Fi: the floor plan, device links, Home Assistant, Hue, Homebridge and Roborock." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du auf einem Gerät sicherst, erreicht das andere, solange beide im selben WLAN sind: Grundriss, Geräteverknüpfungen, Home Assistant, Hue, Homebridge und Roborock."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι αλλαγές που αποθηκεύονται στη μία συσκευή φτάνουν στην άλλη όσο είναι και οι δύο στο ίδιο Wi-Fi: η κάτοψη, οι συνδέσεις συσκευών, το Home Assistant, το Hue, το Homebridge και το Roborock."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cambios guardados en uno llegan al otro mientras ambos estén en la misma red Wi-Fi: el plano, los vínculos de dispositivos, Home Assistant, Hue, Homebridge y Roborock."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est enregistré sur l’un parvient à l’autre tant que les deux sont sur le même Wi-Fi : le plan, les liaisons des appareils, Home Assistant, Hue, Homebridge et Roborock."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciò che salvi su uno arriva all’altro finché sono sulla stessa rete Wi-Fi: piantina, collegamenti dei dispositivi, Home Assistant, Hue, Homebridge e Roborock."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "両方が同じWi-Fiに接続している間は、どちらかで保存した変更がもう一方にも反映されます：間取り、デバイスのリンク、Home Assistant、Hue、Homebridge、Roborock。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока оба устройства в одной сети Wi-Fi, изменения, сохранённые на одном, попадают на другое: план, привязки устройств, Home Assistant, Hue, Homebridge и Roborock."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birinde kaydedilen değişiklikler, ikisi aynı Wi-Fi ağındayken diğerine ulaşır: kat planı, cihaz bağlantıları, Home Assistant, Hue, Homebridge ve Roborock."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩台裝置連接同一個 Wi-Fi 時，在任一台儲存的變更都會傳到另一台：平面圖、裝置連結、Home Assistant、Hue、Homebridge 和 Roborock。"
+          }
+        }
+      }
+    },
     "Choose **Pair Phone…** (**Pair iPhone…** in older versions) — a code appears." : {
       "comment" : "Pairing step 2. Pair Phone… and Pair iPhone… are menu items of House Control on the computer; keep them as they are there (in English until the computer's app is translated)",
       "localizations" : {
@@ -4643,6 +4914,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉 House Control"
+          }
+        }
+      }
+    },
+    "Code" : {
+      "comment" : "Roborock: label of the field for the code Roborock emailed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κωδικός"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codice"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コード"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kod"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驗證碼"
           }
         }
       }
@@ -6822,6 +7152,64 @@
         }
       }
     },
+    "Disconnect Roborock?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock trennen?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποσύνδεση του Roborock;"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desconectar Roborock?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnecter Roborock ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnettere Roborock?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborockとの接続を解除しますか？"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить Roborock?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock bağlantısı kesilsin mi?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要中斷與 Roborock 的連線嗎？"
+          }
+        }
+      }
+    },
     "Disconnect the Hue Bridge?" : {
       "localizations" : {
         "de" : {
@@ -7228,6 +7616,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "編輯平面圖"
+          }
+        }
+      }
+    },
+    "Email" : {
+      "comment" : "Roborock: label of the field for the email of the Roborock account",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mail"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo electrónico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールアドレス"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эл. почта"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-posta"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電子郵件"
           }
         }
       }
@@ -7938,6 +8385,64 @@
         }
       }
     },
+    "Home Assistant, Hue, Homebridge and Roborock set up here or on your paired computer work on both, shared over your encrypted link." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant, Hue, Homebridge und Roborock, hier oder auf deinem gekoppelten Computer eingerichtet, funktionieren auf beiden – geteilt über eure verschlüsselte Verbindung."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Home Assistant, το Hue, το Homebridge και το Roborock που ρυθμίζονται εδώ ή στον συζευγμένο υπολογιστή σας λειτουργούν και στα δύο, μέσω της κρυπτογραφημένης σύνδεσής σας."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant, Hue, Homebridge y Roborock, configurados aquí o en tu ordenador enlazado, funcionan en los dos y se comparten a través de vuestro enlace cifrado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant, Hue, Homebridge et Roborock, configurés ici ou sur votre ordinateur jumelé, fonctionnent sur les deux, partagés via votre liaison chiffrée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant, Hue, Homebridge e Roborock, configurati qui o sul computer abbinato, funzionano su entrambi, condivisi tramite il collegamento crittografato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここかペアリングしたコンピュータで設定したHome Assistant、Hue、Homebridge、Roborockは、暗号化されたリンクで共有され、両方で使えます。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant, Hue, Homebridge и Roborock, настроенные здесь или на связанном компьютере, работают на обоих — через ваш зашифрованный канал."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burada veya eşlenmiş bilgisayarınızda kurulan Home Assistant, Hue, Homebridge ve Roborock, şifreli bağlantınız üzerinden paylaşılarak ikisinde de çalışır."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這裡或你配對的電腦上設定的 Home Assistant、Hue、Homebridge 和 Roborock，兩邊都能使用，透過你的加密連線共用。"
+          }
+        }
+      }
+    },
     "Home Assistant, Philips Hue, Homebridge and Apple Home. Until you connect one, everything is simulated." : {
       "comment" : "Welcome screen",
       "localizations" : {
@@ -8409,6 +8914,122 @@
         }
       }
     },
+    "House Control talks to your own devices: Tuya's servers for Smart Life, your Home Assistant, your Hue Bridge, your Homebridge, Roborock's servers for your robot vacuums, Apple Home, and your paired computer. Nothing else leaves this iPad." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control spricht nur mit deinen eigenen Geräten: den Tuya-Servern für Smart Life, deinem Home Assistant, deiner Hue Bridge, deinem Homebridge, den Roborock-Servern für deine Saugroboter, Apple Home und deinem gekoppelten Computer. Sonst verlässt nichts dieses iPad."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το House Control επικοινωνεί με τις δικές σας συσκευές: τους διακομιστές της Tuya για το Smart Life, το Home Assistant σας, το Hue Bridge σας, το Homebridge σας, τους διακομιστές της Roborock για τις ρομποτικές σκούπες σας, το Apple Home και τον συζευγμένο υπολογιστή σας. Τίποτε άλλο δεν φεύγει από αυτό το iPad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control habla con tus propios dispositivos: los servidores de Tuya para Smart Life, tu Home Assistant, tu Hue Bridge, tu Homebridge, los servidores de Roborock para tus robots aspiradores, Apple Home y tu ordenador enlazado. Nada más sale de este iPad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control ne communique qu’avec vos propres appareils : les serveurs de Tuya pour Smart Life, votre Home Assistant, votre pont Hue, votre Homebridge, les serveurs de Roborock pour vos robots aspirateurs, Apple Home et votre ordinateur jumelé. Rien d’autre ne quitte cet iPad."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control comunica solo con i tuoi dispositivi: i server di Tuya per Smart Life, il tuo Home Assistant, il tuo Hue Bridge, il tuo Homebridge, i server di Roborock per i tuoi robot aspirapolvere, Apple Home e il computer abbinato. Nient’altro lascia questo iPad."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Controlが通信するのはあなたのデバイスだけです：Smart Life用のTuyaのサーバー、Home Assistant、Hue Bridge、Homebridge、ロボット掃除機用のRoborockのサーバー、Apple Home、ペアリングしたコンピュータ。それ以外の情報がこのiPadから送信されることはありません。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control общается только с вашими устройствами: серверами Tuya для Smart Life, вашим Home Assistant, вашим Hue Bridge, вашим Homebridge, серверами Roborock для ваших роботов-пылесосов, Apple Home и связанным компьютером. Больше ничего не покидает этот iPad."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control kendi cihazlarınızla konuşur: Smart Life için Tuya sunucuları, Home Assistant’ınız, Hue Bridge’iniz, Homebridge’iniz, robot süpürgeleriniz için Roborock sunucuları, Apple Home ve eşlenmiş bilgisayarınız. Bu iPad’den başka hiçbir şey çıkmaz."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control 只會與你自己的裝置通訊：Smart Life 的 Tuya 伺服器、你的 Home Assistant、你的 Hue Bridge、你的 Homebridge、掃地機器人用的 Roborock 伺服器、Apple Home，以及你配對的電腦。其他任何資料都不會離開這台 iPad。"
+          }
+        }
+      }
+    },
+    "House Control talks to your own devices: Tuya's servers for Smart Life, your Home Assistant, your Hue Bridge, your Homebridge, Roborock's servers for your robot vacuums, Apple Home, and your paired computer. Nothing else leaves this iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control spricht nur mit deinen eigenen Geräten: den Tuya-Servern für Smart Life, deinem Home Assistant, deiner Hue Bridge, deinem Homebridge, den Roborock-Servern für deine Saugroboter, Apple Home und deinem gekoppelten Computer. Sonst verlässt nichts dieses iPhone."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το House Control επικοινωνεί με τις δικές σας συσκευές: τους διακομιστές της Tuya για το Smart Life, το Home Assistant σας, το Hue Bridge σας, το Homebridge σας, τους διακομιστές της Roborock για τις ρομποτικές σκούπες σας, το Apple Home και τον συζευγμένο υπολογιστή σας. Τίποτε άλλο δεν φεύγει από αυτό το iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control habla con tus propios dispositivos: los servidores de Tuya para Smart Life, tu Home Assistant, tu Hue Bridge, tu Homebridge, los servidores de Roborock para tus robots aspiradores, Apple Home y tu ordenador enlazado. Nada más sale de este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control ne communique qu’avec vos propres appareils : les serveurs de Tuya pour Smart Life, votre Home Assistant, votre pont Hue, votre Homebridge, les serveurs de Roborock pour vos robots aspirateurs, Apple Home et votre ordinateur jumelé. Rien d’autre ne quitte cet iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control comunica solo con i tuoi dispositivi: i server di Tuya per Smart Life, il tuo Home Assistant, il tuo Hue Bridge, il tuo Homebridge, i server di Roborock per i tuoi robot aspirapolvere, Apple Home e il computer abbinato. Nient’altro lascia questo iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Controlが通信するのはあなたのデバイスだけです：Smart Life用のTuyaのサーバー、Home Assistant、Hue Bridge、Homebridge、ロボット掃除機用のRoborockのサーバー、Apple Home、ペアリングしたコンピュータ。それ以外の情報がこのiPhoneから送信されることはありません。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control общается только с вашими устройствами: серверами Tuya для Smart Life, вашим Home Assistant, вашим Hue Bridge, вашим Homebridge, серверами Roborock для ваших роботов-пылесосов, Apple Home и связанным компьютером. Больше ничего не покидает этот iPhone."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control kendi cihazlarınızla konuşur: Smart Life için Tuya sunucuları, Home Assistant’ınız, Hue Bridge’iniz, Homebridge’iniz, robot süpürgeleriniz için Roborock sunucuları, Apple Home ve eşlenmiş bilgisayarınız. Bu iPhone’dan başka hiçbir şey çıkmaz."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control 只會與你自己的裝置通訊：Smart Life 的 Tuya 伺服器、你的 Home Assistant、你的 Hue Bridge、你的 Homebridge、掃地機器人用的 Roborock 伺服器、Apple Home，以及你配對的電腦。其他任何資料都不會離開這支 iPhone。"
+          }
+        }
+      }
+    },
     "House Control talks to your own devices: your Home Assistant, your Hue Bridge, your Homebridge, Apple Home, and your paired computer. Nothing else leaves this iPad." : {
       "localizations" : {
         "de" : {
@@ -8521,6 +9142,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "House Control 只會與你自己的裝置通訊：你的 Home Assistant、你的 Hue Bridge、你的 Homebridge、Apple Home，以及你配對的電腦。其他任何資料都不會離開這支 iPhone。"
+          }
+        }
+      }
+    },
+    "House Control talks to your own devices: your Home Assistant, your Hue Bridge, your Homebridge, Roborock's servers for your robot vacuums, Apple Home, and your paired computer. Nothing else leaves this iPad." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control spricht nur mit deinen eigenen Geräten: deinem Home Assistant, deiner Hue Bridge, deinem Homebridge, den Roborock-Servern für deine Saugroboter, Apple Home und deinem gekoppelten Computer. Sonst verlässt nichts dieses iPad."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το House Control επικοινωνεί με τις δικές σας συσκευές: το Home Assistant σας, το Hue Bridge σας, το Homebridge σας, τους διακομιστές της Roborock για τις ρομποτικές σκούπες σας, το Apple Home και τον συζευγμένο υπολογιστή σας. Τίποτε άλλο δεν φεύγει από αυτό το iPad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control habla con tus propios dispositivos: tu Home Assistant, tu Hue Bridge, tu Homebridge, los servidores de Roborock para tus robots aspiradores, Apple Home y tu ordenador enlazado. Nada más sale de este iPad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control ne communique qu’avec vos propres appareils : votre Home Assistant, votre pont Hue, votre Homebridge, les serveurs de Roborock pour vos robots aspirateurs, Apple Home et votre ordinateur jumelé. Rien d’autre ne quitte cet iPad."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control comunica solo con i tuoi dispositivi: il tuo Home Assistant, il tuo Hue Bridge, il tuo Homebridge, i server di Roborock per i tuoi robot aspirapolvere, Apple Home e il computer abbinato. Nient’altro lascia questo iPad."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Controlが通信するのはあなたのデバイスだけです：Home Assistant、Hue Bridge、Homebridge、ロボット掃除機用のRoborockのサーバー、Apple Home、ペアリングしたコンピュータ。それ以外の情報がこのiPadから送信されることはありません。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control общается только с вашими устройствами: вашим Home Assistant, вашим Hue Bridge, вашим Homebridge, серверами Roborock для ваших роботов-пылесосов, Apple Home и связанным компьютером. Больше ничего не покидает этот iPad."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control kendi cihazlarınızla konuşur: Home Assistant’ınız, Hue Bridge’iniz, Homebridge’iniz, robot süpürgeleriniz için Roborock sunucuları, Apple Home ve eşlenmiş bilgisayarınız. Bu iPad’den başka hiçbir şey çıkmaz."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control 只會與你自己的裝置通訊：你的 Home Assistant、你的 Hue Bridge、你的 Homebridge、掃地機器人用的 Roborock 伺服器、Apple Home，以及你配對的電腦。其他任何資料都不會離開這台 iPad。"
+          }
+        }
+      }
+    },
+    "House Control talks to your own devices: your Home Assistant, your Hue Bridge, your Homebridge, Roborock's servers for your robot vacuums, Apple Home, and your paired computer. Nothing else leaves this iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control spricht nur mit deinen eigenen Geräten: deinem Home Assistant, deiner Hue Bridge, deinem Homebridge, den Roborock-Servern für deine Saugroboter, Apple Home und deinem gekoppelten Computer. Sonst verlässt nichts dieses iPhone."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το House Control επικοινωνεί με τις δικές σας συσκευές: το Home Assistant σας, το Hue Bridge σας, το Homebridge σας, τους διακομιστές της Roborock για τις ρομποτικές σκούπες σας, το Apple Home και τον συζευγμένο υπολογιστή σας. Τίποτε άλλο δεν φεύγει από αυτό το iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control habla con tus propios dispositivos: tu Home Assistant, tu Hue Bridge, tu Homebridge, los servidores de Roborock para tus robots aspiradores, Apple Home y tu ordenador enlazado. Nada más sale de este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control ne communique qu’avec vos propres appareils : votre Home Assistant, votre pont Hue, votre Homebridge, les serveurs de Roborock pour vos robots aspirateurs, Apple Home et votre ordinateur jumelé. Rien d’autre ne quitte cet iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control comunica solo con i tuoi dispositivi: il tuo Home Assistant, il tuo Hue Bridge, il tuo Homebridge, i server di Roborock per i tuoi robot aspirapolvere, Apple Home e il computer abbinato. Nient’altro lascia questo iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Controlが通信するのはあなたのデバイスだけです：Home Assistant、Hue Bridge、Homebridge、ロボット掃除機用のRoborockのサーバー、Apple Home、ペアリングしたコンピュータ。それ以外の情報がこのiPhoneから送信されることはありません。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control общается только с вашими устройствами: вашим Home Assistant, вашим Hue Bridge, вашим Homebridge, серверами Roborock для ваших роботов-пылесосов, Apple Home и связанным компьютером. Больше ничего не покидает этот iPhone."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control kendi cihazlarınızla konuşur: Home Assistant’ınız, Hue Bridge’iniz, Homebridge’iniz, robot süpürgeleriniz için Roborock sunucuları, Apple Home ve eşlenmiş bilgisayarınız. Bu iPhone’dan başka hiçbir şey çıkmaz."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control 只會與你自己的裝置通訊：你的 Home Assistant、你的 Hue Bridge、你的 Homebridge、掃地機器人用的 Roborock 伺服器、Apple Home，以及你配對的電腦。其他任何資料都不會離開這支 iPhone。"
           }
         }
       }
@@ -15961,6 +16698,243 @@
         }
       }
     },
+    "Roborock" : {
+      "shouldTranslate" : false
+    },
+    "Roborock emailed a code to %@. It can take a minute; look in the spam folder too." : {
+      "comment" : "Roborock: after asking for a sign-in code; the placeholder is the email address",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock hat einen Code an %@ gesendet. Das kann eine Minute dauern; schau auch im Spam-Ordner nach."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η Roborock έστειλε έναν κωδικό στο %@. Μπορεί να χρειαστεί ένα λεπτό· κοιτάξτε και στον φάκελο ανεπιθύμητων."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock ha enviado un código a %@. Puede tardar un minuto; mira también en la carpeta de spam."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock a envoyé un code à %@. Cela peut prendre une minute ; regardez aussi dans les courriers indésirables."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock ha inviato un codice a %@. Può volerci un minuto; controlla anche la cartella spam."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborockが%@にコードをメールで送信しました。届くまで1分ほどかかることがあります。迷惑メールフォルダも確認してください。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock отправил код на %@. Письмо может идти около минуты — загляните и в папку «Спам»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock, %@ adresine bir kod gönderdi. Gelmesi bir dakika sürebilir; istenmeyen e-posta klasörüne de bakın."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock 已將驗證碼寄到 %@。可能需要一分鐘，也請查看垃圾郵件資料夾。"
+          }
+        }
+      }
+    },
+    "Roborock ended the session. Sign in again to keep controlling your robots." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock hat die Sitzung beendet. Melde dich erneut an, um deine Roboter weiter zu steuern."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η Roborock τερμάτισε τη συνεδρία. Συνδεθείτε ξανά για να συνεχίσετε να ελέγχετε τα ρομπότ σας."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock ha cerrado la sesión. Vuelve a iniciar sesión para seguir controlando tus robots."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock a mis fin à la session. Reconnectez-vous pour continuer à contrôler vos robots."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock ha chiuso la sessione. Accedi di nuovo per continuare a controllare i tuoi robot."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborockがセッションを終了しました。ロボットの操作を続けるには、もう一度サインインしてください。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock завершил сеанс. Войдите снова, чтобы и дальше управлять роботами."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock oturumu sonlandırdı. Robotlarınızı kontrol etmeye devam etmek için yeniden oturum açın."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock 已結束工作階段。請重新登入，才能繼續控制你的機器人。"
+          }
+        }
+      }
+    },
+    "Robot vacuums from your Roborock app" : {
+      "comment" : "Settings: under Roborock while not connected",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saugroboter aus deiner Roborock-App"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ρομποτικές σκούπες από την εφαρμογή Roborock"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los robots aspiradores de tu app Roborock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les robots aspirateurs de votre app Roborock"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I robot aspirapolvere della tua app Roborock"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborockアプリのロボット掃除機"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Роботы-пылесосы из приложения Roborock"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock uygulamanızdaki robot süpürgeler"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Roborock App 中的掃地機器人"
+          }
+        }
+      }
+    },
+    "Robot vacuums of the S, Q and Qrevo lines can be controlled; newer models (Q10, the new Q7, Dyad, Zeo) are listed but not supported yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saugroboter der Serien S, Q und Qrevo lassen sich steuern; neuere Modelle (Q10, der neue Q7, Dyad, Zeo) werden aufgelistet, aber noch nicht unterstützt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι ρομποτικές σκούπες των σειρών S, Q και Qrevo μπορούν να ελεγχθούν· τα νεότερα μοντέλα (Q10, το νέο Q7, Dyad, Zeo) εμφανίζονται στη λίστα αλλά δεν υποστηρίζονται ακόμη."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se pueden controlar los robots aspiradores de las series S, Q y Qrevo; los modelos más nuevos (Q10, el nuevo Q7, Dyad, Zeo) aparecen en la lista, pero aún no son compatibles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les robots aspirateurs des gammes S, Q et Qrevo peuvent être contrôlés ; les modèles plus récents (Q10, le nouveau Q7, Dyad, Zeo) apparaissent dans la liste mais ne sont pas encore pris en charge."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I robot aspirapolvere delle serie S, Q e Qrevo si possono controllare; i modelli più recenti (Q10, il nuovo Q7, Dyad, Zeo) compaiono nell’elenco ma non sono ancora supportati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S、Q、Qrevoシリーズのロボット掃除機を操作できます。新しいモデル（Q10、新しいQ7、Dyad、Zeo）は一覧に表示されますが、まだ対応していません。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Роботами-пылесосами серий S, Q и Qrevo можно управлять; более новые модели (Q10, новый Q7, Dyad, Zeo) видны в списке, но пока не поддерживаются."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S, Q ve Qrevo serisi robot süpürgeler kontrol edilebilir; daha yeni modeller (Q10, yeni Q7, Dyad, Zeo) listelenir ancak henüz desteklenmez."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以控制 S、Q 與 Qrevo 系列的掃地機器人；較新的機型（Q10、新款 Q7、Dyad、Zeo）會列出，但尚未支援。"
+          }
+        }
+      }
+    },
     "Room" : {
       "comment" : "Add devices: picker of the room the devices go into",
       "localizations" : {
@@ -17779,6 +18753,124 @@
         }
       }
     },
+    "Send a new code" : {
+      "comment" : "Roborock: button that asks for another sign-in code",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuen Code senden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποστολή νέου κωδικού"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar un código nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer un nouveau code"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia un nuovo codice"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいコードを送信"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить новый код"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni kod gönder"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送新的驗證碼"
+          }
+        }
+      }
+    },
+    "Send code" : {
+      "comment" : "Roborock: button that asks Roborock to email a sign-in code",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code senden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποστολή κωδικού"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar código"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer le code"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia codice"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コードを送信"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить код"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kod gönder"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送驗證碼"
+          }
+        }
+      }
+    },
     "Sent to %@" : {
       "comment" : "Banner: this device's floor plan went to the paired computer; the placeholder is its name",
       "localizations" : {
@@ -18301,6 +19393,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示登入代碼"
+          }
+        }
+      }
+    },
+    "Sign in" : {
+      "comment" : "Roborock: section title over the email and code fields",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmelden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σύνδεση"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインイン"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturum aç"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入"
           }
         }
       }
@@ -19948,6 +21099,65 @@
         }
       }
     },
+    "TVs" : {
+      "comment" : "Settings: the TV connection's title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fernseher"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τηλεοράσεις"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Televisores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléviseurs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テレビ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Телевизоры"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Televizyonlar"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電視"
+          }
+        }
+      }
+    },
     "Tap Next room in the doorway: every room lands in the same plan, lined up." : {
       "comment" : "Scan tips; Next room is the scan screen's button",
       "localizations" : {
@@ -21399,6 +22609,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "掃描結果會成為這支 iPhone 和 %@ 的家庭。目前的家庭會被保留：「設定」→「家庭」→「先前的家庭」可將其恢復。"
+          }
+        }
+      }
+    },
+    "The session stays on this iPad, in the Keychain, and goes to the computer you paired, over your encrypted link." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sitzung bleibt auf diesem iPad im Schlüsselbund und geht über eure verschlüsselte Verbindung an den gekoppelten Computer."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η συνεδρία μένει σε αυτό το iPad, στο Μπρελόκ, και πηγαίνει στον υπολογιστή με τον οποίο κάνατε σύζευξη, μέσω της κρυπτογραφημένης σύνδεσής σας."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sesión se queda en este iPad, en el llavero, y va al ordenador que hayas enlazado a través de vuestro enlace cifrado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La session reste sur cet iPad, dans le trousseau, et va à l’ordinateur jumelé via votre liaison chiffrée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sessione resta su questo iPad, nel Portachiavi, e arriva al computer abbinato tramite il collegamento crittografato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッションはこのiPadのキーチェーンに保存され、暗号化されたリンクでペアリングしたコンピュータにも送られます。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сеанс хранится на этом iPad в связке ключей и передаётся на связанный компьютер по вашему зашифрованному каналу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturum bu iPad’de, Anahtar Zinciri’nde kalır ve şifreli bağlantınız üzerinden eşlediğiniz bilgisayara gider."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作階段會保留在這台 iPad 的鑰匙圈中，並透過你的加密連線傳到你配對的電腦。"
+          }
+        }
+      }
+    },
+    "The session stays on this iPhone, in the Keychain, and goes to the computer you paired, over your encrypted link." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sitzung bleibt auf diesem iPhone im Schlüsselbund und geht über eure verschlüsselte Verbindung an den gekoppelten Computer."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η συνεδρία μένει σε αυτό το iPhone, στο Μπρελόκ, και πηγαίνει στον υπολογιστή με τον οποίο κάνατε σύζευξη, μέσω της κρυπτογραφημένης σύνδεσής σας."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sesión se queda en este iPhone, en el llavero, y va al ordenador que hayas enlazado a través de vuestro enlace cifrado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La session reste sur cet iPhone, dans le trousseau, et va à l’ordinateur jumelé via votre liaison chiffrée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sessione resta su questo iPhone, nel Portachiavi, e arriva al computer abbinato tramite il collegamento crittografato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッションはこのiPhoneのキーチェーンに保存され、暗号化されたリンクでペアリングしたコンピュータにも送られます。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сеанс хранится на этом iPhone в связке ключей и передаётся на связанный компьютер по вашему зашифрованному каналу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturum bu iPhone’da, Anahtar Zinciri’nde kalır ve şifreli bağlantınız üzerinden eşlediğiniz bilgisayara gider."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作階段會保留在這支 iPhone 的鑰匙圈中，並透過你的加密連線傳到你配對的電腦。"
           }
         }
       }
@@ -23054,6 +24380,64 @@
         }
       }
     },
+    "Use the email of the account you use in the Roborock app. Roborock emails you a code: no password needed. Accounts made in Mi Home or Xiaomi Home cannot sign in here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutze die E-Mail-Adresse des Kontos, mit dem du die Roborock-App verwendest. Roborock schickt dir einen Code per E-Mail – ein Passwort brauchst du nicht. Konten aus Mi Home oder Xiaomi Home können sich hier nicht anmelden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρησιμοποιήστε το email του λογαριασμού σας στην εφαρμογή Roborock. Η Roborock σάς στέλνει έναν κωδικό με email: δεν χρειάζεται κωδικός πρόσβασης. Οι λογαριασμοί που δημιουργήθηκαν στο Mi Home ή στο Xiaomi Home δεν μπορούν να συνδεθούν εδώ."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa el correo de la cuenta que usas en la app Roborock. Roborock te envía un código por correo: no hace falta contraseña. Las cuentas creadas en Mi Home o Xiaomi Home no pueden iniciar sesión aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez l’adresse e-mail du compte de votre app Roborock. Roborock vous envoie un code par e-mail : aucun mot de passe n’est nécessaire. Les comptes créés dans Mi Home ou Xiaomi Home ne peuvent pas se connecter ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa l’email dell’account che usi nell’app Roborock. Roborock ti invia un codice via email: non serve la password. Gli account creati in Mi Home o Xiaomi Home non possono accedere qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborockアプリで使っているアカウントのメールアドレスを入力してください。Roborockからコードがメールで届くので、パスワードは不要です。Mi HomeやXiaomi Homeで作成したアカウントではここにサインインできません。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите почту аккаунта, с которым вы входите в приложение Roborock. Roborock пришлёт код на почту — пароль не нужен. Аккаунты, созданные в Mi Home или Xiaomi Home, здесь войти не могут."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roborock uygulamasında kullandığınız hesabın e-posta adresini girin. Roborock size e-postayla bir kod gönderir: parola gerekmez. Mi Home veya Xiaomi Home’da oluşturulan hesaplar burada oturum açamaz."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請使用你在 Roborock App 中所用帳號的電子郵件。Roborock 會寄驗證碼給你，不需要密碼。在 Mi Home 或 Xiaomi Home 建立的帳號無法在這裡登入。"
+          }
+        }
+      }
+    },
     "User Code" : {
       "comment" : "Smart Life: the account's User Code, as the Smart Life app calls it",
       "localizations" : {
@@ -24634,6 +26018,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已釘選為 %@"
+          }
+        }
+      }
+    },
+    "region %@" : {
+      "comment" : "Roborock: after the account's email; the placeholder is a region code like EU or US",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Region %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "περιοχή %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "región %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "région %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "regione %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リージョン：%@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "регион %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bölge: %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地區：%@"
           }
         }
       }

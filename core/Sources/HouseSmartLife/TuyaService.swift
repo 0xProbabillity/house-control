@@ -36,6 +36,9 @@ final class TuyaService {
     /// Data-point codes each device reported, used to pick the right command dialect.
     private(set) var knownCodes: [String: Set<String>] = [:]
     private(set) var knownRanges: [String: TuyaMapper.Ranges] = [:]
+    /// Never filled here: this route does not read device specifications, so the mappings
+    /// fall back to the standard instruction set's values.
+    private(set) var knownEnums: [String: TuyaMapper.Enums] = [:]
 
     init(directory: URL) {
         fileURL = directory.appendingPathComponent("tuya.json")
@@ -185,6 +188,9 @@ final class TuyaService {
 enum TuyaMapper {
     /// (min, max) of a numeric data point, from the device specification when known.
     typealias Ranges = [String: (Double, Double)]
+    /// The values an enum data point takes (or the labels of a bitmap's bits), from the
+    /// device specification when known.
+    typealias Enums = [String: [String]]
 
     private static let acModes = ["cool": "cold", "heat": "hot", "dry": "wet", "fan": "wind", "auto": "auto"]
     private static let acFans = ["auto": "auto", "low": "low", "medium": "mid", "high": "high", "turbo": "strong"]
@@ -394,6 +400,138 @@ enum TuyaMapper {
         if let v = patch["flip"] as? Bool { add("basic_flip", v) }
         if let v = patch["led"] as? Bool { add("basic_indicator", v) }
         if let dir = patch["ptz"] as? String, let v = ptzDirections[dir] { add("ptz_control", v) }
+        return out
+    }
+
+    // MARK: Robot vacuums ("sd")
+
+    /// Tuya's robot vacuum category; a device with the core vacuum data points counts too.
+    static func isVacuum(category: String, codes: Set<String>) -> Bool {
+        category == "sd" || (codes.contains("power_go") && ["suction", "seek", "switch_charge"].contains(where: codes.contains))
+    }
+
+    /// The standard `status` values and what the panel calls them (Home Assistant's Tuya
+    /// integration reads them the same way). Anything unknown leaves the status out.
+    private static let vacuumStatuses: [String: String] = [
+        "standby": "idle", "sleep": "idle",
+        "smart_clean": "cleaning", "smart": "cleaning", "cleaning": "cleaning", "wall_clean": "cleaning",
+        "wall_follow": "cleaning", "spot_clean": "cleaning", "mop_clean": "cleaning", "part_clean": "cleaning",
+        "zone_clean": "cleaning", "pick_zone_clean": "cleaning", "random": "cleaning", "goto_pos": "cleaning",
+        "pos_arrived": "cleaning", "pos_unarrive": "cleaning", "select_room": "cleaning",
+        "goto_charge": "returning", "docking": "returning",
+        "charging": "charging",
+        "charge_done": "docked", "chargecompleted": "docked", "chargego": "docked",
+        "paused": "paused", "pause": "paused",
+        "fault": "error",
+    ]
+    private static let batteryCodes = ["electricity_left", "residual_electricity", "battery_percentage"]
+    private static let waterCodes = ["cistern", "water_level"]
+    /// What a vacuum offers when its specification is unknown: the standard values.
+    private static let standardSuction = ["gentle", "normal", "strong"]
+    private static let standardWater = ["closed", "low", "middle", "high"]
+
+    /// The panel's water flow for one of the device's own values.
+    static func mopLevel(_ value: String) -> String? {
+        switch value.lowercased() {
+        case "closed", "close", "off", "none", "no_water": "off"
+        case "low", "small", "little", "1": "low"
+        case "middle", "medium", "mid", "normal", "2": "medium"
+        case "high", "large", "big", "strong", "3": "high"
+        default: nil
+        }
+    }
+
+    /// For each panel water flow, the device's own value for it.
+    private static func mopTable(_ values: [String]) -> [String: String] {
+        var out: [String: String] = [:]
+        for value in values { if let level = mopLevel(value), out[level] == nil { out[level] = value } }
+        return out
+    }
+
+    static func vacuumState(from status: [[String: Any]], enums: Enums = [:]) -> [String: Any] {
+        var out: [String: Any] = [:]
+        var dps: [String: Any] = [:]
+        for dp in status {
+            if let code = dp["code"] as? String, let value = dp["value"] { dps[code] = value }
+        }
+        func number(_ code: String) -> Double? { (dps[code] as? NSNumber)?.doubleValue ?? (dps[code] as? String).flatMap(Double.init) }
+        if let raw = dps["status"] as? String, let status = vacuumStatuses[raw] {
+            out["status"] = status
+        } else if dps["pause"] as? Bool == true {
+            out["status"] = "paused"
+        } else if let going = dps["power_go"] as? Bool ?? dps["switch_go"] as? Bool {
+            out["status"] = going ? "cleaning" : "idle"
+        }
+        if let code = batteryCodes.first(where: { dps[$0] != nil }), let level = number(code) {
+            out["battery"] = Int(max(0, min(100, level)).rounded())
+            // Charged to the full while on the dock reads as docked, not charging.
+            if out["status"] as? String == "charging", level >= 100 { out["status"] = "docked" }
+        }
+        if let suction = dps["suction"] as? String, let fan = VacuumVocabulary.fan(suction) { out["fan"] = fan }
+        if let code = waterCodes.first(where: { dps[$0] != nil }), let value = dps[code] as? String,
+           let level = mopLevel(value) { out["mop"] = level }
+        if let area = number("clean_area") { out["area"] = area }
+        if let time = number("clean_time") { out["time"] = Int(time.rounded()) }
+        // `fault` is a bitmap: any bit set is an error, named by the specification's labels.
+        if let fault = number("fault").map(Int.init), fault != 0 {
+            out["status"] = "error"
+            let labels = enums["fault"] ?? []
+            let names = labels.indices.filter { fault & (1 << $0) != 0 }.map { labels[$0].replacingOccurrences(of: "_", with: " ") }
+            out["error"] = names.isEmpty ? "fault \(fault)" : names.joined(separator: ", ")
+        }
+        return out
+    }
+
+    /// What the panel may offer for a linked vacuum; nil until its data points are known.
+    static func vacuumFeatures(codes: Set<String>, enums: Enums = [:]) -> [String: Any]? {
+        guard !codes.isEmpty else { return nil }
+        let fans = VacuumVocabulary.fanTable(enums["suction"] ?? standardSuction)
+        let water = waterCodes.first(where: codes.contains)
+        let mops = water.map { mopTable(enums[$0] ?? standardWater) } ?? [:]
+        return [
+            "fans": codes.contains("suction") ? VacuumVocabulary.fans.filter { fans[$0] != nil } : [],
+            "mops": VacuumVocabulary.mops.filter { mops[$0] != nil },
+            "locate": codes.contains("seek"),
+            "stop": codes.contains("power_go") || codes.contains("switch_go"),
+            // Room cleaning goes through raw map commands that differ per maker: not offered.
+            "rooms": [[String: String]](),
+        ]
+    }
+
+    /// The panel's command to a vacuum as data points. Suction and water come first, so a
+    /// clean started with them runs that way from the start. `rooms` are not supported.
+    static func vacuumCommands(patch: [String: Any], codes: Set<String>, enums: Enums = [:]) -> [[String: Any]] {
+        var out: [[String: Any]] = []
+        // Before the device has reported, assume the standard set.
+        func has(_ code: String) -> Bool { codes.isEmpty || codes.contains(code) }
+        if let fan = patch["fan"] as? String, has("suction"),
+           let value = VacuumVocabulary.fanTable(enums["suction"] ?? standardSuction)[fan] {
+            out.append(["code": "suction", "value": value])
+        }
+        if let mop = patch["mop"] as? String, let code = waterCodes.first(where: codes.contains) ?? (codes.isEmpty ? "cistern" : nil),
+           let value = mopTable(enums[code] ?? standardWater)[mop] {
+            out.append(["code": code, "value": value])
+        }
+        // Newer models start and stop with `switch_go` instead of `power_go`.
+        let go = codes.contains("power_go") || !codes.contains("switch_go") ? "power_go" : "switch_go"
+        switch patch["action"] as? String {
+        case "clean":
+            if codes.contains("pause") { out.append(["code": "pause", "value": false]) }
+            if has(go) {
+                out.append(["code": go, "value": true])
+            } else if codes.contains("mode") {
+                out.append(["code": "mode", "value": "smart"])
+            }
+        case "pause":
+            out.append(codes.contains("pause") ? ["code": "pause", "value": true] : ["code": go, "value": false])
+        case "stop":
+            out.append(["code": go, "value": false])
+        case "dock":
+            out.append(codes.contains("switch_charge") ? ["code": "switch_charge", "value": true] : ["code": "mode", "value": "chargego"])
+        case "locate":
+            if has("seek") { out.append(["code": "seek", "value": true]) }
+        default: break
+        }
         return out
     }
 

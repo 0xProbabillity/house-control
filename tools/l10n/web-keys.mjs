@@ -292,7 +292,7 @@ function scanPlans() {
   for (const name of readdirSync(PLANS).filter((n) => n.endsWith('.json')).sort()) {
     const plan = JSON.parse(readFileSync(join(PLANS, name), 'utf8'));
     const at = `web/public/plans/${name}`;
-    const names = [plan.name, ...['levels', 'rooms', 'lights', 'acs', 'cameras', 'scenes'].flatMap((key) => (plan[key] || []).map((x) => x?.name))];
+    const names = [plan.name, ...['levels', 'rooms', 'lights', 'acs', 'cameras', 'vacuums', 'tvs', 'scenes'].flatMap((key) => (plan[key] || []).map((x) => x?.name))];
     for (const text of names) if (typeof text === 'string' && text) addKey(`demo|${text}`, { key: `demo|${text}`, at, context: 'demo', text });
   }
 }

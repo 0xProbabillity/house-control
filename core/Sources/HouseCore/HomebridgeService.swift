@@ -3,7 +3,9 @@ import Foundation
 /// A Homebridge server on the local network, through the REST API of its web UI
 /// (homebridge-config-ui-x, port 8581 by default). Homebridge brings hundreds of brands into
 /// HomeKit through its plugins; its accessories are HomeKit services, so lamps, plugs,
-/// switches, heater-coolers, thermostats and thermometers map exactly as Apple Home's do.
+/// switches, heater-coolers, thermostats, thermometers and TVs (a Television service with its
+/// speaker and inputs, as the LG, Samsung, Sony and Android TV plugins make) map exactly as
+/// Apple Home's do.
 ///
 /// The UI hands out a session token for a user name and password, valid for eight hours by
 /// default, so the credentials are kept to sign in again when it runs out. Controlling
@@ -243,6 +245,7 @@ public final class HomebridgeService: DeviceService {
     public func send(kind: DeviceKind, id: String, patch: [String: Any], state: [String: Any]) async throws {
         if catalog[id] == nil { remember(try await call("GET", "/api/accessories") as? [[String: Any]] ?? []) }
         guard let entry = catalog[id] else { throw ServiceFailure("This device is no longer in Homebridge") }
+        if entry.kind == .television { return try await sendTV(id: id, entry: entry, patch: patch, state: state) }
         let has = Set(entry.types.keys)
         let writes = kind == .light
             ? HomeKitMapper.lightWrites(DeviceKind.withPower(patch, state: state), kind: entry.kind, has: has, limits: entry.limits)
@@ -257,6 +260,26 @@ public final class HomebridgeService: DeviceService {
         }
     }
 
+    /// A TV's writes go to its Television service or to its speaker, each its own service in the UI's API.
+    private func sendTV(id: String, entry: Entry, patch: [String: Any], state: [String: Any]) async throws {
+        let writes = HomeKitMapper.tvWrites(patch, state: state, has: Set(entry.types.keys),
+                                            speakerHas: entry.speaker.map { Set($0.types.keys) }, inputs: Self.inputs(of: entry))
+        for (part, name, value) in writes {
+            let target = part == .speaker ? entry.speaker : Linked(id: id, types: entry.types, values: entry.values)
+            guard let target, let type = target.types[name] else { continue }
+            let path = "/api/accessories/\(target.id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? target.id)"
+            let updated = try await call("PUT", path, body: ["characteristicType": type, "value": value])
+            guard let service = updated as? [String: Any], var current = catalog[id] else { continue }
+            if part == .speaker, let fresh = Self.linked(from: service) {
+                current.speaker = fresh
+            } else if let fresh = Self.entry(from: service) {
+                current.types = fresh.types
+                current.values = fresh.values
+            }
+            catalog[id] = current
+        }
+    }
+
     // MARK: - Mapping
 
     /// One HomeKit service as Homebridge's UI lists it, in the terms of `HomeKitMapper`.
@@ -268,6 +291,17 @@ public final class HomebridgeService: DeviceService {
         var limits: [String: (Double, Double)]
         /// The target-state values an AC accepts, when it says.
         var validModes: [Int]?
+        /// A TV's Television Speaker and Input Sources: services of their own, found by `entries`.
+        var speaker: Linked?
+        var inputs: [Linked] = []
+    }
+
+    /// A service that belongs to a TV (its speaker, an input): its uniqueId and characteristics.
+    struct Linked {
+        var id: String
+        var types: [String: String]
+        var values: [String: Any]
+        var name: String?
     }
 
     static func entry(from service: [String: Any]) -> Entry? {
@@ -286,12 +320,60 @@ public final class HomebridgeService: DeviceService {
         return entry
     }
 
+    static func linked(from service: [String: Any]) -> Linked? {
+        guard let id = service["uniqueId"] as? String else { return nil }
+        var part = Linked(id: id, types: [:], values: [:], name: (service["serviceName"] as? String).flatMap { $0.isEmpty ? nil : $0 })
+        for c in service["serviceCharacteristics"] as? [[String: Any]] ?? [] {
+            guard let uuid = c["uuid"] as? String, let name = HomeKitMapper.name(ofCharacteristic: uuid),
+                  let type = c["type"] as? String else { continue }
+            part.types[name] = type
+            if let value = c["value"], !(value is NSNull) { part.values[name] = value }
+        }
+        return part
+    }
+
+    /// Every service the panel can use, by uniqueId, with each Television's speaker and inputs
+    /// attached: the services of the same accessory it links to, or (plugins often leave the
+    /// speaker unlinked) the accessory's only ones.
+    static func entries(from list: [[String: Any]]) -> [String: Entry] {
+        func accessory(_ s: [String: Any]) -> String {
+            let instance = s["instance"] as? [String: Any]
+            return "\(instance?["username"] as? String ?? "")|\((s["aid"] as? NSNumber)?.intValue ?? -1)"
+        }
+        func uuid(_ s: [String: Any]) -> String { (s["uuid"] as? String ?? "").uppercased() }
+        var out: [String: Entry] = [:]
+        for service in list {
+            guard let id = service["uniqueId"] as? String, var entry = entry(from: service) else { continue }
+            if entry.kind == .television {
+                let key = accessory(service)
+                let siblings = list.filter { accessory($0) == key }
+                let links = Set((service["linked"] as? [NSNumber] ?? []).map(\.intValue))
+                func pick(_ type: String) -> [[String: Any]] {
+                    let all = siblings.filter { uuid($0) == type }
+                    let linked = all.filter { links.contains(($0["iid"] as? NSNumber)?.intValue ?? -1) }
+                    return linked.isEmpty ? all : linked
+                }
+                entry.speaker = pick(HomeKitMapper.televisionSpeaker).first.flatMap(linked(from:))
+                entry.inputs = pick(HomeKitMapper.inputSource).compactMap(linked(from:))
+            }
+            out[id] = entry
+        }
+        return out
+    }
+
+    /// A TV's inputs as the panel lists them: the configured ones the user did not hide.
+    static func inputs(of entry: Entry) -> [[String: String]] {
+        entry.inputs.compactMap { HomeKitMapper.tvInput($0.values, name: $0.name) }
+    }
+
     static func device(from service: [String: Any]) -> ServiceDevice? {
         guard let id = service["uniqueId"] as? String, let entry = entry(from: service) else { return nil }
         let information = service["accessoryInformation"] as? [String: Any] ?? [:]
         let name = (service["serviceName"] as? String).flatMap { $0.isEmpty ? nil : $0 }
             ?? information["Name"] as? String ?? "Homebridge device"
-        var device = ServiceDevice(id: id, name: name, kind: entry.kind.device)
+        // A TV's name in the Home app is its ConfiguredName.
+        let configured = entry.kind == .television ? (entry.values["configuredName"] as? String).flatMap { $0.isEmpty ? nil : $0 } : nil
+        var device = ServiceDevice(id: id, name: configured ?? name, kind: entry.kind.device)
         if entry.kind == .light { device.capabilities = HomeKitMapper.capabilities(Set(entry.types.keys)) }
         if entry.kind.device == .ac {
             let key = entry.kind == .thermostat ? "targetTemperature" : "coolingThreshold"
@@ -312,16 +394,29 @@ public final class HomebridgeService: DeviceService {
                                  features: HomeKitMapper.acFeatures(kind: entry.kind, has: Set(entry.types.keys), validModes: entry.validModes))
         case .sensor:
             return DeviceReading(temperature: entry.values.double("currentTemperature"))
+        case .television:
+            let speakerHas = entry.speaker.map { Set($0.types.keys) }
+            return DeviceReading(tv: HomeKitMapper.tvState(entry.values, speaker: entry.speaker?.values),
+                                 tvFeatures: HomeKitMapper.tvFeatures(has: Set(entry.types.keys), speakerHas: speakerHas,
+                                                                      speaker: entry.speaker?.values ?? [:], inputs: inputs(of: entry)))
         }
     }
 
     private func remember(_ list: [[String: Any]]) {
-        var fresh: [String: Entry] = [:]
-        for service in list {
-            guard let id = service["uniqueId"] as? String, let entry = Self.entry(from: service) else { continue }
-            fresh[id] = entry
-        }
+        let fresh = Self.entries(from: list)
         if !fresh.isEmpty || list.isEmpty { catalog = fresh }
+    }
+
+    /// The watched services, with the speaker and inputs of each watched TV: a change of volume
+    /// or input arrives as a change of those.
+    private var watchedServices: Set<String> {
+        var out = watched
+        for id in watched {
+            guard let entry = catalog[id], entry.kind == .television else { continue }
+            if let speaker = entry.speaker { out.insert(speaker.id) }
+            out.formUnion(entry.inputs.map(\.id))
+        }
+        return out
     }
 
     // MARK: - HTTP
@@ -409,7 +504,7 @@ public final class HomebridgeService: DeviceService {
                 }
                 if frame.hasPrefix("44/accessories") || frame.hasPrefix("41/accessories") { refused = true; break }
                 guard frame.hasPrefix("42/accessories,[\"accessories-data\""), Date() > quietUntil,
-                      !changePending, watched.contains(where: { frame.contains($0) }) else { continue }
+                      !changePending, watchedServices.contains(where: { frame.contains($0) }) else { continue }
                 // A burst of changes (a scene) becomes one read.
                 changePending = true
                 Task { @MainActor [weak self] in

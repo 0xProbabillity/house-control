@@ -28,6 +28,7 @@ enum SettingsRoute: Hashable, Identifiable {
     case homeAssistant
     case hue
     case homebridge
+    case roborock
     case devices
     case language
 
@@ -40,6 +41,7 @@ enum SettingsRoute: Hashable, Identifiable {
         case "homeassistant": self = .homeAssistant
         case "hue": self = .hue
         case "homebridge": self = .homebridge
+        case "roborock": self = .roborock
         default: return nil
         }
     }
@@ -96,6 +98,10 @@ final class AppModel {
     private(set) var homebridgeName: String?
     /// Homebridge's session ran out and needs the owner to sign in again (two-factor accounts).
     private(set) var homebridgeExpired = false
+    /// The Roborock account's name (its nickname, else its email) while signed in.
+    private(set) var roborockName: String?
+    /// Roborock ended the session: only a new sign-in with an emailed code brings it back.
+    private(set) var roborockNeedsSignIn = false
     private(set) var homeKit: HomeKitStatus = .off
     @ObservationIgnored let homeKitService = HomeKitService()
 
@@ -223,6 +229,7 @@ final class AppModel {
         case "homeassistant": showSettings = true; settingsPath = [.homeAssistant]
         case "hue": showSettings = true; settingsPath = [.hue]
         case "homebridge": showSettings = true; settingsPath = [.homebridge]
+        case "roborock": showSettings = true; settingsPath = [.roborock]
         case "devices": showSettings = true; settingsPath = [.devices]
         case "language": showSettings = true; settingsPath = [.language]
         case "editor": showEditor = true; openEditor()
@@ -317,7 +324,7 @@ final class AppModel {
             settingsPath = []
             showSettings = true
         case "openEditor":
-            openEditor()
+            openEditor(section: message["section"] as? String)
         case "camera.snapshot":
             let id = message["id"] as? String ?? ""
             Task { @MainActor in
@@ -447,7 +454,10 @@ final class AppModel {
 
     // MARK: - Editor
 
-    func openEditor() {
+    /// `section` ("light:<id>", "connections"…) opens the editor on that device or screen.
+    func openEditor(section: String? = nil) {
+        editorSection = section
+        if let section, let editorWeb { editorWeb.call("openSection", section) }
         if editorWeb == nil {
             let web = HomeWeb(persistent: (ProcessInfo.processInfo.environment["HOUSE_DATA_DIR"] ?? "").isEmpty, mode: "editor")
             web.onMessage = { [weak self, weak web] message in
@@ -476,9 +486,11 @@ final class AppModel {
         boot["tuya"] = hub.smartLife?.tuyaInfo
         #endif
         boot["services"] = hub.servicesInfo
-        if let section = ProcessInfo.processInfo.environment["HOUSE_OPEN_EDITOR"] { boot["section"] = section }
+        if let section = editorSection ?? ProcessInfo.processInfo.environment["HOUSE_OPEN_EDITOR"] { boot["section"] = section }
         return boot
     }
+    /// Where the editor opens next time it loads (see openEditor(section:)).
+    private var editorSection: String?
 
     private func handleEditor(_ message: [String: Any], _ web: HomeWeb) {
         switch message["type"] as? String {
@@ -564,6 +576,7 @@ final class AppModel {
                 let found = switch service {
                 case "hue": await ServiceDiscovery.hueBridges()
                 case "homebridge": await ServiceDiscovery.homebridges()
+                case "tv": await hub.tvs.discover()
                 default: await ServiceDiscovery.homeAssistants()
                 }
                 reply(["found": found])
@@ -602,9 +615,38 @@ final class AppModel {
                     reply(["error": error.localizedDescription])
                 }
             }
+        case "roborock.requestCode":
+            Task { @MainActor in
+                do {
+                    try await requestRoborockCode(email: message["email"] as? String ?? "")
+                    reply(["sent": true])
+                } catch {
+                    reply(["error": error.localizedDescription])
+                }
+            }
+        case "roborock.connect":
+            Task { @MainActor in
+                do {
+                    try await connectRoborock(email: message["email"] as? String ?? "", code: message["code"] as? String ?? "")
+                    reply(hub.servicesInfo)
+                } catch {
+                    reply(["error": error.localizedDescription])
+                }
+            }
         case "service.disconnect":
             disconnect(service: message["service"] as? String ?? "")
             reply(hub.servicesInfo)
+        case let name? where name.hasPrefix("tv."):
+            Task { @MainActor in
+                do {
+                    guard let answer = try await hub.handleTV(name, message) else { return }
+                    if name == "tv.code" || (name == "tv.pair" && !hub.tvs.isPairing) { Haptics.shared.play("success") }
+                    if name != "tv.discover" { connectionsChanged() }
+                    reply(answer)
+                } catch {
+                    reply(["error": error.localizedDescription])
+                }
+            }
         #if SMART_LIFE
         case "smartlife.begin":
             Task { @MainActor in
@@ -624,6 +666,10 @@ final class AppModel {
         case "smartlife.signOut":
             signOut()
             reply(smartLife.smartLifeInfo)
+        case "smartlife.scenes":
+            Task { @MainActor in
+                do { reply(["scenes": try await smartLife.smartLifeScenes()]) } catch { reply(["error": error.localizedDescription]) }
+            }
         case "tuya.devices":
             Task { @MainActor in
                 do { reply(["devices": try await smartLife.listDevices()]) } catch { reply(["error": error.localizedDescription]) }
@@ -890,7 +936,7 @@ final class AppModel {
     }
     #endif
 
-    // MARK: - Home Assistant, Hue, Homebridge, Apple Home
+    // MARK: - Home Assistant, Hue, Homebridge, Roborock, Apple Home
 
     func connectHomeAssistant(url: String, token: String) async throws {
         try await hub.connectHomeAssistant(url: url, token: token)
@@ -917,6 +963,18 @@ final class AppModel {
         Haptics.shared.play("success")
     }
 
+    /// Asks Roborock to email a sign-in code to the account's address.
+    func requestRoborockCode(email: String) async throws {
+        try await hub.roborockRequestCode(email: email)
+    }
+
+    /// Signs in to Roborock with the emailed code.
+    func connectRoborock(email: String, code: String) async throws {
+        try await hub.connectRoborock(email: email, code: code)
+        connectionsChanged()
+        Haptics.shared.play("success")
+    }
+
     func disconnect(service: String) {
         hub.disconnect(service: service)
         connectionsChanged()
@@ -937,10 +995,13 @@ final class AppModel {
     /// True when at least one platform's devices can be linked.
     var hasAnyConnection: Bool {
         if case .ready = homeKit { return true }
-        return smartLifeConnected || homeAssistantName != nil || hueName != nil || homebridgeName != nil
+        return smartLifeConnected || homeAssistantName != nil || hueName != nil || homebridgeName != nil || roborockName != nil
     }
     var hueInfo: [String: Any] { hub.hue.info }
     var homebridgeInfo: [String: Any] { hub.homebridge.info }
+    var roborockInfo: [String: Any] { hub.roborock.info }
+    /// How many TVs are paired (here or on the paired Mac).
+    var tvCount: Int { hub.tvs.records.count }
 
     private func refreshConnections() {
         let ha = hub.homeAssistant.info
@@ -950,6 +1011,10 @@ final class AppModel {
         let homebridge = hub.homebridge.info
         homebridgeName = homebridge["connected"] as? Bool == true ? (homebridge["name"] as? String ?? "Homebridge") : nil
         homebridgeExpired = homebridge["expired"] as? Bool == true
+        let roborock = hub.roborock.info
+        roborockName = roborock["connected"] as? Bool == true
+            ? [roborock["nickname"], roborock["email"]].compactMap { $0 as? String }.first { !$0.isEmpty } ?? "Roborock" : nil
+        roborockNeedsSignIn = roborock["needsSignIn"] as? Bool == true
         let info = homeKitService.info
         if !homeKitService.isEnabled {
             homeKit = .off

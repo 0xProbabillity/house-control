@@ -4,16 +4,19 @@ import Foundation
 /// HomeKit itself (which only exists on iOS) so it can be tested anywhere. Values are keyed
 /// by short names: "on", "brightness", "colorTemperature", "hue", "saturation", "active",
 /// "targetState", "coolingThreshold", "heatingThreshold", "rotationSpeed", "swing",
-/// "currentTemperature", "targetTemperature".
+/// "currentTemperature", "targetTemperature"; for a TV "activeIdentifier", "remoteKey",
+/// "configuredName", "powerModeSelection", "mute", "volume", "volumeSelector",
+/// "volumeControlType", "identifier", "isConfigured", "currentVisibilityState".
 public enum HomeKitMapper {
     public enum Kind: String {
-        case light, outlet, heaterCooler, thermostat, sensor
+        case light, outlet, heaterCooler, thermostat, sensor, television
 
         public var device: DeviceKind {
             switch self {
             case .light, .outlet: return .light
             case .heaterCooler, .thermostat: return .ac
             case .sensor: return .sensor
+            case .television: return .tv
             }
         }
     }
@@ -26,7 +29,12 @@ public enum HomeKitMapper {
         "000000BC-0000-1000-8000-0026BB765291": .heaterCooler, // Heater Cooler (most ACs)
         "0000004A-0000-1000-8000-0026BB765291": .thermostat,   // Thermostat
         "0000008A-0000-1000-8000-0026BB765291": .sensor,       // Temperature Sensor
+        "000000D8-0000-1000-8000-0026BB765291": .television,   // Television
     ]
+
+    /// The services a Television links to: its speaker and its inputs. Not devices of their own.
+    public static let televisionSpeaker = "00000113-0000-1000-8000-0026BB765291"
+    public static let inputSource = "000000D9-0000-1000-8000-0026BB765291"
 
     public static let characteristicNames: [String: String] = [
         "00000025-0000-1000-8000-0026BB765291": "on",
@@ -43,6 +51,20 @@ public enum HomeKitMapper {
         "000000B6-0000-1000-8000-0026BB765291": "swing",
         "00000011-0000-1000-8000-0026BB765291": "currentTemperature",
         "00000035-0000-1000-8000-0026BB765291": "targetTemperature",
+        // Television
+        "000000E7-0000-1000-8000-0026BB765291": "activeIdentifier",   // the shown input's Identifier
+        "000000E1-0000-1000-8000-0026BB765291": "remoteKey",          // write-only
+        "000000E3-0000-1000-8000-0026BB765291": "configuredName",
+        "000000DF-0000-1000-8000-0026BB765291": "powerModeSelection", // 0 shows the TV's settings
+        // Television Speaker
+        "0000011A-0000-1000-8000-0026BB765291": "mute",
+        "00000119-0000-1000-8000-0026BB765291": "volume",
+        "000000EA-0000-1000-8000-0026BB765291": "volumeSelector",     // 0 up, 1 down
+        "000000E9-0000-1000-8000-0026BB765291": "volumeControlType",  // 0 none, 1 relative, 2 relative with current, 3 absolute
+        // Input Source
+        "000000E6-0000-1000-8000-0026BB765291": "identifier",
+        "00000200-0000-1000-8000-0026BB765291": "isConfigured",
+        "00000135-0000-1000-8000-0026BB765291": "currentVisibilityState", // 0 shown
     ]
 
     public static func kind(ofService type: String) -> Kind? { serviceKinds[type.uppercased()] }
@@ -177,6 +199,110 @@ public enum HomeKitMapper {
             out.append(("rotationSpeed", clamp("rotationSpeed", speed)))
         }
         if let swing = patch["swing"] as? String, has.contains("swing") { out.append(("swing", swing == "off" ? 0 : 1)) }
+        return out
+    }
+
+    // MARK: - TVs
+
+    /// RemoteKey values for the panel's keys. Home is Exit (most TV plugins send it as their
+    /// home button); there is no menu key.
+    public static let remoteKeys: [String: Int] = [
+        "rewind": 0, "forward": 1, "next": 2, "previous": 3, "up": 4, "down": 5, "left": 6, "right": 7,
+        "ok": 8, "back": 9, "home": 10, "playpause": 11, "info": 15,
+    ]
+
+    /// The part of a TV accessory a value belongs to.
+    public enum TVPart { case television, speaker }
+
+    /// An input as the panel lists it, from an Input Source service's values; nil for one the
+    /// user hid or that is not configured. `name`: the service's own name, when ConfiguredName is empty.
+    public static func tvInput(_ v: [String: Any], name: String? = nil) -> [String: String]? {
+        guard let id = v.double("identifier") else { return nil }
+        if let configured = v.double("isConfigured"), configured != 1 { return nil }
+        if let hidden = v.double("currentVisibilityState"), hidden != 0 { return nil }
+        let label = (v["configuredName"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? name ?? "Input \(Int(id))"
+        return ["id": String(Int(id)), "name": label]
+    }
+
+    /// `tv`: the Television service's values; `speaker`: its Television Speaker's, if it has one.
+    public static func tvState(_ tv: [String: Any], speaker: [String: Any]?) -> [String: Any] {
+        var out: [String: Any] = [:]
+        if let active = tv.double("active") ?? (tv["active"] as? Bool).map({ $0 ? 1 : 0 }) { out["on"] = active == 1 }
+        if let input = tv.double("activeIdentifier") { out["source"] = String(Int(input)) }
+        if let speaker {
+            if let volume = speaker.double("volume") { out["volume"] = Int(max(0, min(100, volume)).rounded()) }
+            if let mute = speaker["mute"] as? Bool ?? speaker.double("mute").map({ $0 != 0 }) { out["muted"] = mute }
+        }
+        return out
+    }
+
+    /// `has`: the Television's characteristics; `speakerHas`: its speaker's (nil without one).
+    public static func tvFeatures(has: Set<String>, speakerHas: Set<String>?, speaker: [String: Any] = [:],
+                                  inputs: [[String: String]]) -> [String: Any] {
+        let speakerHas = speakerHas ?? []
+        // A Volume characteristic can be set (plugins often leave VolumeControlType at relative
+        // while having one); without it, only the selector's up and down.
+        let level = speakerHas.contains("volume") && speaker.double("volumeControlType") != 0
+        let volume = level ? "level" : speakerHas.contains("volumeSelector") ? "steps" : "none"
+        var keys: [String] = []
+        for key in TVVocabulary.keys {
+            switch key {
+            case "volumeUp", "volumeDown": if volume != "none" { keys.append(key) }
+            case "mute": if speakerHas.contains("mute") { keys.append(key) }
+            case "power": if has.contains("active") { keys.append(key) }
+            case "settings": if has.contains("powerModeSelection") { keys.append(key) }
+            default: if has.contains("remoteKey"), remoteKeys[key] != nil { keys.append(key) }
+            }
+        }
+        return [
+            "power": has.contains("active"), "volume": volume, "mute": speakerHas.contains("mute"),
+            "keys": keys, "apps": [[String: String]](), "sources": inputs, "text": false,
+        ]
+    }
+
+    /// The characteristic writes for a change to a TV, in order, each with the part it goes to.
+    /// `inputs` as `tvInput` lists them (an app is picked by its input's name).
+    public static func tvWrites(_ patch: [String: Any], state: [String: Any], has: Set<String>, speakerHas: Set<String>?,
+                                inputs: [[String: String]] = []) -> [(TVPart, String, Any)] {
+        let speakerHas = speakerHas ?? []
+        var out: [(TVPart, String, Any)] = []
+        func step(up: Bool) {
+            if speakerHas.contains("volumeSelector") {
+                out.append((.speaker, "volumeSelector", up ? 0 : 1))
+            } else if speakerHas.contains("volume"), let current = state.double("volume") {
+                out.append((.speaker, "volume", Int(max(0, min(100, current + (up ? 5 : -5))))))
+            }
+        }
+        if let on = patch["on"] as? Bool { out.append((.television, "active", on ? 1 : 0)) }
+        if let source = patch["source"] as? String, let id = Int(source) { out.append((.television, "activeIdentifier", id)) }
+        if let app = patch["app"] as? String {
+            let name = TVVocabulary.appName(app)
+            if let input = inputs.first(where: { $0["id"] == app })
+                ?? inputs.first(where: { ($0["name"] ?? "").caseInsensitiveCompare(app) == .orderedSame
+                    || ($0["name"] ?? "").caseInsensitiveCompare(name) == .orderedSame }),
+               let id = input["id"].flatMap(Int.init) {
+                out.append((.television, "activeIdentifier", id))
+            }
+        }
+        if let volume = patch["volume"] as? NSNumber {
+            let level = max(0, min(100, volume.doubleValue))
+            if speakerHas.contains("volume") {
+                out.append((.speaker, "volume", Int(level.rounded())))
+            } else if let current = state.double("volume"), level != current {
+                step(up: level > current)
+            }
+        }
+        if let muted = patch["muted"] as? Bool, speakerHas.contains("mute") { out.append((.speaker, "mute", muted)) }
+        if let key = patch["key"] as? String {
+            switch key {
+            case "volumeUp": step(up: true)
+            case "volumeDown": step(up: false)
+            case "mute": if speakerHas.contains("mute") { out.append((.speaker, "mute", !(state["muted"] as? Bool ?? false))) }
+            case "power": out.append((.television, "active", state["on"] as? Bool == true ? 0 : 1))
+            case "settings": if has.contains("powerModeSelection") { out.append((.television, "powerModeSelection", 0)) }
+            default: if has.contains("remoteKey"), let value = remoteKeys[key] { out.append((.television, "remoteKey", value)) }
+            }
+        }
         return out
     }
 }

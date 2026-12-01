@@ -56,7 +56,7 @@ async function boot() {
   }
 
   const store = createStore(config);
-  const linked = [...config.lights, ...config.acs].some(isLinked);
+  const linked = [...config.lights, ...config.acs, ...config.vacuums, ...config.tvs].some(isLinked);
   // Never invent a starting state for real hardware: it reports its own.
   if (!store.restored && !linked) {
     // First launch: start with something worth looking at.
@@ -88,7 +88,7 @@ async function boot() {
       onPick(target) {
         if (!target) return;
         if (target.kind === 'light') { haptic('light'); store.toggleLight(target.id); }
-        else if (target.kind === 'ac' || target.kind === 'camera') panel.openSheet(target);
+        else if (['ac', 'camera', 'vacuum', 'tv'].includes(target.kind)) panel.openSheet(target);
         else if (target.kind === 'room') panel.selectRoom(target.id);
       },
     });
@@ -177,6 +177,8 @@ async function boot() {
   incoming.openDevice = (id) => {
     if (store.acCfg.has(id)) panel.openSheet({ kind: 'ac', id });
     else if (store.cameraCfg.has(id)) panel.openSheet({ kind: 'camera', id });
+    else if (store.vacuumCfg.has(id)) panel.openSheet({ kind: 'vacuum', id });
+    else if (store.tvCfg.has(id)) panel.openSheet({ kind: 'tv', id });
     else if (store.lightCfg.has(id)) panel.openSheet({ kind: 'light', id });
     else if (config.rooms.some((r) => r.id === id)) { panel.closeSheet(); panel.selectRoom(id); }
   };
@@ -205,7 +207,7 @@ async function boot() {
     panel.toast(t('{name} switched off: the timer ran out', { name }));
   };
   store.onDeviceError = (id, message) => {
-    const name = store.lightCfg.get(id)?.name || store.acCfg.get(id)?.name || id;
+    const name = store.lightCfg.get(id)?.name || store.acCfg.get(id)?.name || store.vacuumCfg.get(id)?.name || store.tvCfg.get(id)?.name || id;
     panel.toast(t('{name}: {message}', { name, message }));
     haptic('error');
   };
@@ -261,6 +263,8 @@ async function boot() {
   const opened = window.__HOUSE_BOOT__?.openDevice || new URLSearchParams(location.search).get('device');
   if (store.acCfg.has(opened)) panel.openSheet({ kind: 'ac', id: opened });
   else if (store.cameraCfg.has(opened)) panel.openSheet({ kind: 'camera', id: opened });
+  else if (store.vacuumCfg.has(opened)) panel.openSheet({ kind: 'vacuum', id: opened });
+  else if (store.tvCfg.has(opened)) panel.openSheet({ kind: 'tv', id: opened });
   else if (store.lightCfg.has(opened)) panel.openSheet({ kind: 'light', id: opened });
 
   store.watching = true;

@@ -45,7 +45,7 @@
 
   "furniture": [
     { "type": "rug", "pos": [2.6, 5.7], "size": [2.6, 3.0], "color": "#3b4a66", "level": "ground" },
-    { "type": "tv", "pos": [0.32, 5.7], "rot": 90, "width": 1.7, "level": "ground" },
+    { "type": "tv", "pos": [0.32, 5.7], "rot": 90, "width": 1.7, "level": "ground", "device": "living.screen" },
     { "type": "sofa", "pos": [4.1, 5.7], "rot": -90, "width": 2.5, "color": "#8b93a7", "level": "ground" },
     { "type": "coffeeTable", "pos": [2.6, 5.7], "rot": 90, "level": "ground" },
     { "type": "armchair", "pos": [2.2, 4.0], "rot": 12, "color": "#c28a5a", "level": "ground" },
@@ -91,7 +91,11 @@
     { "id": "kids.main", "name": "Ceiling", "room": "kids", "type": "ceiling", "pos": [7.5, 5.7], "capabilities": ["brightness", "temp", "color"] },
     { "id": "office.main", "name": "Ceiling", "room": "office", "type": "ceiling", "pos": [1.8, 1.7], "capabilities": ["brightness", "temp"] },
     { "id": "landing.spots", "name": "Spots", "room": "landing", "type": "spots", "pos": [4.4, 1.7], "capabilities": ["brightness"] },
-    { "id": "bath.main", "name": "Ceiling", "room": "bath", "type": "ceiling", "pos": [8.1, 1.7], "capabilities": ["brightness", "temp"] }
+    { "id": "bath.main", "name": "Ceiling", "room": "bath", "type": "ceiling", "pos": [8.1, 1.7], "capabilities": ["brightness", "temp"] },
+    { "id": "living.tree",  "name": "Christmas tree", "room": "living", "type": "floor", "pos": [5.35, 7.35], "seasonal": true,
+      "tree": { "style": "full", "height": 2.1, "color": "green", "ornaments": "candy", "topper": "star", "lights": "warm", "effect": "steady" } },
+    { "id": "bedroom.garland", "name": "Curtain lights", "room": "bedroom", "type": "strip", "pos": [0.15, 5.5], "length": 2.0, "seasonal": true,
+      "garland": { "style": "curtain", "lights": "multi", "effect": "chase" } }
   ],
 
   "acs": [
@@ -103,10 +107,17 @@
     { "id": "living.camera", "name": "Living camera", "room": "living", "wall": "north", "pos": [5.65, 3.4], "aim": -38, "tilt": 30 }
   ],
 
+  "tvs": [
+    { "id": "living.screen", "name": "TV", "room": "living", "pos": [0.32, 5.7], "rot": 90, "width": 1.43 }
+  ],
+  "vacuums": [
+    { "id": "hall.vacuum", "name": "Robot vacuum", "room": "hall", "pos": [3.75, 2.9] }
+  ],
+
   "scenes": [
     { "id": "bright", "name": "Bright", "icon": "sun", "lights": { "*": { "on": true, "brightness": 1, "temp": 4200 } } },
     { "id": "cozy", "name": "Cozy", "icon": "sofa", "lights": { "*": { "on": false }, "living.floor": { "on": true }, "kitchen.pendant": { "on": true, "brightness": 0.45, "temp": 2400 }, "kitchen.strip": { "on": true, "brightness": 0.6 }, "hall.main": { "on": true, "brightness": 0.3 }, "bedroom.left": { "on": true }, "kids.main": { "on": true, "brightness": 0.5, "color": "#7b5cff" }, "landing.spots": { "on": true, "brightness": 0.4 } } },
     { "id": "night", "name": "Night", "icon": "moon", "lights": { "*": { "on": false }, "landing.spots": { "on": true, "brightness": 0.12 }, "bedroom.right": { "on": true } }, "acs": { "bedroom.ac": { "on": true, "target": 24, "sleep": true } } },
-    { "id": "away", "name": "Away", "icon": "door", "lights": { "*": { "on": false } }, "acs": { "*": { "on": false } } }
+    { "id": "away", "name": "Away", "icon": "door", "lights": { "*": { "on": false } }, "acs": { "*": { "on": false } }, "tvs": { "*": { "on": false } } }
   ]
 }
