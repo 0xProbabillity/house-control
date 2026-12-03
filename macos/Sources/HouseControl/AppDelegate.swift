@@ -244,45 +244,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if NSApp.currentEvent?.type == .rightMouseUp {
             panel.hide()
             let menu = NSMenu()
-            let settingsItem = menu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+            let settingsItem = menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",")
             settingsItem.target = self
             settingsItem.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
             menu.addItem(.separator())
             if smartLife.isSmartLifeExpired {
                 // Every Smart Life command fails until then: say so where it is seen first.
-                let item = menu.addItem(withTitle: "Smart Life Sign-In Expired — Reconnect…", action: #selector(reconnectSmartLife), keyEquivalent: "")
+                let item = menu.addItem(withTitle: String(localized: "Smart Life Sign-In Expired — Reconnect…"), action: #selector(reconnectSmartLife), keyEquivalent: "")
                 item.target = self
                 item.image = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil)
             }
-            menu.addItem(withTitle: "Edit Home…", action: #selector(openEditor), keyEquivalent: "").target = self
-            menu.addItem(withTitle: "Load Floor Plan…", action: #selector(loadPlan), keyEquivalent: "").target = self
-            menu.addItem(withTitle: "Reveal Plan File", action: #selector(revealPlan), keyEquivalent: "").target = self
+            menu.addItem(withTitle: String(localized: "Edit Home…"), action: #selector(openEditor), keyEquivalent: "").target = self
+            menu.addItem(withTitle: String(localized: "Load Floor Plan…"), action: #selector(loadPlan), keyEquivalent: "").target = self
+            menu.addItem(withTitle: String(localized: "Reveal Plan File"), action: #selector(revealPlan), keyEquivalent: "").target = self
             if let earlier = earlierHomesMenuItem() { menu.addItem(earlier) }
-            menu.addItem(withTitle: "Reveal Device Log", action: #selector(revealLog), keyEquivalent: "").target = self
+            menu.addItem(withTitle: String(localized: "Reveal Device Log"), action: #selector(revealLog), keyEquivalent: "").target = self
             menu.addItem(.separator())
-            let islandItem = menu.addItem(withTitle: "Show Island", action: #selector(toggleIsland), keyEquivalent: "")
+            let islandItem = menu.addItem(withTitle: String(localized: "Show Island", comment: "Menu: the Island at the top of the screen, on or off"), action: #selector(toggleIsland), keyEquivalent: "")
             islandItem.target = self
             islandItem.state = island?.isShown == true ? .on : .off
             let login = LoginItem.state
-            let loginItem = menu.addItem(withTitle: login == .needsApproval ? "Open at Login — Allow in Settings…" : "Open at Login",
+            let loginItem = menu.addItem(withTitle: login == .needsApproval ? String(localized: "Open at Login — Allow in Settings…") : String(localized: "Open at Login"),
                                          action: #selector(toggleOpenAtLogin), keyEquivalent: "")
             loginItem.target = self
             loginItem.state = login == .on ? .on : login == .needsApproval ? .mixed : .off
-            menu.addItem(withTitle: "Pair Phone…", action: #selector(pairPhone), keyEquivalent: "").target = self
-            let aiItem = menu.addItem(withTitle: agent.isLive ? "AI Access — Live" : "AI Access…", action: #selector(openAgent), keyEquivalent: "")
+            menu.addItem(withTitle: String(localized: "Pair Phone…"), action: #selector(pairPhone), keyEquivalent: "").target = self
+            let aiItem = menu.addItem(withTitle: agent.isLive ? String(localized: "AI Access — Live") : String(localized: "AI Access…"), action: #selector(openAgent), keyEquivalent: "")
             aiItem.target = self
             aiItem.image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil)
             if agent.isLive {
-                menu.addItem(withTitle: "Stop AI Access", action: #selector(stopAgent), keyEquivalent: "").target = self
+                menu.addItem(withTitle: String(localized: "Stop AI Access"), action: #selector(stopAgent), keyEquivalent: "").target = self
             }
             for device in sync.connectedDevices {
-                let item = menu.addItem(withTitle: "\(device) is connected", action: nil, keyEquivalent: "")
+                let item = menu.addItem(withTitle: String(localized: "\(device) is connected", comment: "Menu: a paired phone that is connected now"), action: nil, keyEquivalent: "")
                 item.image = NSImage(systemSymbolName: "iphone", accessibilityDescription: nil)
             }
             menu.addItem(.separator())
             menu.addItem(aboutMenuItem())
-            menu.addItem(withTitle: "Reload", action: #selector(reloadAll), keyEquivalent: "").target = self
-            menu.addItem(withTitle: "Quit House Control", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+            menu.addItem(withTitle: String(localized: "Reload", comment: "Menu: loads the panel, the island and the editor again"), action: #selector(reloadAll), keyEquivalent: "").target = self
+            menu.addItem(withTitle: String(localized: "Quit House Control"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
             statusItem.menu = menu
             statusItem.button?.performClick(nil)
             statusItem.menu = nil
@@ -348,7 +348,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.hide()
         NSApp.activate(ignoringOtherApps: true)
         let open = NSOpenPanel()
-        open.title = "Choose a floor plan"
+        open.title = String(localized: "Choose a floor plan")
         open.allowedContentTypes = [.json]
         guard open.runModal() == .OK, let url = open.url else { return }
         do {
@@ -356,7 +356,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             reloadAll()
             editor?.host.load()
         } catch {
-            alert("Could not load this floor plan", error.localizedDescription)
+            alert(String(localized: "Could not load this floor plan"), error.localizedDescription)
         }
     }
 
@@ -369,14 +369,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         format.dateStyle = .medium
         format.timeStyle = .short
         for home in kept {
-            let item = menu.addItem(withTitle: "\(home.name) · \(home.rooms) rooms, \(home.devices) devices · \(format.string(from: home.date))",
+            let rooms = String(localized: "\(home.rooms) rooms"), devices = String(localized: "\(home.devices) devices")
+            let item = menu.addItem(withTitle: "\(home.name) · \(rooms) · \(devices) · \(format.string(from: home.date))",
                                     action: #selector(restoreEarlier(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = home.url
         }
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Show in Finder", action: #selector(revealEarlier), keyEquivalent: "").target = self
-        let item = NSMenuItem(title: "Earlier Homes", action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "Show in Finder"), action: #selector(revealEarlier), keyEquivalent: "").target = self
+        let item = NSMenuItem(title: String(localized: "Earlier Homes"), action: nil, keyEquivalent: "")
         item.submenu = menu
         return item
     }
@@ -387,17 +388,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.hide()
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
-        alert.messageText = "Bring back \(home.name)?"
-        alert.informativeText = "It becomes the home on this Mac and on the paired phones. The home here now is kept under Earlier Homes."
-        alert.addButton(withTitle: "Bring Back")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: "Bring back \(home.name)?")
+        alert.informativeText = String(localized: "It becomes the home on this Mac and on the paired phones. The home here now is kept under Earlier Homes.")
+        alert.addButton(withTitle: String(localized: "Bring Back"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         do {
             try plans.restore(home)
             reloadAll()
             editor?.host.load()
         } catch {
-            self.alert("Could not bring this home back", error.localizedDescription)
+            self.alert(String(localized: "Could not bring this home back"), error.localizedDescription)
         }
     }
 
@@ -417,13 +418,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         about.addItem(withTitle: "House Control\(version.map { " \($0)" } ?? "")", action: nil, keyEquivalent: "")
         about.addItem(.separator())
         let links: [(String, String, URL)] = [
-            ("Website", "globe", About.website),
-            ("Privacy Policy", "hand.raised", About.privacy),
-            ("Support", "questionmark.circle", About.support),
+            (String(localized: "Website"), "globe", About.website),
+            (String(localized: "Privacy Policy"), "hand.raised", About.privacy),
+            (String(localized: "Support"), "questionmark.circle", About.support),
             ("", "", About.website),
-            ("\(About.developer) on X", "at", About.x),
-            ("\(About.developer) on GitHub", "chevron.left.forwardslash.chevron.right", About.github),
-            ("Source Code", "shippingbox", About.source),
+            (String(localized: "\(About.developer) on X"), "at", About.x),
+            (String(localized: "\(About.developer) on GitHub"), "chevron.left.forwardslash.chevron.right", About.github),
+            (String(localized: "Source Code"), "shippingbox", About.source),
         ]
         for (title, symbol, url) in links {
             guard !title.isEmpty else { about.addItem(.separator()); continue }
@@ -432,7 +433,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             item.representedObject = url
             item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         }
-        let item = NSMenuItem(title: "About House Control", action: nil, keyEquivalent: "")
+        let item = NSMenuItem(title: String(localized: "About House Control"), action: nil, keyEquivalent: "")
         item.submenu = about
         return item
     }
@@ -790,16 +791,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func setOpenAtLogin(_ on: Bool) {
         if on, LoginItem.isTemporaryCopy {
-            alert("Move House Control to Applications first",
-                  "It is running from the disk image or from a temporary copy of the download, which is gone after a restart. "
-                  + "Drag House Control into the Applications folder, open it from there, then turn on Open at Login.")
+            alert(String(localized: "Move House Control to Applications first"),
+                  String(localized: "It is running from the disk image or from a temporary copy of the download, which is gone after a restart. Drag House Control into the Applications folder, open it from there, then turn on Open at Login."))
             return
         }
         do {
             try LoginItem.set(on)
         } catch {
-            alert(on ? "Could not add House Control to Login Items" : "Could not remove House Control from Login Items",
-                  "\(error.localizedDescription)\n\nYou can change it in System Settings → General → Login Items.")
+            alert(on ? String(localized: "Could not add House Control to Login Items") : String(localized: "Could not remove House Control from Login Items"),
+                  error.localizedDescription + "\n\n" + String(localized: "You can change it in System Settings → General → Login Items."))
         }
         panel.host.call("openAtLogin", LoginItem.state.rawValue)
         // The very first registration can take a moment to show in the status.
@@ -873,30 +873,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.hide()
         let pairing = sync.enable(name: computerName)
         if pairingWindow == nil {
-            let window = QRWindowController(title: "Pair Phone")
+            let window = QRWindowController(title: String(localized: "Pair Phone", comment: "Window title"))
             window.onClose = { [weak self] in self?.pairingWindow = nil }
-            window.addButton("Copy Pairing Link") { [weak self] in
+            window.addButton(String(localized: "Copy Pairing Link")) { [weak self] in
                 guard let link = self?.sync.pairing?.link else { return }
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(link, forType: .string)
             }
-            window.addButton("Reset Pairing…") { [weak self] in self?.resetPairing() }
+            window.addButton(String(localized: "Reset Pairing…")) { [weak self] in self?.resetPairing() }
             pairingWindow = window
         }
         pairingWindow?.show(code: pairing.link,
-                            headline: "Scan with House Control on your phone",
-                            detail: "On the phone, Android or iPhone, open Settings → Pair with Mac or PC (Pair with Mac in older versions). Both devices must be on the same Wi-Fi. "
-                                + "Your floor plan, device links and connections stay the same on both, whichever one you edit; "
-                            + "they travel straight between them, encrypted with the key in this code.")
+                            headline: String(localized: "Scan with House Control on your phone"),
+                            detail: String(localized: "On the phone, Android or iPhone, open Settings → Pair with Mac or PC (Pair with Mac in older versions). Both devices must be on the same Wi-Fi. Your floor plan, device links and connections stay the same on both, whichever one you edit; they travel straight between them, encrypted with the key in this code."))
         refreshPairingWindow()
     }
 
     private func resetPairing() {
         let alert = NSAlert()
-        alert.messageText = "Reset pairing?"
-        alert.informativeText = "Every phone paired so far stops syncing until it scans the new code."
-        alert.addButton(withTitle: "Reset")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: "Reset pairing?")
+        alert.informativeText = String(localized: "Every phone paired so far stops syncing until it scans the new code.")
+        alert.addButton(withTitle: String(localized: "Reset", comment: "Button: reset the pairing"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         sync.reset(name: computerName)
         pairPhone()
@@ -905,12 +903,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func refreshPairingWindow() {
         let devices = sync.connectedDevices
         if !devices.isEmpty {
-            pairingWindow?.setStatus("Connected: \(devices.joined(separator: ", "))", active: true)
+            pairingWindow?.setStatus(String(localized: "Connected: \(devices.formatted(.list(type: .and)))", comment: "Pairing window: the phones connected now"), active: true)
         } else if sync.isAdvertised {
-            pairingWindow?.setStatus("Waiting for a phone…", active: false)
+            pairingWindow?.setStatus(String(localized: "Waiting for a phone…"), active: false)
         } else {
             // Until macOS lets the app use the local network, no phone can find this Mac.
-            pairingWindow?.setStatus("Allow Local Network access for House Control in System Settings → Privacy & Security",
+            pairingWindow?.setStatus(String(localized: "Allow Local Network access for House Control in System Settings → Privacy & Security"),
                                      active: false)
         }
     }
@@ -937,15 +935,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         loginWindowExpiry = expiry
         DispatchQueue.main.asyncAfter(deadline: .now() + 600, execute: expiry)
         if loginWindow == nil {
-            let window = QRWindowController(title: "Smart Life Sign-In for \(device)")
+            let window = QRWindowController(title: String(localized: "Smart Life Sign-In for \(device)"))
             window.onClose = { [weak self] in self?.loginWindow = nil }
             loginWindow = window
         }
         loginWindow?.show(code: content,
-                          headline: "Scan with the Smart Life app on \(device)",
-                          detail: "Switch to Smart Life on the phone, tap the scanner on its Home tab and confirm the login. "
-                              + "Then return to House Control: this window closes once the phone is signed in.")
-        loginWindow?.setStatus("Requested by \(device)", active: true)
+                          headline: String(localized: "Scan with the Smart Life app on \(device)"),
+                          detail: String(localized: "Switch to Smart Life on the phone, tap the scanner on its Home tab and confirm the login. Then return to House Control: this window closes once the phone is signed in."))
+        loginWindow?.setStatus(String(localized: "Requested by \(device)"), active: true)
     }
 
     // MARK: - Settings
@@ -989,45 +986,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.openAtLogin = LoginItem.state
         model.islandShown = island?.isShown == true
         var choices = PlanStore.bundled.map { id in
-            SettingsModel.Plan(id: id, name: "Demo · \(["home": "Apartment", "house": "House on two floors"][id] ?? id.capitalized)")
+            SettingsModel.Plan(id: id, name: Self.demoNames[id] ?? "Demo · \(id.capitalized)")
         }
-        if plans.hasCustomPlan { choices.insert(.init(id: "custom", name: plans.customPlanName ?? "My home"), at: 0) }
+        if plans.hasCustomPlan { choices.insert(.init(id: "custom", name: plans.customPlanName ?? String(localized: "My home")), at: 0) }
         model.plans = choices
         model.activePlan = plans.activePlan
         let info = hub.servicesInfo
         func entry(_ id: String) -> [String: Any] { info[id] as? [String: Any] ?? [:] }
         func connected(_ id: String) -> Bool { entry(id)["connected"] as? Bool ?? false }
         let homeKit = entry("homekit")
+        let connectedText = String(localized: "Connected"), notConnected = String(localized: "Not connected")
+        let signInAgain = String(localized: "Sign in again")
         model.connections = [
             .init(id: "smartlife", name: "Smart Life", symbol: "bolt.horizontal.fill", tint: .orange,
-                  detail: smartLife.isSmartLifeExpired ? "Sign-in expired: scan the QR code again"
-                    : connected("smartlife") ? "Signed in" : "Not signed in",
+                  detail: smartLife.isSmartLifeExpired ? String(localized: "Sign-in expired: scan the QR code again")
+                    : connected("smartlife") ? String(localized: "Signed in") : String(localized: "Not signed in"),
                   connected: connected("smartlife"), expired: smartLife.isSmartLifeExpired),
             .init(id: "homeassistant", name: "Home Assistant", symbol: "house.and.flag.fill", tint: .blue,
-                  detail: connected("homeassistant") ? entry("homeassistant")["name"] as? String ?? "Connected" : "Not connected",
+                  detail: connected("homeassistant") ? entry("homeassistant")["name"] as? String ?? connectedText : notConnected,
                   connected: connected("homeassistant")),
             .init(id: "hue", name: "Philips Hue", symbol: "lightbulb.2.fill", tint: .indigo,
-                  detail: connected("hue") ? entry("hue")["name"] as? String ?? "Connected" : "Not paired", connected: connected("hue")),
+                  detail: connected("hue") ? entry("hue")["name"] as? String ?? connectedText : String(localized: "Not paired"), connected: connected("hue")),
             .init(id: "homebridge", name: "Homebridge", symbol: "point.3.connected.trianglepath.dotted", tint: .purple,
-                  detail: entry("homebridge")["expired"] as? Bool == true ? "Sign in again"
-                    : connected("homebridge") ? entry("homebridge")["name"] as? String ?? "Connected" : "Not connected",
+                  detail: entry("homebridge")["expired"] as? Bool == true ? signInAgain
+                    : connected("homebridge") ? entry("homebridge")["name"] as? String ?? connectedText : notConnected,
                   connected: connected("homebridge"), expired: entry("homebridge")["expired"] as? Bool == true),
             .init(id: "roborock", name: "Roborock", symbol: robotVacuumSymbol, tint: .teal,
-                  detail: entry("roborock")["needsSignIn"] as? Bool == true ? "Sign in again"
+                  detail: entry("roborock")["needsSignIn"] as? Bool == true ? signInAgain
                     : connected("roborock") ? [entry("roborock")["nickname"], entry("roborock")["email"]]
-                        .compactMap { $0 as? String }.first { !$0.isEmpty } ?? "Connected" : "Not connected",
+                        .compactMap { $0 as? String }.first { !$0.isEmpty } ?? connectedText : notConnected,
                   connected: connected("roborock"), expired: entry("roborock")["needsSignIn"] as? Bool == true),
-            .init(id: "tv", name: "TVs", symbol: "tv", tint: .pink,
-                  detail: connected("tv") ? "\((entry("tv")["tvs"] as? [Any])?.count ?? 0) paired" : "Android TV, Samsung, LG, Roku",
+            .init(id: "tv", name: String(localized: "TVs"), symbol: "tv", tint: .pink,
+                  detail: connected("tv") ? String(localized: "\((entry("tv")["tvs"] as? [Any])?.count ?? 0) paired") : "Android TV, Samsung, LG, Roku",
                   connected: connected("tv")),
             .init(id: "homekit", name: "Apple Home", symbol: "homekit", tint: .yellow,
                   detail: connected("homekit")
-                    ? "\(homeKit["count"] as? Int ?? 0) devices, from \(homeKit["from"] as? String ?? "your iPhone")"
-                    : "Comes from a paired iPhone", connected: connected("homekit")),
+                    ? String(localized: "\(String(localized: "\(homeKit["count"] as? Int ?? 0) devices")), from \(homeKit["from"] as? String ?? String(localized: "your iPhone"))",
+                             comment: "Apple Home in Settings: how many devices, and the paired iPhone that listed them")
+                    : String(localized: "Comes from a paired iPhone"), connected: connected("homekit")),
         ]
         model.phones = sync.connectedDevices
         model.aiLive = agent.isLive
     }
+
+    /// The bundled demo plans, as the web UI's plan menu names them.
+    private static let demoNames = ["home": String(localized: "Demo · Apartment"),
+                                    "studio": String(localized: "Demo · Studio"),
+                                    "house": String(localized: "Demo · House on two floors")]
 
     /// A robot vacuum where the system has one (macOS 15), a fan before that.
     private var robotVacuumSymbol: String {
@@ -1041,30 +1046,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let main = NSMenu()
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "About House Control", action: #selector(openAbout), keyEquivalent: "").target = self
+        appMenu.addItem(withTitle: String(localized: "About House Control"), action: #selector(openAbout), keyEquivalent: "").target = self
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
+        appMenu.addItem(withTitle: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: ",").target = self
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Quit House Control", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: String(localized: "Quit House Control"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         main.addItem(appItem)
 
         let editItem = NSMenuItem()
-        let edit = NSMenu(title: "Edit")
-        edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
-        edit.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
+        let edit = NSMenu(title: String(localized: "Edit", comment: "The Edit menu"))
+        edit.addItem(withTitle: String(localized: "Undo"), action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: String(localized: "Redo"), action: Selector(("redo:")), keyEquivalent: "Z")
         edit.addItem(.separator())
-        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: String(localized: "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: String(localized: "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: String(localized: "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = edit
         main.addItem(editItem)
 
         let windowItem = NSMenuItem()
-        let window = NSMenu(title: "Window")
-        window.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        let window = NSMenu(title: String(localized: "Window", comment: "The Window menu"))
+        window.addItem(withTitle: String(localized: "Close", comment: "Window menu: closes the window"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        window.addItem(withTitle: String(localized: "Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         windowItem.submenu = window
         main.addItem(windowItem)
         NSApp.mainMenu = main

@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "HouseControl",
+    defaultLocalization: "en",
     platforms: [.macOS(.v13)],
     dependencies: [
         .package(path: "../core")
@@ -11,6 +12,10 @@ let package = Package(
         .executableTarget(name: "HouseControl",
                           dependencies: [.product(name: "HouseCore", package: "core"),
                                          .product(name: "HouseSmartLife", package: "core")],
-                          path: "Sources/HouseControl")
+                          path: "Sources/HouseControl",
+                          // The menus' and windows' text in the iPhone app's ten languages
+                          // (scripts/build-app.sh copies the compiled .lproj folders into the app).
+                          resources: [.process("Resources/Localizable.xcstrings"),
+                                      .process("Resources/InfoPlist.xcstrings")])
     ]
 )

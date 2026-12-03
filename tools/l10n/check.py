@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the String Catalogs' translations (the iPhone/iPad app and its widgets).
+"""Checks the String Catalogs' translations (the iPhone/iPad app, its widgets and the Mac app).
 
     tools/l10n/check.py [lang …]
 
@@ -18,9 +18,11 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CATALOGS = ["ios/Resources/Localizable.xcstrings", "widgets/Resources/Localizable.xcstrings",
-            "ios/Resources/AppStore/InfoPlist.xcstrings", "ios/Resources/SmartLife/InfoPlist.xcstrings"]
+            "ios/Resources/AppStore/InfoPlist.xcstrings", "ios/Resources/SmartLife/InfoPlist.xcstrings",
+            "macos/Sources/HouseControl/Resources/Localizable.xcstrings",
+            "macos/Sources/HouseControl/Resources/InfoPlist.xcstrings"]
 # The permission texts of the App Store and the Smart Life edition (see ios/project.yml).
-EDITIONS = CATALOGS[2:]
+EDITIONS = CATALOGS[2:4]
 LANGS = ["ja", "fr", "es", "de", "it", "el", "tr", "zh-Hant", "ru"]
 SPEC = re.compile(r"%(?:(\d+)\$)?(lld|ld|llu|lu|d|u|@|(?:\.\d+)?l?f)")
 

@@ -15,7 +15,7 @@ final class EditorController: NSObject, NSWindowDelegate {
                           styleMask: [.titled, .closable, .miniaturizable, .resizable],
                           backing: .buffered, defer: false)
         super.init()
-        window.title = "House Control — Edit Home"
+        window.title = String(localized: "House Control — Edit Home", comment: "Editor window title")
         window.titlebarAppearsTransparent = true
         window.backgroundColor = NSColor(calibratedRed: 0.04, green: 0.055, blue: 0.1, alpha: 1)
         window.appearance = NSAppearance(named: .darkAqua)
@@ -58,11 +58,11 @@ final class EditorController: NSObject, NSWindowDelegate {
         show()
         guard window.attachedSheet == nil else { return }
         let alert = NSAlert()
-        alert.messageText = "Save the changes to this home?"
-        alert.informativeText = "Your edits to the plan are not saved yet. If you don’t save them, they are lost."
-        alert.addButton(withTitle: "Save")
-        alert.addButton(withTitle: "Cancel")
-        let discard = alert.addButton(withTitle: "Discard")
+        alert.messageText = String(localized: "Save the changes to this home?")
+        alert.informativeText = String(localized: "Your edits to the plan are not saved yet. If you don’t save them, they are lost.")
+        alert.addButton(withTitle: String(localized: "Save"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        let discard = alert.addButton(withTitle: String(localized: "Discard", comment: "Button: throw away the unsaved changes"))
         discard.keyEquivalent = "d"
         discard.keyEquivalentModifierMask = .command
         if #available(macOS 11.0, *) { discard.hasDestructiveAction = true }

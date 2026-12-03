@@ -20,7 +20,13 @@ echo "▸ Building native shell"
 cd "$ROOT/macos"
 ARCH_FLAGS=()
 [ -n "${UNIVERSAL:-}" ] && ARCH_FLAGS=(--arch arm64 --arch x86_64)
-swift build -c release ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"} 2>&1 | grep -E "error|warning: unused|Build complete" || true
+# A failed build stops here: the binary of the last good one is still in .build.
+SWIFT_LOG="$(mktemp)"
+if ! swift build -c release ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"} >"$SWIFT_LOG" 2>&1; then
+  grep -E "error" "$SWIFT_LOG" || tail -20 "$SWIFT_LOG"; rm -f "$SWIFT_LOG"; echo "Swift build failed"; exit 1
+fi
+grep -E "warning: unused|Build complete" "$SWIFT_LOG" || true
+rm -f "$SWIFT_LOG"
 BIN="$(swift build -c release ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"} --show-bin-path)/HouseControl"
 [ -x "$BIN" ] || { echo "Swift build failed"; exit 1; }
 
@@ -53,6 +59,13 @@ echo "▸ Assembling $APP"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/HouseControl"
+# The menus' and windows' text in the ten languages: SwiftPM compiles the String Catalogs
+# (macos/Sources/HouseControl/Resources/*.xcstrings) into a resource bundle beside the binary.
+# Its .lproj folders go into the app's own Resources, where Bundle.main (String(localized:),
+# SwiftUI's Text, the Info.plist texts) finds them and picks the language.
+BUNDLE="$(dirname "$BIN")/HouseControl_HouseControl.bundle"
+ls -d "$BUNDLE"/Contents/Resources/*.lproj >/dev/null 2>&1 || { echo "No translations in $BUNDLE"; exit 1; }
+cp -R "$BUNDLE"/Contents/Resources/*.lproj "$APP/Contents/Resources/"
 cp -R "$ROOT/web/dist" "$APP/Contents/Resources/web"
 [ -f "$ROOT/macos/AppIcon.icns" ] && cp "$ROOT/macos/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 if [ -n "${APPEX:-}" ]; then
@@ -64,6 +77,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleName</key><string>House Control</string>
   <key>CFBundleDisplayName</key><string>House Control</string>
   <key>CFBundleIdentifier</key><string>io.github.0xprobabillity.HouseControl</string>

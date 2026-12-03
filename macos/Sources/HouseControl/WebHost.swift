@@ -25,6 +25,17 @@ final class WebHost: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         return (Bundle.main.resourceURL ?? URL(fileURLWithPath: ".")).appendingPathComponent("web")
     }
 
+    /// The languages the app is translated into, English first (the iPhone app's AppLanguage.all).
+    static let languages = ["en", "ja", "fr", "es", "de", "it", "el", "tr", "zh-Hant", "ru"]
+
+    /// The language the app's text is in: the first of the user's languages it has a translation
+    /// for (the .lproj folders scripts/build-app.sh puts in the app), English when none.
+    /// `-AppleLanguages '(ja)'` on the command line picks one for a run.
+    static var language: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        return languages.first { code == $0 || code.hasPrefix($0 + "-") } ?? "en"
+    }
+
     init(mode: String, transparent: Bool, boot: @escaping () -> [String: Any]) {
         self.mode = mode
         self.bootProvider = boot
@@ -80,9 +91,8 @@ final class WebHost: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         controller.removeAllUserScripts()
         var boot = bootProvider()
         boot["mode"] = mode
-        // The Mac's own menus and windows are English only so far: its web views stay English too
-        // rather than mixing two languages (the iPhone and iPad apps are translated).
-        if boot["lang"] == nil { boot["lang"] = "en" }
+        // The web views speak the language of the Mac's own menus and windows.
+        if boot["lang"] == nil { boot["lang"] = Self.language }
         let json = WebJSON.literal(boot)
         controller.addUserScript(WKUserScript(source: "window.__HOUSE_BOOT__ = \(json);",
                                               injectionTime: .atDocumentStart, forMainFrameOnly: true))

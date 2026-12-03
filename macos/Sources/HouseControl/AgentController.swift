@@ -97,7 +97,7 @@ final class AgentController: NSObject, AgentBackend {
                     self.tunnel.start(port: port)
                 }
             case .failure(let error):
-                self.fail("The local server could not start: \(error.localizedDescription)")
+                self.fail(String(localized: "The local server could not start: \(error.localizedDescription)"))
             }
         }
     }
@@ -360,7 +360,7 @@ final class AgentWindow: NSObject, NSWindowDelegate {
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: false)
         super.init()
-        window.title = "AI Access"
+        window.title = String(localized: "AI Access")
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.isMovableByWindowBackground = true

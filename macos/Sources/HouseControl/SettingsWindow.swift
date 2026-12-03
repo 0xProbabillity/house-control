@@ -53,19 +53,21 @@ final class SettingsWindowController: NSWindowController {
     init() {
         let tabs = NSTabViewController()
         tabs.tabStyle = .toolbar
-        let panes: [(String, String, AnyView)] = [
-            ("General", "gearshape", AnyView(GeneralPane())),
-            ("Home", "house", AnyView(HomePane())),
-            ("Connections", "point.3.connected.trianglepath.dotted", AnyView(ConnectionsPane())),
-            ("Phone", "iphone", AnyView(PhonePane())),
-            ("AI Access", "sparkles", AnyView(AgentPane())),
-            ("About", "info.circle", AnyView(AboutPane())),
+        // The English name is the pane's id (show(pane:), HOUSE_OPEN_SETTINGS); the tab shows it translated.
+        let panes: [(String, String, String, AnyView)] = [
+            ("General", String(localized: "General", comment: "Settings pane"), "gearshape", AnyView(GeneralPane())),
+            ("Home", String(localized: "Home", comment: "Settings pane: the floor plan"), "house", AnyView(HomePane())),
+            ("Connections", String(localized: "Connections", comment: "Settings pane"), "point.3.connected.trianglepath.dotted", AnyView(ConnectionsPane())),
+            ("Phone", String(localized: "Phone", comment: "Settings pane: pairing a phone"), "iphone", AnyView(PhonePane())),
+            ("AI Access", String(localized: "AI Access"), "sparkles", AnyView(AgentPane())),
+            ("About", String(localized: "About", comment: "Settings pane: version and links"), "info.circle", AnyView(AboutPane())),
         ]
-        for (title, symbol, view) in panes {
+        for (id, title, symbol, view) in panes {
             let host = NSHostingController(rootView: view.environmentObject(model))
             host.sizingOptions = .preferredContentSize
             host.title = title // the tab controller names the window after the pane on show
             let item = NSTabViewItem(viewController: host)
+            item.identifier = id
             item.label = title
             item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
             tabs.addTabViewItem(item)
@@ -91,7 +93,7 @@ final class SettingsWindowController: NSWindowController {
     func show(pane: String? = nil) {
         onShow?()
         if let pane, let tabs = window?.contentViewController as? NSTabViewController,
-           let index = tabs.tabViewItems.firstIndex(where: { $0.label == pane }) {
+           let index = tabs.tabViewItems.firstIndex(where: { $0.identifier as? String == pane || $0.label == pane }) {
             tabs.selectedTabViewItemIndex = index
         }
         NSApp.activate(ignoringOtherApps: true)
@@ -178,7 +180,7 @@ private struct ConnectionsPane: View {
             Section {
                 ForEach(model.connections) { connection in
                     LabeledContent {
-                        Button(connection.expired ? "Reconnect…" : connection.connected ? "Manage…" : "Connect…") { model.openConnection(connection.id) }
+                        Button(connection.expired ? String(localized: "Reconnect…") : connection.connected ? String(localized: "Manage…") : String(localized: "Connect…")) { model.openConnection(connection.id) }
                     } label: {
                         HStack(spacing: 10) {
                             Badge(symbol: connection.symbol, tint: connection.tint)
@@ -234,7 +236,7 @@ private struct AgentPane: View {
                         Badge(symbol: "sparkles", tint: .purple)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("AI Access")
-                            Text(model.aiLive ? "Live: an assistant can run your home" : "Off")
+                            Text(model.aiLive ? String(localized: "Live: an assistant can run your home") : String(localized: "Off", comment: "AI Access is off"))
                                 .foregroundStyle(model.aiLive ? .green : .secondary).font(.callout)
                         }
                     }
@@ -258,8 +260,9 @@ private struct AboutPane: View {
                 HStack(spacing: 14) {
                     Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("House Control").font(.title3.weight(.semibold))
-                        Text(version.isEmpty ? "Development build" : "Version \(version)\(build.isEmpty || build == version ? "" : " (\(build))")")
+                        Text(verbatim: "House Control").font(.title3.weight(.semibold))
+                        Text(version.isEmpty ? String(localized: "Development build")
+                             : String(localized: "Version \(build.isEmpty || build == version ? version : "\(version) (\(build))")"))
                             .foregroundStyle(.secondary)
                         Text("Your home as a live 3D model, in the menu bar.").foregroundStyle(.secondary).font(.callout)
                     }
@@ -283,8 +286,8 @@ private struct AboutPane: View {
 // MARK: - Pieces
 
 private struct Footnote: View {
-    let text: String
-    init(_ text: String) { self.text = text }
+    let text: LocalizedStringKey
+    init(_ text: LocalizedStringKey) { self.text = text }
 
     var body: some View {
         Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -306,7 +309,7 @@ private struct Badge: View {
 
 private struct Tip: View {
     let symbol: String
-    let text: String
+    let text: LocalizedStringKey
 
     var body: some View {
         Label { Text(text) } icon: { Image(systemName: symbol).foregroundStyle(.secondary) }
@@ -316,8 +319,8 @@ private struct Tip: View {
 /// A row that does something: a title and what it is for, and the whole row is the button.
 private struct ActionRow: View {
     let symbol: String
-    let title: String
-    let detail: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
     let action: () -> Void
 
     var body: some View {
@@ -339,7 +342,7 @@ private struct ActionRow: View {
 
 private struct LinkRow: View {
     let symbol: String
-    let title: String
+    let title: LocalizedStringKey
     let url: URL
 
     var body: some View {

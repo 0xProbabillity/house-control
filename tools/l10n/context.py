@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Translation context for the String Catalogs (the iPhone/iPad app and its widgets).
+"""Translation context for the String Catalogs (the iPhone/iPad app, its widgets and the Mac app).
 
 For every key in the catalogs, finds where the English text appears in the Swift sources and
 writes a JSON list for translators: the key, the developer comment, where it is used (a few lines
@@ -16,8 +16,10 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CATALOGS = ["ios/Resources/Localizable.xcstrings", "widgets/Resources/Localizable.xcstrings",
-            "ios/Resources/AppStore/InfoPlist.xcstrings", "ios/Resources/SmartLife/InfoPlist.xcstrings"]
-SOURCES = ["ios/Sources", "widgets/Sources"]
+            "ios/Resources/AppStore/InfoPlist.xcstrings", "ios/Resources/SmartLife/InfoPlist.xcstrings",
+            "macos/Sources/HouseControl/Resources/Localizable.xcstrings",
+            "macos/Sources/HouseControl/Resources/InfoPlist.xcstrings"]
+SOURCES = ["ios/Sources", "widgets/Sources", "macos/Sources"]
 
 
 def swift_files():

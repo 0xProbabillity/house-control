@@ -1,0 +1,73 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Privacy - Local Network Usage Description",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control findet deinen Home Assistant, deine Hue Bridge und dein Homebridge in diesem Netzwerk und lässt die gekoppelten iPhones diesen Mac finden, um deinen Grundriss zu erhalten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το House Control εντοπίζει το Home Assistant, το Hue Bridge και το Homebridge σας σε αυτό το δίκτυο και επιτρέπει στα συζευγμένα iPhone να βρίσκουν αυτό το Mac για να λαμβάνουν την κάτοψή σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control finds your Home Assistant, Hue Bridge and Homebridge on this network, and lets the iPhones you paired find this Mac to receive your floor plan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control busca tu Home Assistant, tu Hue Bridge y tu Homebridge en esta red, y permite que los iPhone enlazados encuentren este Mac para recibir tu plano."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control trouve votre Home Assistant, votre pont Hue et votre Homebridge sur ce réseau, et permet aux iPhone jumelés de trouver ce Mac pour recevoir votre plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control trova il tuo Home Assistant, il tuo Hue Bridge e il tuo Homebridge su questa rete, e permette agli iPhone abbinati di trovare questo Mac per ricevere la tua piantina."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Controlは、このネットワーク上のHome Assistant、Hue Bridge、Homebridgeを探し、ペアリングしたiPhoneがこのMacを見つけて間取りを受け取れるようにします。"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control находит ваш Home Assistant, Hue Bridge и Homebridge в этой сети и позволяет связанным iPhone найти этот Mac, чтобы получить ваш план."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control bu ağda Home Assistant’ınızı, Hue Bridge’inizi ve Homebridge’inizi bulur; eşlediğiniz iPhone’ların da kat planınızı almak için bu Mac’i bulmasını sağlar."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control 會在此網路上尋找你的 Home Assistant、Hue Bridge 和 Homebridge，並讓已配對的 iPhone 找到這台 Mac 以接收你的平面圖。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
