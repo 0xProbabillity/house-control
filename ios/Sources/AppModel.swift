@@ -136,6 +136,13 @@ final class AppModel {
     var settingsPath: [SettingsRoute] = []
     var showWelcome = false
     var showNewHome = false
+    var appleHomeCamera: AppleHomeCameraPresentation?
+    @ObservationIgnored private let appleHomePreview = AppleHomeLivePreview()
+    @ObservationIgnored private var openingHomeCamera = false
+    @ObservationIgnored private var cameraPageRevision = 0
+    var showsHomeCameraPreviews: Bool {
+        !showEditor && !showSettings && !showWelcome && !showNewHome && appleHomeCamera == nil
+    }
     private(set) var banner: Banner?
 
     #if ROOM_SCAN
@@ -190,8 +197,14 @@ final class AppModel {
             editorWeb?.call("servicesChanged", hub.servicesInfo)
         }
         #endif
+        web.onNavigationStart = { [weak self] in
+            self?.cameraPageRevision += 1
+            self?.appleHomePreview.clear()
+        }
         homeKitService.onCatalogChange = { [weak self] in
             guard let self else { return }
+            self.appleHomePreview.clear()
+            self.web.call("refreshAppleHomePreview")
             self.refreshConnections()
             self.sendCatalog()
             self.startPolling()
@@ -260,10 +273,13 @@ final class AppModel {
         guard on != active else { return }
         active = on
         if on {
+            web.call("refreshAppleHomePreview")
             sync.start()
             startPolling()
             widgets.takeActions()
         } else {
+            appleHomePreview.clear()
+            appleHomeCamera = nil
             sync.stop()
             pollTimer?.invalidate()
             pollTimer = nil
@@ -287,10 +303,16 @@ final class AppModel {
         }
     }
 
+    func homeCameraPreviewVisibilityChanged() {
+        if showsHomeCameraPreviews { web.call("refreshAppleHomePreview") }
+        else { appleHomePreview.clear() }
+    }
+
     // MARK: - Web UI
 
     private func bootPayload() -> [String: Any] {
         var boot = plans.bootPayload()
+        boot["appleHomeCameraLiveView"] = HomeKitService.supportsCameraLiveView
         #if SMART_LIFE
         boot["smartLife"] = hub.smartLife?.smartLifeInfo
         #endif
@@ -325,6 +347,50 @@ final class AppModel {
             showSettings = true
         case "openEditor":
             openEditor(section: message["section"] as? String)
+        case "camera.appleHome.open":
+            let id = message["id"] as? String ?? ""
+            guard active, showsHomeCameraPreviews, !openingHomeCamera,
+                  let profileID = hub.appleHomeCameraID(appId: id),
+                  let camera = homeKitService.cameraProfile(id: profileID),
+                  let control = camera.profile.streamControl else {
+                web.reply(to: message, ["error": String(localized: "The Apple Home camera is unavailable.")])
+                return
+            }
+            openingHomeCamera = true
+            let revision = cameraPageRevision
+            appleHomePreview.clear()
+            Task { @MainActor in
+                defer { openingHomeCamera = false }
+                // HomeKit stops a stream asynchronously. Don't start full screen on the
+                // same control until the visible preview has released it.
+                for _ in 0..<30 {
+                    if appleHomePreview.hasStopped && control.streamState == .notStreaming { break }
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                }
+                guard active, showsHomeCameraPreviews, cameraPageRevision == revision, appleHomePreview.hasStopped,
+                      control.streamState == .notStreaming, hub.appleHomeCameraID(appId: id) == profileID,
+                      homeKitService.cameraProfile(id: profileID)?.profile.streamControl === control else {
+                    web.reply(to: message, ["error": String(localized: "The Apple Home camera is unavailable.")])
+                    return
+                }
+                appleHomeCamera = AppleHomeCameraPresentation(name: camera.name, control: control)
+                web.reply(to: message, ["ok": true])
+            }
+        case "camera.appleHome.preview":
+            guard active, showsHomeCameraPreviews, !openingHomeCamera,
+                  let id = message["id"] as? String,
+                  let profileID = hub.appleHomeCameraID(appId: id),
+                  let camera = homeKitService.cameraProfile(id: profileID),
+                  let control = camera.profile.streamControl,
+                  let x = message["x"] as? Double, let y = message["y"] as? Double,
+                  let w = message["width"] as? Double, let h = message["height"] as? Double,
+                  [x, y, w, h].allSatisfy(\.isFinite) else {
+                appleHomePreview.clear()
+                return
+            }
+            let view = web.webView
+            let slot = CGRect(x: x, y: y, width: w, height: h)
+            appleHomePreview.show(id: profileID, control: control, slot: slot, in: view)
         case "camera.snapshot":
             let id = message["id"] as? String ?? ""
             Task { @MainActor in
@@ -355,6 +421,8 @@ final class AppModel {
     }
 
     private func reloadLinks() {
+        appleHomePreview.clear()
+        appleHomeCamera = nil
         hub.setLinks(from: plans.activePlan == "custom" ? plans.customPlan() : nil)
         linkedDevices = hub.linkedDeviceCount
     }
@@ -1042,6 +1110,8 @@ final class AppModel {
     }
 
     func disconnectHomeKit() {
+        appleHomePreview.clear()
+        appleHomeCamera = nil
         homeKitService.disconnect()
         sync.sendCatalog([])
         refreshConnections()
@@ -1052,7 +1122,8 @@ final class AppModel {
         guard homeKitService.isConnected, sync.isPaired else { return }
         Task { @MainActor in
             guard let devices = try? await homeKitService.devices() else { return }
-            sync.sendCatalog(devices.map { $0.dictionary(service: "homekit") })
+            // A native camera viewer is local to this device; do not advertise cameras to the Mac.
+            sync.sendCatalog(devices.filter { $0.kind != .camera }.map { $0.dictionary(service: "homekit") })
         }
     }
 

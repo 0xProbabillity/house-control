@@ -25,6 +25,7 @@ struct RootView: View {
         .sheet(isPresented: $model.showSettings) { SettingsView().environment(model) }
         .sheet(isPresented: $model.showWelcome) { WelcomeView().environment(model) }
         .sheet(isPresented: $model.showNewHome) { NewHomeView().environment(model) }
+        .fullScreenCover(item: $model.appleHomeCamera) { AppleHomeCameraScreen(camera: $0) }
         .fullScreenCover(isPresented: $model.showEditor, onDismiss: { model.editorClosed() }) { EditorScreen().environment(model) }
         .alert("Which home do you keep?", isPresented: Binding(get: { model.planChoice != nil && !model.showEditor },
                                                                set: { if !$0, model.planChoice != nil { model.planChoice = nil } }),
@@ -47,6 +48,7 @@ struct RootView: View {
                  : String(localized: "This iPhone has “\(choice.phonePlanName)”, \(choice.macName) has “\(choice.macPlanName)”. The one you keep replaces the other on both.",
                           comment: "Alert; the placeholders are this device's home, the paired computer's name and its home"))
         }
+        .onChange(of: model.showsHomeCameraPreviews) { _, _ in model.homeCameraPreviewVisibilityChanged() }
         .onOpenURL { model.open($0) }
         .preferredColorScheme(.dark)
         .tint(Theme.accent)

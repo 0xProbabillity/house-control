@@ -509,6 +509,26 @@ final class ServiceTests: XCTestCase {
         } catch {}
     }
 
+    func testNativeAppleHomeViewerResolvesOnlyLinkedCamerasInTheActivePlan() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let hub = DeviceHub(directory: dir, secret: { _ in MemorySecretStore() }, homeKit: FakeService())
+        hub.setLinks(from: [
+            "cameras": [
+                ["id": "apple", "link": ["service": "homekit", "id": "profile"]],
+                ["id": "ha", "link": ["service": "homeassistant", "id": "camera.ha"]],
+                ["id": "demo"],
+            ],
+            "lights": [["id": "light", "link": ["service": "homekit", "id": "not-a-camera"]]],
+        ])
+        XCTAssertEqual(hub.appleHomeCameraID(appId: "apple"), "profile")
+        for id in ["profile", "ha", "demo", "light", "missing"] {
+            XCTAssertNil(hub.appleHomeCameraID(appId: id))
+        }
+        hub.setLinks(from: nil)
+        XCTAssertNil(hub.appleHomeCameraID(appId: "apple"))
+    }
+
     func testHubRoutesLinkedDevicesToTheirPlatform() async {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

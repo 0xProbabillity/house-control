@@ -404,10 +404,15 @@ under **Activity**. To show a real one, pick it under **Real camera**:
 | --- | --- | --- |
 | **Home Assistant** (`camera.*`) | Live HLS stream when the camera has one, otherwise its snapshots, refreshed | On/off (privacy), motion detection |
 | **Smart Life / Tuya** (indoor and PTZ cameras) | Live HLS stream from Tuya's cloud | Privacy, night vision, motion, recording, flip, status light, pan and tilt |
+| **Apple Home** (iPhone and iPad) | Native HomeKit live view and one visible preview at a time | — |
 | **Stream address** (any IP camera) | An HLS playlist, an MJPEG stream or a JPEG snapshot URL on your network | — |
 
 Snapshots go to Photos (through the share sheet) on the iPhone and to `~/Pictures/House Control` on the Mac.
-Philips Hue, Homebridge and Apple Home cameras are not shown yet: their streams are not reachable from a web view.
+For Apple Home cameras on iPhone and iPad, first connect Apple Home, select a camera under **Real camera**,
+then tap **Watch live** in its panel to go full screen. One visible camera preview plays silently in the foreground;
+it stops when hidden or when opening full screen. The native viewer uses the existing Home pairing. It does not
+display iCloud recordings, change recording settings, or forward video to the computer. Philips Hue and
+Homebridge cameras are not shown yet: their streams are not reachable from a web view.
 
 ### Robot vacuums
 

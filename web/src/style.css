@@ -1066,6 +1066,7 @@ html.ios .card.relayout .panel:not(.hidden), html.ios .card.relayout .sheet:not(
 .sheet.camera::-webkit-scrollbar { display: none; }
 .sheet.camera > * { flex-shrink: 0; }
 .cam-stage { margin-top: 14px; }
+.cam-homekit-open { margin: 10px 0 2px; width: 100%; }
 .cam-stage .cam-view { border-radius: 20px; box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.07); cursor: zoom-in; }
 .cam-tools { position: absolute; right: 8px; top: 8px; z-index: 4; display: flex; gap: 6px; }
 .cam-tool {

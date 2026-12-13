@@ -507,6 +507,7 @@ export function createStore(config, { timers = true } = {}) {
     cameraFeatures(id) {
       const cfg = cameraCfg.get(id);
       if (!cfg) return NO_CAMERA_FEATURES;
+      if (cfg.link?.service === 'homekit') return NO_CAMERA_FEATURES;
       // Until the platform has said what it can do, a linked camera is asked for stills.
       if (cameraCommands(id)) return { ...NO_CAMERA_FEATURES, snapshot: true, ...(cameraFeatures[id] || {}) };
       if (cfg.stream?.url) return { ...NO_CAMERA_FEATURES, snapshot: true };

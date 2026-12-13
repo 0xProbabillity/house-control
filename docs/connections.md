@@ -192,6 +192,10 @@ download, so on the Mac it can list Apple Home devices but not switch them:
 The iPhone app then switches them, including Matter accessories added to Apple Home. On the Mac they show what
 you set but stay simulated.
 
+On iPhone and iPad you can also link a camera already in Apple Home. Open its panel and tap **Watch live**.
+It does not require re-pairing the accessory, change HomeKit Secure Video settings, or show recorded clips.
+Apple Home camera live view is not available on the Mac.
+
 | HomeKit service | In House Control |
 | --- | --- |
 | Lightbulb | A lamp: on/off, brightness, colour temperature, hue and saturation |

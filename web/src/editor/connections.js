@@ -750,7 +750,7 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
     url.addEventListener('change', apply);
     kind.addEventListener('change', apply);
     const platform = anyConnected() ? deviceSection(item, 'camera', hooks) : section(t('Real camera'),
-      h('p.note', t('A demo camera: it films the 3D model. Connect Home Assistant or Smart Life to show a real camera, or enter its stream address below.')),
+      h('p.note', t('A demo camera: it films the 3D model. Connect Home Assistant or Smart Life, or Apple Home on iPhone or iPad, or enter its stream address below.')),
       h('button.btn.wide', { onclick: () => onOpen(null) }, icon('link', 14), t('Open Connections')));
     return [platform, section(t('Stream address'),
       h('label.field', h('span', t('Address')), url),

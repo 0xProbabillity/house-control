@@ -10,6 +10,7 @@ import HouseCore
 final class HomeWeb: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     let mode: String
     var onMessage: (([String: Any]) -> Void)?
+    var onNavigationStart: (() -> Void)?
     private let configuration: WKWebViewConfiguration
     private var view: WKWebView?
     private var boot: (() -> [String: Any])?
@@ -68,6 +69,7 @@ final class HomeWeb: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 
     func reload() {
         guard let view, let boot else { return }
+        onNavigationStart?()
         let controller = configuration.userContentController
         controller.removeAllUserScripts()
         var payload = boot()
@@ -147,6 +149,14 @@ final class HomeWeb: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     nonisolated func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         MainActor.assumeIsolated {
             guard let body = message.body as? [String: Any] else { return }
+            if (body["type"] as? String)?.hasPrefix("camera.appleHome.") == true {
+                // Only the bundled panel may request the native viewer, never a frame or a
+                // remote page playing a camera configured by its stream address.
+                guard mode == "panel", message.frameInfo.isMainFrame,
+                      let url = message.frameInfo.request.url,
+                      url.scheme == AssetSchemeHandler.scheme, url.host == "app", url.path == "/index.html"
+                else { return }
+            }
             if body["type"] as? String == "log" {
                 Logger(subsystem: Bundle.main.bundleIdentifier ?? "HouseControl", category: "web-\(mode)").error("\(body["text"] as? String ?? "", privacy: .public)")
                 return
@@ -173,6 +183,10 @@ final class HomeWeb: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             }
             decisionHandler(.allow)
         }
+    }
+
+    nonisolated func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        MainActor.assumeIsolated { onNavigationStart?() }
     }
 
     /// iOS may discard the page's process while the app is in the background.

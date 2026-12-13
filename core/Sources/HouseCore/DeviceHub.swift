@@ -272,6 +272,12 @@ public final class DeviceHub {
 
     // MARK: - Cameras
 
+    /// The profile ID of a camera explicitly linked to Apple Home in the active plan.
+    public func appleHomeCameraID(appId: String) -> String? {
+        guard let link = serviceLinks[appId], link.kind == .camera, link.service == "homekit" else { return nil }
+        return link.id
+    }
+
     /// A still of the plan's camera `appId`, as JPEG, from the platform it is linked to.
     public func cameraSnapshot(appId: String) async throws -> Data {
         if let link = serviceLinks[appId], link.kind == .camera, !link.id.isEmpty {
