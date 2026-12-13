@@ -271,3 +271,47 @@ final class AppleHomeLivePreview: NSObject, HMCameraStreamControlDelegate {
         }
     }
 }
+
+/// Keep one native preview per distinct, visible Apple Home profile.
+@MainActor
+final class AppleHomeLivePreviews {
+    struct Slot {
+        let id: String
+        let control: HMCameraStreamControl
+        let rect: CGRect
+    }
+    private var active: [String: AppleHomeLivePreview] = [:]
+    private var stopping: [AppleHomeLivePreview] = []
+
+    var hasStopped: Bool {
+        active.isEmpty && stopping.allSatisfy { $0.hasStopped }
+    }
+
+    func show(_ slots: [Slot], in view: WKWebView) {
+        guard view.window != nil else { clear(); return }
+        let ids = Set(slots.map(\.id))
+        for id in Array(active.keys) where !ids.contains(id) { retire(id) }
+        stopping.removeAll { $0.hasStopped }
+        for slot in slots {
+            if let player = active[slot.id] {
+                player.show(id: slot.id, control: slot.control, slot: slot.rect, in: view)
+            } else if stopping.isEmpty {
+                // Let off-screen sessions release their resources before starting new ones.
+                let player = AppleHomeLivePreview()
+                active[slot.id] = player
+                player.show(id: slot.id, control: slot.control, slot: slot.rect, in: view)
+            }
+        }
+    }
+
+    func clear() {
+        for id in Array(active.keys) { retire(id) }
+        stopping.removeAll { $0.hasStopped }
+    }
+
+    private func retire(_ id: String) {
+        guard let player = active.removeValue(forKey: id) else { return }
+        player.clear()
+        if !player.hasStopped { stopping.append(player) }
+    }
+}

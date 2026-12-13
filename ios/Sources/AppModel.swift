@@ -137,7 +137,7 @@ final class AppModel {
     var showWelcome = false
     var showNewHome = false
     var appleHomeCamera: AppleHomeCameraPresentation?
-    @ObservationIgnored private let appleHomePreview = AppleHomeLivePreview()
+    @ObservationIgnored private let appleHomePreview = AppleHomeLivePreviews()
     @ObservationIgnored private var openingHomeCamera = false
     @ObservationIgnored private var cameraPageRevision = 0
     var showsHomeCameraPreviews: Bool {
@@ -199,11 +199,11 @@ final class AppModel {
         #endif
         web.onNavigationStart = { [weak self] in
             self?.cameraPageRevision += 1
-            self?.appleHomePreview.clear()
+            self?.clearAppleHomePreviews()
         }
         homeKitService.onCatalogChange = { [weak self] in
             guard let self else { return }
-            self.appleHomePreview.clear()
+            self.clearAppleHomePreviews()
             self.web.call("refreshAppleHomePreview")
             self.refreshConnections()
             self.sendCatalog()
@@ -278,7 +278,7 @@ final class AppModel {
             startPolling()
             widgets.takeActions()
         } else {
-            appleHomePreview.clear()
+            clearAppleHomePreviews()
             appleHomeCamera = nil
             sync.stop()
             pollTimer?.invalidate()
@@ -303,9 +303,13 @@ final class AppModel {
         }
     }
 
+    private func clearAppleHomePreviews() {
+        appleHomePreview.clear()
+    }
+
     func homeCameraPreviewVisibilityChanged() {
         if showsHomeCameraPreviews { web.call("refreshAppleHomePreview") }
-        else { appleHomePreview.clear() }
+        else { clearAppleHomePreviews() }
     }
 
     // MARK: - Web UI
@@ -358,7 +362,7 @@ final class AppModel {
             }
             openingHomeCamera = true
             let revision = cameraPageRevision
-            appleHomePreview.clear()
+            clearAppleHomePreviews()
             Task { @MainActor in
                 defer { openingHomeCamera = false }
                 // HomeKit stops a stream asynchronously. Don't start full screen on the
@@ -377,20 +381,24 @@ final class AppModel {
                 web.reply(to: message, ["ok": true])
             }
         case "camera.appleHome.preview":
-            guard active, showsHomeCameraPreviews, !openingHomeCamera,
-                  let id = message["id"] as? String,
-                  let profileID = hub.appleHomeCameraID(appId: id),
-                  let camera = homeKitService.cameraProfile(id: profileID),
-                  let control = camera.profile.streamControl,
-                  let x = message["x"] as? Double, let y = message["y"] as? Double,
-                  let w = message["width"] as? Double, let h = message["height"] as? Double,
-                  [x, y, w, h].allSatisfy(\.isFinite) else {
-                appleHomePreview.clear()
+            guard active, showsHomeCameraPreviews, !openingHomeCamera else {
+                clearAppleHomePreviews()
                 return
             }
             let view = web.webView
-            let slot = CGRect(x: x, y: y, width: w, height: h)
-            appleHomePreview.show(id: profileID, control: control, slot: slot, in: view)
+            var seen = Set<String>()
+            let visible = (message["slots"] as? [[String: Any]] ?? []).compactMap { item -> AppleHomeLivePreviews.Slot? in
+                guard let planID = item["id"] as? String, let id = hub.appleHomeCameraID(appId: planID),
+                      let control = homeKitService.cameraProfile(id: id)?.profile.streamControl,
+                      let x = item["x"] as? Double, let y = item["y"] as? Double,
+                      let w = item["width"] as? Double, let h = item["height"] as? Double,
+                      [x, y, w, h].allSatisfy(\.isFinite), w >= 40, h >= 24,
+                      seen.insert(id).inserted else { return nil }
+                let rect = CGRect(x: x, y: y, width: w, height: h)
+                guard view.bounds.insetBy(dx: -1, dy: -1).contains(rect) else { return nil }
+                return AppleHomeLivePreviews.Slot(id: id, control: control, rect: rect)
+            }
+            appleHomePreview.show(visible, in: view)
         case "camera.snapshot":
             let id = message["id"] as? String ?? ""
             Task { @MainActor in
@@ -421,7 +429,7 @@ final class AppModel {
     }
 
     private func reloadLinks() {
-        appleHomePreview.clear()
+        clearAppleHomePreviews()
         appleHomeCamera = nil
         hub.setLinks(from: plans.activePlan == "custom" ? plans.customPlan() : nil)
         linkedDevices = hub.linkedDeviceCount
@@ -1110,7 +1118,7 @@ final class AppModel {
     }
 
     func disconnectHomeKit() {
-        appleHomePreview.clear()
+        clearAppleHomePreviews()
         appleHomeCamera = nil
         homeKitService.disconnect()
         sync.sendCatalog([])
