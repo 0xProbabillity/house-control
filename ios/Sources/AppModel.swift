@@ -141,7 +141,10 @@ final class AppModel {
     @ObservationIgnored private var openingHomeCamera = false
     @ObservationIgnored private var cameraPageRevision = 0
     var showsHomeCameraPreviews: Bool {
-        !showEditor && !showSettings && !showWelcome && !showNewHome && appleHomeCamera == nil
+        #if ROOM_SCAN
+        if showScan { return false }
+        #endif
+        return !showEditor && !showSettings && !showWelcome && !showNewHome && planChoice == nil && appleHomeCamera == nil
     }
     private(set) var banner: Banner?
 
@@ -203,7 +206,14 @@ final class AppModel {
         }
         homeKitService.onCatalogChange = { [weak self] in
             guard let self else { return }
-            self.clearAppleHomePreviews()
+            self.appleHomePreview.prune { id, control in
+                guard let current = self.homeKitService.cameraProfile(id: id)?.profile.streamControl else { return false }
+                return control == nil || control === current
+            }
+            if let open = self.appleHomeCamera,
+               self.homeKitService.cameraProfile(id: open.profileID)?.profile.streamControl !== open.control {
+                self.appleHomeCamera = nil
+            }
             self.web.call("refreshAppleHomePreview")
             self.refreshConnections()
             self.sendCatalog()
@@ -268,6 +278,13 @@ final class AppModel {
 
     // MARK: - Life cycle
 
+    /// Keeps foreground previews strictly tied to `.active`, while leaving full-screen
+    /// live view open across transient overlays (Control Center, alerts) until backgrounded.
+    func scenePhaseChanged(_ phase: ScenePhase) {
+        setActive(phase == .active)
+        if phase == .background { appleHomeCamera = nil }
+    }
+
     /// The app came to the foreground (true) or left it (false).
     func setActive(_ on: Bool) {
         guard on != active else { return }
@@ -279,7 +296,6 @@ final class AppModel {
             widgets.takeActions()
         } else {
             clearAppleHomePreviews()
-            appleHomeCamera = nil
             sync.stop()
             pollTimer?.invalidate()
             pollTimer = nil
@@ -367,17 +383,20 @@ final class AppModel {
                 defer { openingHomeCamera = false }
                 // HomeKit stops a stream asynchronously. Don't start full screen on the
                 // same control until the visible preview has released it.
-                for _ in 0..<30 {
-                    if appleHomePreview.hasStopped && control.streamState == .notStreaming { break }
+                for _ in 0..<80 {
+                    if appleHomePreview.hasStopped(control: control) && control.streamState == .notStreaming { break }
                     try? await Task.sleep(nanoseconds: 100_000_000)
                 }
-                guard active, showsHomeCameraPreviews, cameraPageRevision == revision, appleHomePreview.hasStopped,
+                guard cameraPageRevision == revision else { return }
+                guard active, showsHomeCameraPreviews, appleHomePreview.hasStopped(control: control),
                       control.streamState == .notStreaming, hub.appleHomeCameraID(appId: id) == profileID,
                       homeKitService.cameraProfile(id: profileID)?.profile.streamControl === control else {
                     web.reply(to: message, ["error": String(localized: "The Apple Home camera is unavailable.")])
+                    web.call("refreshAppleHomePreview")
                     return
                 }
-                appleHomeCamera = AppleHomeCameraPresentation(name: camera.name, control: control)
+                appleHomeCamera = AppleHomeCameraPresentation(profileID: profileID, name: camera.name,
+                                                              profile: camera.profile, control: control)
                 web.reply(to: message, ["ok": true])
             }
         case "camera.appleHome.preview":
@@ -386,17 +405,20 @@ final class AppModel {
                 return
             }
             let view = web.webView
-            var seen = Set<String>()
-            let visible = (message["slots"] as? [[String: Any]] ?? []).compactMap { item -> AppleHomeLivePreviews.Slot? in
-                guard let planID = item["id"] as? String, let id = hub.appleHomeCameraID(appId: planID),
-                      let control = homeKitService.cameraProfile(id: id)?.profile.streamControl,
-                      let x = item["x"] as? Double, let y = item["y"] as? Double,
-                      let w = item["width"] as? Double, let h = item["height"] as? Double,
-                      [x, y, w, h].allSatisfy(\.isFinite), w >= 40, h >= 24,
-                      seen.insert(id).inserted else { return nil }
-                let rect = CGRect(x: x, y: y, width: w, height: h)
-                guard view.bounds.insetBy(dx: -1, dy: -1).contains(rect) else { return nil }
-                return AppleHomeLivePreviews.Slot(id: id, control: control, rect: rect)
+            let specs = AppleHomePreviewPolicy.selectSlots(
+                from: message["slots"] as? [[String: Any]] ?? [],
+                boundsWidth: Double(view.bounds.width),
+                boundsHeight: Double(view.bounds.height),
+                resolveProfileID: { hub.appleHomeCameraID(appId: $0) }
+            )
+            let visible = specs.compactMap { spec -> AppleHomeLivePreviews.Slot? in
+                guard let control = homeKitService.cameraProfile(id: spec.profileID)?.profile.streamControl else { return nil }
+                return AppleHomeLivePreviews.Slot(
+                    id: spec.profileID,
+                    control: control,
+                    rect: CGRect(x: spec.x, y: spec.y, width: spec.width, height: spec.height),
+                    cornerRadius: CGFloat(spec.cornerRadius)
+                )
             }
             appleHomePreview.show(visible, in: view)
         case "camera.snapshot":
@@ -716,7 +738,9 @@ final class AppModel {
             Task { @MainActor in
                 do {
                     guard let answer = try await hub.handleTV(name, message) else { return }
-                    if name == "tv.code" || (name == "tv.pair" && !hub.tvs.isPairing) { Haptics.shared.play("success") }
+                    if (name == "tv.code" && !hub.tvs.isPairing) || name == "tv.skip" || (name == "tv.pair" && !hub.tvs.isPairing) {
+                        Haptics.shared.play("success")
+                    }
                     if name != "tv.discover" { connectionsChanged() }
                     reply(answer)
                 } catch {

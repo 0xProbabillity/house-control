@@ -275,6 +275,7 @@ export function createCameraFeeds(store, getWorld) {
       source = null;
       badges();
       if (linkOf(cfg)?.service === 'homekit') {
+        if (s.online === false) { setCover('offline', t('Camera offline')); return; }
         setCover('none', !homePreview ? t('Watch this Apple Home camera on iPhone or iPad')
           : live ? t('Apple Home live view') : t('Open to watch'));
         if (homePreview) stopDemo = homePreview.watch(el, id, live);
@@ -382,7 +383,7 @@ export function createCameraFeeds(store, getWorld) {
     };
   }
 
-  return { view };
+  return { view, refreshPreviews: () => homePreview?.refresh() };
 }
 
 /** Saves a still: Photos (through the share sheet) on an iPhone, Pictures on a Mac, a download in a browser. */
@@ -419,7 +420,9 @@ export function eventText(e) {
 
 /** The camera's state in a few words, for its tile and its sheet. */
 export function cameraStatus(store, id) {
-  if (linkOf(store.cameraCfg.get(id))?.service === 'homekit') return SERVICES.homekit.name;
+  if (linkOf(store.cameraCfg.get(id))?.service === 'homekit') {
+    return store.state.cameras[id]?.online === false ? t('Offline') : SERVICES.homekit.name;
+  }
   const s = store.state.cameras[id];
   if (s.online === false) return t('Offline');
   if (!s.on) return t('Privacy mode');
@@ -458,19 +461,25 @@ export function cameraSheet({ store, feeds, id, head, clip, roomName, toast }) {
   }, icon({ up: 'up', down: 'down', left: 'back', right: 'next' }[dir], 16, 2.4))));
   const appleHome = linkOf(cfg)?.service === 'homekit';
   let disposed = false;
+  const openAppleHome = async () => {
+    if (!watchButton || watchButton.disabled) return;
+    watchButton.disabled = true;
+    try { await ask('camera.appleHome.open', { id }, 12000); }
+    catch { if (!disposed) toast(t('The Apple Home camera is unavailable.')); }
+    finally { watchButton.disabled = false; }
+  };
   const watchButton = appleHome && hasAppleHomeCameraLiveView ? h('button.btn.wide.cam-homekit-open', {
-    async onclick() {
-      if (watchButton.disabled) return;
-      watchButton.disabled = true;
-      try { await call('camera.appleHome.open', { id }); }
-      catch { if (!disposed) toast(t('The Apple Home camera is unavailable.')); }
-      finally { watchButton.disabled = false; }
-    },
+    onclick: openAppleHome,
   }, t('Watch live')) : null;
   const tools = h('div.cam-tools', ...(appleHome ? [] : [shotBtn, fullBtn]));
   const closeFull = h('button.cam-tool.cam-close', { 'aria-label': t('Close full screen'), onclick: (e) => { e.stopPropagation(); toggleFull(false); } }, icon('close', 16, 2.4));
   live.el.append(pad, tools, closeFull);
-  if (!appleHome) live.el.addEventListener('dblclick', () => toggleFull());
+  if (appleHome) {
+    if (hasAppleHomeCameraLiveView) live.el.addEventListener('click', openAppleHome);
+    else live.el.style.cursor = 'default';
+  } else {
+    live.el.addEventListener('dblclick', () => toggleFull());
+  }
   const flash = h('div.cam-flash');
   live.el.append(flash);
 

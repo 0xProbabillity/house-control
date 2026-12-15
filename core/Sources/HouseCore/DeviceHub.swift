@@ -13,7 +13,7 @@ public final class DeviceHub {
     public let hue: HueService
     public let homebridge: HomebridgeService
     public let roborock: RoborockService
-    /// The TVs paired with this device (Android TV, Samsung, LG, Roku, Cast), each spoken to directly.
+    /// The TVs paired with this device (Android TV, Apple TV, Samsung, LG, Roku, Cast), each spoken to directly.
     public let tvs: TVService
     /// Apple Home: HomeKit itself on the iPhone, the iPhone's catalog on the Mac.
     public let homeKit: DeviceService
@@ -281,8 +281,11 @@ public final class DeviceHub {
     /// A still of the plan's camera `appId`, as JPEG, from the platform it is linked to.
     public func cameraSnapshot(appId: String) async throws -> Data {
         if let link = serviceLinks[appId], link.kind == .camera, !link.id.isEmpty {
-            guard let source = service(link.service) as? CameraSource, service(link.service)?.isConnected == true else {
+            guard let svc = service(link.service), svc.isConnected else {
                 throw ServiceFailure("Connect \(service(link.service)?.title ?? link.service) to see this camera")
+            }
+            guard let source = svc as? CameraSource else {
+                throw ServiceFailure("\(svc.title) cameras are shown in the native viewer")
             }
             return try await source.cameraSnapshot(link.id)
         }
@@ -394,8 +397,8 @@ public final class DeviceHub {
     }
 
     /// The editor's TV messages: "tv.discover" (TVs on this network), "tv.pair" (`kind`, `host`,
-    /// `port`, `name`, `model`, `maker`, `castHost`), "tv.code" (`code`, the one on the TV's
-    /// screen), "tv.cancel" and "tv.remove" (`id`). Answers the services' info (or `found`); nil
+    /// `port`, `name`, `model`, `maker`, `castHost`, `companionPort`), "tv.code" (`code`, the one on the TV's
+    /// screen), "tv.skip", "tv.cancel" and "tv.remove" (`id`). Answers the services' info (or `found`); nil
     /// for a message that is not about TVs.
     public func handleTV(_ name: String, _ m: [String: Any]) async throws -> [String: Any]? {
         let text = { (key: String) -> String? in (m[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
@@ -404,10 +407,14 @@ public final class DeviceHub {
             return ["found": await tvs.discover()]
         case "tv.pair":
             _ = try await tvs.pair(kind: text("kind") ?? "", host: text("host") ?? "", port: (m["port"] as? NSNumber)?.intValue,
-                                   name: text("name"), model: text("model"), maker: text("maker"), castHost: text("castHost"))
+                                   name: text("name"), model: text("model"), maker: text("maker"), castHost: text("castHost"),
+                                   companionPort: (m["companionPort"] as? NSNumber)?.intValue)
             if !tvs.isPairing { stamp("tv") }
         case "tv.code":
             _ = try await tvs.finishPairing(code: text("code") ?? "")
+            if !tvs.isPairing { stamp("tv") }
+        case "tv.skip":
+            _ = try tvs.skipPairing()
             stamp("tv")
         case "tv.cancel":
             tvs.cancelPairing()

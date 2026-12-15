@@ -143,12 +143,22 @@ public final class HomeKitService: NSObject, DeviceService {
         return out
     }
 
-    private func cameras() -> [(accessory: HMAccessory, profile: HMCameraProfile, home: HMHome)] {
+    private struct CameraEntry {
+        let accessory: HMAccessory
+        let profile: HMCameraProfile
+        let home: HMHome
+        let label: String
+    }
+
+    private func cameras() -> [CameraEntry] {
         guard Self.supportsCameraLiveView, isConnected else { return [] }
         return (manager?.homes ?? []).flatMap { home in
-            home.accessories.flatMap { accessory in
-                (accessory.cameraProfiles ?? []).filter { $0.streamControl != nil }
-                    .map { (accessory, $0, home) }
+            home.accessories.flatMap { accessory -> [CameraEntry] in
+                let profiles = (accessory.cameraProfiles ?? []).filter { $0.streamControl != nil }
+                return profiles.enumerated().map { index, profile in
+                    let label = profiles.count > 1 ? "\(accessory.name) \(index + 1)" : accessory.name
+                    return CameraEntry(accessory: accessory, profile: profile, home: home, label: label)
+                }
             }
         }
     }
@@ -158,7 +168,7 @@ public final class HomeKitService: NSObject, DeviceService {
     public func cameraProfile(id: String) -> (name: String, profile: HMCameraProfile)? {
         guard let uuid = UUID(uuidString: id),
               let entry = cameras().first(where: { $0.profile.uniqueIdentifier == uuid }) else { return nil }
-        return (entry.accessory.name, entry.profile)
+        return (entry.label, entry.profile)
     }
 
     public func devices() async throws -> [ServiceDevice] {
@@ -185,8 +195,10 @@ public final class HomeKitService: NSObject, DeviceService {
         let cameras = cameras().map { entry in
             let room = entry.accessory.room.map { several ? "\(entry.home.name) · \($0.name)" : $0.name }
             var device = ServiceDevice(id: entry.profile.uniqueIdentifier.uuidString,
-                                       name: entry.accessory.name, kind: .camera, room: room)
+                                       name: entry.label, kind: .camera, room: room)
             device.online = entry.accessory.isReachable
+            let maker = entry.accessory.manufacturer.map { "\($0) · " } ?? ""
+            device.detail = maker + "camera"
             return device
         }
         return (devices + cameras).sorted { ($0.kind.rawValue, $0.name) < ($1.kind.rawValue, $1.name) }
@@ -227,6 +239,9 @@ public final class HomeKitService: NSObject, DeviceService {
                                                                              speakerHas: speaker.map { Set(names($0).keys) },
                                                                              speaker: speakerValues ?? [:], inputs: inputs))
             }
+        }
+        for cam in cameras() where ids.contains(cam.profile.uniqueIdentifier.uuidString) {
+            out[cam.profile.uniqueIdentifier.uuidString] = DeviceReading(online: cam.accessory.isReachable)
         }
         return out
     }
@@ -292,6 +307,9 @@ public final class HomeKitService: NSObject, DeviceService {
                     characteristic.enableNotification(true) { _ in }
                 }
             }
+        }
+        for cam in cameras() where watched.contains(cam.profile.uniqueIdentifier.uuidString) {
+            cam.accessory.delegate = self
         }
     }
 }
