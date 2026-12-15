@@ -268,7 +268,7 @@ public enum VacuumVocabulary {
 
 // MARK: - TV vocabulary
 
-/// The panel's words for a TV, whatever it is (Android TV, Samsung, LG, Roku, Home Assistant…).
+/// The panel's words for a TV, whatever it is (Android TV, Apple TV, Samsung, LG, Roku, Home Assistant…).
 ///
 /// State (`DeviceReading.tv`): `on`; `volume` 0…100 and `muted` when the TV says; `app` the name
 /// of what is on screen ("YouTube") and `appId` the platform's own id for it (a package, an app
@@ -305,28 +305,35 @@ public enum TVVocabulary {
 
     /// Apps a TV is likely to have, with their Android TV package and the ids other platforms use.
     public static let knownApps: [(name: String, ids: [String])] = [
-        ("YouTube", ["com.google.android.youtube.tv", "com.google.android.youtube.tvkids", "youtube.leanback.v4", "837", "111299001912", "233637DE"]),
-        ("Netflix", ["com.netflix.ninja", "netflix", "12", "3201907018807", "CA5E8412"]),
-        ("Prime Video", ["com.amazon.amazonvideo.livingroom", "amazon", "13", "3201910019365"]),
+        ("YouTube", ["com.google.android.youtube.tv", "com.google.android.youtube.tvkids", "youtube.leanback.v4", "837", "111299001912", "233637DE", "com.google.ios.youtube", "com.google.ios.youtubekids"]),
+        ("Netflix", ["com.netflix.ninja", "netflix", "12", "3201907018807", "CA5E8412", "com.netflix.Netflix"]),
+        ("Prime Video", ["com.amazon.amazonvideo.livingroom", "amazon", "13", "3201910019365", "com.amazon.aiv.AIVApp"]),
         ("Disney+", ["com.disney.disneyplus", "291097", "3201901017640"]),
-        ("Apple TV", ["com.apple.atve.androidtv.appletv", "com.apple.appletv", "551012", "3201807016597"]),
-        ("Spotify", ["com.spotify.tv.android", "spotify-beehive", "22297", "3201606009684", "CC32E753"]),
-        ("Twitch", ["tv.twitch.android.app", "tv.twitch.android.viewer", "50539"]),
-        ("Plex", ["com.plexapp.android", "cdm.plex", "13535", "3201512006963"]),
+        ("Apple TV", ["com.apple.atve.androidtv.appletv", "com.apple.appletv", "551012", "3201807016597", "com.apple.TVWatchList", "com.apple.TVMovies", "com.apple.TVShows"]),
+        ("Apple Music", ["com.apple.TVMusic"]),
+        ("Spotify", ["com.spotify.tv.android", "spotify-beehive", "22297", "3201606009684", "CC32E753", "com.spotify.client"]),
+        ("Twitch", ["tv.twitch.android.app", "tv.twitch.android.viewer", "50539", "tv.twitch"]),
+        ("Plex", ["com.plexapp.android", "cdm.plex", "13535", "3201512006963", "com.plexapp.plex"]),
         ("Kodi", ["org.xbmc.kodi"]),
-        ("VLC", ["org.videolan.vlc"]),
+        ("VLC", ["org.videolan.vlc", "org.videolan.vlc-ios"]),
+        ("Infuse", ["com.firecore.infuse", "com.firecore.infuse.pro"]),
         ("Max", ["com.wbd.stream", "com.hbo.hbonow", "61322"]),
         ("YouTube Music", ["com.google.android.youtube.tvmusic"]),
-        ("Kinopoisk", ["ru.kinopoisk.tv", "ru.kinopoisk"]),
-        ("Okko", ["ru.more.play", "tv.okko.androidtv"]),
+        ("Kinopoisk", ["ru.kinopoisk.tv", "ru.kinopoisk", "ru.kinopoisk.appletv"]),
+        ("Okko", ["ru.more.play", "tv.okko.androidtv", "com.okko.appletv"]),
         ("Ivi", ["ru.ivi.client"]),
         ("Wink", ["ru.rt.video.app.tv"]),
-        ("VK Video", ["com.vk.tv"]),
+        ("VK Video", ["com.vk.tv", "com.vk.vkvideo"]),
         ("Google TV", ["com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx"]),
-        ("Home", ["com.google.android.leanbacklauncher", "com.mitv.tvhome", "com.tcl.home"]),
+        ("Home", ["com.google.android.leanbacklauncher", "com.mitv.tvhome", "com.tcl.home", "com.apple.HeadBoard"]),
         ("Live TV", ["com.google.android.tv", "com.android.tv", "com.tcl.tvinput", "com.tcl.tv", "com.mitv.livetv"]),
-        ("Settings", ["com.android.tv.settings", "com.android.settings"]),
+        ("Settings", ["com.android.tv.settings", "com.android.settings", "com.apple.TVSettings"]),
         ("Play Store", ["com.android.vending"]),
+        ("App Store", ["com.apple.TVAppStore"]),
+        ("Photos", ["com.apple.TVPhotos"]),
+        ("Podcasts", ["com.apple.Podcasts"]),
+        ("Fitness+", ["com.apple.Fitness"]),
+        ("Arcade", ["com.apple.Arcade"]),
     ]
 
     /// The apps the panel offers on an Android TV, which cannot list its own: the common ones.

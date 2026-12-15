@@ -441,7 +441,7 @@ struct SettingsView: View {
                     serviceRow(symbol: "tv", tint: ConnectionLook.tv, title: String(localized: "TVs", comment: "Settings: the TV connection's title"),
                                detail: model.tvCount > 0
                                    ? String(localized: "\(model.tvCount) paired", comment: "Settings: under TVs; the placeholder is how many TVs are paired")
-                                   : String(localized: "Android TV, Samsung, LG, Roku", comment: "Settings: under TVs while none is paired"),
+                                   : String(localized: "Android TV, Apple TV, Samsung, LG, Roku", comment: "Settings: under TVs while none is paired"),
                                on: model.tvCount > 0)
                 }
                 .buttonStyle(RowButtonStyle())

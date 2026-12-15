@@ -1017,7 +1017,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         .compactMap { $0 as? String }.first { !$0.isEmpty } ?? connectedText : notConnected,
                   connected: connected("roborock"), expired: entry("roborock")["needsSignIn"] as? Bool == true),
             .init(id: "tv", name: String(localized: "TVs"), symbol: "tv", tint: .pink,
-                  detail: connected("tv") ? String(localized: "\((entry("tv")["tvs"] as? [Any])?.count ?? 0) paired") : "Android TV, Samsung, LG, Roku",
+                  detail: connected("tv") ? String(localized: "\((entry("tv")["tvs"] as? [Any])?.count ?? 0) paired") : "Android TV, Apple TV, Samsung, LG, Roku",
                   connected: connected("tv")),
             .init(id: "homekit", name: "Apple Home", symbol: "homekit", tint: .yellow,
                   detail: connected("homekit")

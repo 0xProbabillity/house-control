@@ -14,6 +14,8 @@ const APP_LOOK = {
   'prime video': ['#0f171e', '#00a8e1', '#1a98ff'],
   'disney+': ['#040714', '#113ccf', '#0bc5ea'],
   'apple tv': ['#000000', '#f5f5f7', '#8a8a8f'],
+  'apple music': ['#0a0a0c', '#fa233b', '#ffffff'],
+  infuse: ['#121216', '#ff7b00', '#ffffff'],
   max: ['#000824', '#002be7', '#8f6bff'],
   spotify: ['#121212', '#1db954', '#1ed760'],
   'youtube music': ['#030303', '#ff0000', '#ffffff'],

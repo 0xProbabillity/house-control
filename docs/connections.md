@@ -126,6 +126,7 @@ press **Pair**. One that is not listed can be paired by its address (the TV's **
 | TV | Pairing | What works |
 | --- | --- | --- |
 | **Android TV and Google TV** (TCL, Xiaomi Mi TV and TV Stick, Sony, Philips, Hisense, Sharp, Chromecast with Google TV, Nvidia Shield…) | The TV shows a six-character code; type it in House Control | Power (on and off), volume and mute, the app on screen, every remote key (arrows, OK, back, home, menu, media, channels, numbers), opening an app, typing into a search field |
+| **Apple TV** (Apple TV HD and Apple TV 4K, tvOS 15+) | The TV shows a four-digit code (two codes to also list/open apps and type) | Power (on and off), remote keys (arrows, OK, back, home, menu, media, channels, guide), volume and mute, the app on screen and what is playing, installed apps, typing into a search field |
 | **Samsung** (Tizen, 2016 and newer) | The TV asks to allow House Control: say yes with its remote | Power (on through Wake-on-LAN), volume and mute, remote keys, opening apps |
 | **LG** (webOS) | The TV asks to allow House Control: say yes with its remote | Power (on through Wake-on-LAN), volume and mute, the app on screen, remote keys, apps, inputs, typing |
 | **Roku** and Roku TVs | Nothing to confirm | Power, remote keys, the app on screen, apps, inputs, volume up and down |
@@ -170,6 +171,9 @@ Good to know:
   **Forget** it and pair it again.
 - Android TV says which app is on screen but has no list of its apps, so the panel offers the common ones (YouTube,
   Netflix, Prime Video, Disney+…); one that is not installed opens its page in the store.
+- Apple TV requires **Settings → AirPlay and HomeKit → Allow Access** to be set to **Anyone on the Same Network**.
+  The first code pairs AirPlay / Media Remote (remote keys, now playing, power, volume); the second code pairs
+  Companion Link (installed apps, opening apps, and typing) and can be skipped if only the remote is needed.
 
 ## Lamps and outlets
 
@@ -192,9 +196,10 @@ download, so on the Mac it can list Apple Home devices but not switch them:
 The iPhone app then switches them, including Matter accessories added to Apple Home. On the Mac they show what
 you set but stay simulated.
 
-On iPhone and iPad you can also link a camera already in Apple Home. Open its panel and tap **Watch live**.
-It does not require re-pairing the accessory, change HomeKit Secure Video settings, or show recorded clips.
-Apple Home camera live view is not available on the Mac.
+On iPhone and iPad you can also link a camera already in Apple Home. Visible cards show up to two concurrent
+silent live previews, and opening the camera's panel lets you tap **Watch live** for full screen (with a
+sound toggle when the camera has a microphone). It does not require re-pairing the accessory, change HomeKit
+Secure Video settings, or show recorded clips. Apple Home camera live view is not available on the Mac.
 
 | HomeKit service | In House Control |
 | --- | --- |
@@ -240,7 +245,7 @@ See [tools/lab/README.md](../tools/lab/README.md).
 Credentials stay on your devices. On the Mac they are in `~/Library/Application Support/HouseControl/` (readable only by you):
 `homeassistant.json` (address and token), `hue.json` (bridge address, key and certificate fingerprint), `homebridge.json` (the Homebridge UI's address, user
 name, password and session token), `roborock.json` (the Roborock account's email and session), `tvs.json` (each paired TV's address and what
-pairing gave: an Android TV's client certificate, a Samsung token, an LG key) and
+pairing gave: an Android TV's client certificate, Apple TV keys, a Samsung token, an LG key) and
 `homekit-devices.json` (the device list your iPhone sent: names and HomeKit ids, no credentials).
 On the iPhone they are in the Keychain. **Disconnect** deletes them, on both when they are paired. A Mac and its
 paired iPhones exchange the Home Assistant, Hue, Homebridge, Roborock and TV connections over their encrypted link. Nothing goes through a server of ours — there is none.

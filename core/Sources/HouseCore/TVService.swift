@@ -7,7 +7,7 @@ public struct TVRecord: Codable, Equatable {
     /// Stable id the plan links to (`link: {service: "tv", id}`).
     public var id: String
     public var name: String
-    /// "androidtv", "cast", "samsung", "lg" or "roku".
+    /// "androidtv", "appletv", "cast", "samsung", "lg" or "roku".
     public var kind: String
     public var host: String
     public var port: Int?
@@ -66,9 +66,9 @@ public extension TVDriver {
 }
 
 /// The TVs in House Control: Android TV / Google TV (TCL, Xiaomi, Sony, Philips, Hisense,
-/// Chromecast with Google TV…), Samsung (Tizen), LG (webOS), Roku and Google Cast, each paired
-/// once and then spoken to directly on the local network. The list, with what pairing gave,
-/// travels to paired iPhones and Macs like the other connections.
+/// Chromecast with Google TV…), Apple TV, Samsung (Tizen), LG (webOS), Roku and Google Cast,
+/// each paired once and then spoken to directly on the local network. The list, with what pairing
+/// gave, travels to paired iPhones and Macs like the other connections.
 @MainActor
 public final class TVService: DeviceService {
     public let id = "tv"
@@ -79,8 +79,20 @@ public final class TVService: DeviceService {
     public private(set) var records: [TVRecord] = []
     private var drivers: [String: TVDriver] = [:]
     private var watched: Set<String> = []
-    /// The Android TV pairing under way: the TV is showing a code.
-    private var pending: (record: TVRecord, pairing: AndroidTVPairing)?
+    private enum PendingPairing {
+        case androidTV(record: TVRecord, pairing: AndroidTVPairing)
+        case appleTV(pairing: AppleTVPairing)
+
+        @MainActor
+        func cancel() {
+            switch self {
+            case .androidTV(_, let pairing): pairing.cancel()
+            case .appleTV(let pairing): pairing.cancel()
+            }
+        }
+    }
+    /// The Android TV or Apple TV pairing under way: the TV is showing a code.
+    private var pending: PendingPairing?
     /// What went wrong with each TV the last time it was asked.
     private var problems: [String: String] = [:]
 
@@ -108,13 +120,24 @@ public final class TVService: DeviceService {
             if let problem = problems[r.id] { d["error"] = problem }
             return d
         }]
-        if let pending { out["pairing"] = pending.record.dictionary }
+        if let pending {
+            switch pending {
+            case .androidTV(let record, _):
+                var d = record.dictionary
+                d["codeLength"] = 6
+                d["codeNumeric"] = false
+                out["pairing"] = d
+            case .appleTV(let pairing):
+                out["pairing"] = pairing.pairingInfo
+            }
+        }
         return out
     }
 
     public nonisolated static func kindTitle(_ kind: String) -> String {
         switch kind {
         case "androidtv": "Android TV"
+        case "appletv": "Apple TV"
         case "cast": "Google Cast"
         case "samsung": "Samsung"
         case "lg": "LG webOS"
@@ -132,6 +155,7 @@ public final class TVService: DeviceService {
         let saveRecord: (TVRecord) -> Void = { [weak self] updated in self?.update(updated) }
         switch record.kind {
         case "androidtv": made = AndroidTVDriver(record: record)
+        case "appletv": made = AppleTVDriver(record: record, save: saveRecord)
         case "cast": made = CastTVDriver(record: record)
         case "samsung": made = SamsungTVDriver(record: record, save: saveRecord)
         case "lg": made = LGTVDriver(record: record, save: saveRecord)
@@ -231,7 +255,7 @@ public final class TVService: DeviceService {
 
     public func disconnect() {
         for id in Array(drivers.keys) { drop(id) }
-        pending?.pairing.cancel()
+        pending?.cancel()
         pending = nil
         records = []
         problems = [:]
@@ -251,11 +275,11 @@ public final class TVService: DeviceService {
         }
     }
 
-    /// Starts pairing the TV at `host`. Android TV answers "code" (the TV now shows a code for
-    /// `finishPairing`); Samsung and LG wait for the owner to allow House Control on the TV;
+    /// Starts pairing the TV at `host`. Android TV and Apple TV answer with a code on screen
+    /// (`finishPairing`); Samsung and LG wait for the owner to allow House Control on the TV;
     /// Roku and Cast need nothing. Returns the service info, with `pairing` set while a code is due.
     public func pair(kind: String, host: String, port: Int?, name: String?, model: String? = nil,
-                     maker: String? = nil, castHost: String? = nil) async throws -> [String: Any] {
+                     maker: String? = nil, castHost: String? = nil, companionPort: Int? = nil) async throws -> [String: Any] {
         let host = host.trimmingCharacters(in: .whitespaces)
         guard !host.isEmpty else { throw ServiceFailure("Type the TV's address") }
         let kind = kind.isEmpty ? try await TVDiscovery.probe(host) : kind
@@ -264,14 +288,34 @@ public final class TVService: DeviceService {
         if let old = records.first(where: { $0.host == host && $0.kind == kind }) { record.id = old.id }
         switch kind {
         case "androidtv":
-            pending?.pairing.cancel()
+            pending?.cancel()
+            pending = nil
             let identity = try AndroidTVIdentity.make()
             record.secrets = identity.secrets
             let pairing = AndroidTVPairing(host: host, port: 6467, identity: identity)
             try await pairing.start(clientName: "House Control")
-            pending = (record, pairing)
             if record.castHost == nil { record.castHost = await TVDiscovery.castHost(near: host) }
-            pending = (record, pairing)
+            pending = .androidTV(record: record, pairing: pairing)
+            return info
+        case "appletv":
+            pending?.cancel()
+            pending = nil
+            record.maker = "Apple"
+            let port = port ?? 7000
+            record.port = port
+            if let fetched = await AppleTVInfo.fetch(host: host, port: port, timeout: 3) {
+                if record.name.isEmpty || record.name == Self.kindTitle("appletv"), let fetchedName = fetched.name {
+                    record.name = fetchedName
+                }
+                record.model = fetched.model ?? record.model
+                record.mac = fetched.mac ?? record.mac
+            }
+            let compPort: Int?
+            if let companionPort { compPort = companionPort }
+            else { compPort = await TVDiscovery.companionPort(near: host, seconds: 1.5) }
+            let pairing = AppleTVPairing(record: record, companionPort: compPort)
+            try await pairing.start()
+            pending = .appleTV(pairing: pairing)
             return info
         case "samsung":
             record = try await SamsungTVDriver.pair(record)
@@ -288,25 +332,47 @@ public final class TVService: DeviceService {
         return info
     }
 
-    /// Finishes an Android TV pairing with the code on the TV's screen.
+    /// Finishes an Android TV or Apple TV pairing step with the code on the TV's screen.
     public func finishPairing(code: String) async throws -> [String: Any] {
-        guard let (record, pairing) = pending else { throw ServiceFailure("Start pairing again: the TV no longer shows a code") }
-        try await pairing.finish(code: code.trimmingCharacters(in: .whitespaces).uppercased())
-        pending = nil
-        var paired = record
-        // The remote port says who made the TV and what it is.
-        let probe = AndroidTVDriver(record: paired)
-        if (try? await withTimeout(6, { try await probe.read() })) != nil {
-            paired.model = probe.model.flatMap { $0.isEmpty ? nil : $0 } ?? paired.model
-            paired.maker = probe.vendor.flatMap { $0.isEmpty ? nil : $0 } ?? paired.maker
+        guard let current = pending else { throw ServiceFailure("Start pairing again: the TV no longer shows a code") }
+        let trimmed = code.trimmingCharacters(in: .whitespaces).uppercased()
+        switch current {
+        case .androidTV(let record, let pairing):
+            try await pairing.finish(code: trimmed)
+            pending = nil
+            var paired = record
+            // The remote port says who made the TV and what it is.
+            let probe = AndroidTVDriver(record: paired)
+            if (try? await withTimeout(6, { try await probe.read() })) != nil {
+                paired.model = probe.model.flatMap { $0.isEmpty ? nil : $0 } ?? paired.model
+                paired.maker = probe.vendor.flatMap { $0.isEmpty ? nil : $0 } ?? paired.maker
+            }
+            probe.close()
+            add(paired)
+            return info
+        case .appleTV(let pairing):
+            let done = try await pairing.finish(code: trimmed)
+            if done {
+                pending = nil
+                add(pairing.record)
+            }
+            return info
         }
-        probe.close()
+    }
+
+    /// Completes an Apple TV pairing after Stage 1 without pairing Companion (apps and typing).
+    public func skipPairing() throws -> [String: Any] {
+        guard case .appleTV(let pairing) = pending, pairing.canSkip else {
+            throw ServiceFailure("Start pairing again: the TV no longer shows a code")
+        }
+        let paired = pairing.skip()
+        pending = nil
         add(paired)
         return info
     }
 
     public func cancelPairing() {
-        pending?.pairing.cancel()
+        pending?.cancel()
         pending = nil
     }
 
