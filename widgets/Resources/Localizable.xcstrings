@@ -7,6 +7,12 @@
     "%@ scene" : {
       "comment" : "VoiceOver: a scene button; the placeholder is its name",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escena %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -66,6 +72,12 @@
     "%@ scene, active" : {
       "comment" : "VoiceOver: the scene now applied; the placeholder is its name",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escena %@, activa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -125,6 +137,12 @@
     "%@ to %@" : {
       "comment" : "Widget: an AC's mode and set-point, e.g. “Cool to 23°”",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -190,6 +208,12 @@
     "%@, off" : {
       "comment" : "VoiceOver: a lamp that is off; the placeholder is its name",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, apagat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -249,6 +273,12 @@
     "%@, on" : {
       "comment" : "VoiceOver: a lamp that is on; the placeholder is its name",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, encès"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -308,6 +338,12 @@
     "%@: lights off" : {
       "comment" : "VoiceOver: a room whose lamps are all off; the placeholder is its name",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: llums apagats"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -367,6 +403,24 @@
     "%lld lights on" : {
       "comment" : "Control Center: how many lamps are on; short",
       "localizations" : {
+        "ca" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld llum encès"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld llums encesos"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -552,6 +606,12 @@
     "%lld of %lld lights on" : {
       "comment" : "Widget: how many of the home's lamps are on, e.g. “6 of 11 lights on”",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld llums encesos"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -617,6 +677,12 @@
     "%lld of %lld on" : {
       "comment" : "Room widget: how many of the room's lamps are on, e.g. “2 of 3 on”",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld encesos"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -682,6 +748,12 @@
     "%lld on" : {
       "comment" : "Control Center: how many lamps are on, before the AC's set-point (“6 on · AC 23°”); very short",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld encesos"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -765,6 +837,12 @@
     "AC %@" : {
       "comment" : "Control Center: the air conditioner's set-point, e.g. “AC 23°”; very short",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A/C %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -824,6 +902,12 @@
     "AC off" : {
       "comment" : "Widget: the air conditioner is off; short",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A/C apagat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -882,6 +966,12 @@
     },
     "Air Conditioner" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aire condicionat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1031,12 @@
     "All Lights" : {
       "comment" : "Name of the Control Center control that switches every lamp",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tots els llums"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1000,6 +1096,12 @@
     "All lights off" : {
       "comment" : "Widget: every lamp of the home is off",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tots els llums apagats"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1059,6 +1161,12 @@
     "All off" : {
       "comment" : "Room widget: every lamp of the room is off",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tot apagat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1118,6 +1226,12 @@
     "All on" : {
       "comment" : "Room widget: button that switches every lamp of the room on",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tot encès"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1176,6 +1290,12 @@
     },
     "An air conditioner's set-point and the room's temperature, with power and − / +." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La temperatura programada d'un aire condicionat i la de l'habitació, amb encesa i − / +."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1234,6 +1354,12 @@
     },
     "Apply Scene" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplica l'escena"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1292,6 +1418,12 @@
     },
     "Apply a Scene" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplica una escena"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1350,6 +1482,12 @@
     },
     "Apply a scene with one tap." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplica una escena amb un toc."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1408,6 +1546,12 @@
     },
     "Change Temperature" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canvia la temperatura"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1466,6 +1610,12 @@
     },
     "Choose the air conditioner this widget controls." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tria l'aire condicionat que controla aquest giny."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1524,6 +1674,12 @@
     },
     "Choose the lamp this widget switches." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tria el llum que encén i apaga aquest giny."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1582,6 +1738,12 @@
     },
     "Choose the room whose lamps this widget shows." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tria de quina habitació mostra els llums aquest giny."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1641,6 +1803,12 @@
     "Climate" : {
       "comment" : "Name of the widget for one air conditioner",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Climatització"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1699,6 +1867,12 @@
     },
     "Connections, sync, quick actions" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexions, sincronització, accions ràpides"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1758,6 +1932,12 @@
     "Cooler" : {
       "comment" : "VoiceOver: lowers the AC's set-point by a degree",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Més fred"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1816,6 +1996,12 @@
     },
     "Cozy, Movie, Night… one tap sets every light and air conditioner." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acollidor, Cinema, Nit… un toc ajusta tots els llums i aires condicionats."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1874,6 +2060,12 @@
     },
     "Every lamp of one room, each a tap away." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tots els llums d'una habitació, a un toc."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1932,6 +2124,12 @@
     },
     "Every lamp of the home at once." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tots els llums de la casa alhora."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1991,6 +2189,12 @@
     "Fan %@" : {
       "comment" : "Climate widget: the fan speed, e.g. “Fan Auto”",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventilador %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2050,6 +2254,12 @@
     "Floor Plan" : {
       "comment" : "The floor plan editor",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plànol"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2109,6 +2319,12 @@
     "Home" : {
       "comment" : "Name of a home that has none",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2167,6 +2383,12 @@
     },
     "Home Status" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estat de la casa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2228,6 +2450,12 @@
     },
     "Lamps on and the air conditioner, at a glance." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Els llums encesos i l'aire condicionat, d'un cop d'ull."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2287,6 +2515,12 @@
     "Light" : {
       "comment" : "A lamp (noun)",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llum"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2346,6 +2580,12 @@
     "Lights off" : {
       "comment" : "Control Center: every lamp is off; short",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llums apagats"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2405,6 +2645,12 @@
     "No air conditioner in this home" : {
       "comment" : "Widget without anything to show",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hi ha cap aire condicionat en aquesta casa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2464,6 +2710,12 @@
     "No lamps in this home yet" : {
       "comment" : "Widget without anything to show",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encara no hi ha llums en aquesta casa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2523,6 +2775,12 @@
     "No room with lamps yet" : {
       "comment" : "Widget without anything to show",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encara no hi ha cap habitació amb llums"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2582,6 +2840,12 @@
     "On" : {
       "comment" : "Shortcuts: name of an action's on/off parameter (whether to switch on)",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encès"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2640,6 +2904,12 @@
     },
     "One lamp, glowing in its colour. Tap to switch it." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un llum, brillant amb el seu color. Toca'l per encendre'l o apagar-lo."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2699,6 +2969,12 @@
     "Open" : {
       "comment" : "Control Center: under House Control before the app has run; opens it",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obre"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2757,6 +3033,12 @@
     },
     "Open House Control" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obre House Control"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2815,6 +3097,12 @@
     },
     "Open House Control on ${screen}" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obre House Control a ${screen}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2873,6 +3161,12 @@
     },
     "Opens House Control on the home, the floor plan editor or settings." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obre House Control a la casa, l'editor de plànols o la configuració."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2931,6 +3225,12 @@
     },
     "Opens the app: the home in 3D, the floor plan or settings." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obre l'app: la casa en 3D, el plànol o la configuració."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2990,6 +3290,12 @@
     "Room" : {
       "comment" : "A room of the home (widget and Shortcuts)",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitació"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3049,6 +3355,12 @@
     "Room %@" : {
       "comment" : "Widget: the room's temperature, e.g. “Room 24.5°”",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitació %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3108,6 +3420,12 @@
     "Rooms" : {
       "comment" : "Widget: small caps caption over the rooms",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitacions"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3167,6 +3485,12 @@
     "Scene" : {
       "comment" : "A lighting scene (noun)",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escena"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3226,6 +3550,12 @@
     "Scene: %@" : {
       "comment" : "Widget: the scene now applied",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escena: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3285,6 +3615,12 @@
     "Scenes" : {
       "comment" : "Widget: small caps caption over the scene buttons; also the widget's name",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escenes"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3344,6 +3680,12 @@
     "Screen" : {
       "comment" : "Shortcuts: the screen House Control opens on",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantalla"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3402,6 +3744,12 @@
     },
     "Sets every lamp and air conditioner the way a House Control scene says." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusta tots els llums i aires condicionats tal com indica una escena de House Control."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3461,6 +3809,12 @@
     "Settings" : {
       "comment" : "House Control's own settings",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuració"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3520,6 +3874,12 @@
     "Step" : {
       "comment" : "Shortcuts: degrees an action changes the AC's set-point by",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increment"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3578,6 +3938,12 @@
     },
     "Switch All Lights" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encén o apaga tots els llums"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3636,6 +4002,12 @@
     },
     "Switch Every Light" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encén o apaga cada llum"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3694,6 +4066,12 @@
     },
     "Switch a Light" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encén o apaga un llum"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3752,6 +4130,12 @@
     },
     "Switch an Air Conditioner" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encén o apaga un aire condicionat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3810,6 +4194,12 @@
     },
     "Switch an air conditioner on or off." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encén o apaga un aire condicionat."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3868,6 +4258,12 @@
     },
     "Switch one lamp." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encén o apaga un llum."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3926,6 +4322,12 @@
     },
     "The editor" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'editor"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3984,6 +4386,12 @@
     },
     "The home in 3D" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La casa en 3D"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4042,6 +4450,12 @@
     },
     "Toggle Air Conditioner" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commuta l'aire condicionat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4100,6 +4514,12 @@
     },
     "Toggle Light" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commuta el llum"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4158,6 +4578,12 @@
     },
     "Toggle Room Lights" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commuta els llums de l'habitació"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4217,6 +4643,12 @@
     "Turn %@ off" : {
       "comment" : "VoiceOver: power button of an air conditioner; the placeholder is its name",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apaga %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4276,6 +4708,12 @@
     "Turn %@ on" : {
       "comment" : "VoiceOver: power button of an air conditioner; the placeholder is its name",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encén %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4334,6 +4772,12 @@
     },
     "Turn every light off" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apaga tots els llums"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4392,6 +4836,12 @@
     },
     "Turn every light on" : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encén tots els llums"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4450,6 +4900,12 @@
     },
     "Turns a House Control air conditioner on or off." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encén o apaga un aire condicionat de House Control."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4508,6 +4964,12 @@
     },
     "Turns a House Control lamp on or off." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encén o apaga un llum de House Control."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4566,6 +5028,12 @@
     },
     "Turns every lamp of the home on or off." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encén o apaga tots els llums de la casa."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4625,6 +5093,12 @@
     "Warmer" : {
       "comment" : "VoiceOver: raises the AC's set-point by a degree",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Més calor"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4683,6 +5157,12 @@
     },
     "Your home in 3D, lit the way it is right now. Tap a lamp in the large sizes to switch it." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La teva casa en 3D, il·luminada tal com està ara mateix. En les mides grans, toca un llum per encendre'l o apagar-lo."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4743,6 +5223,12 @@
       "comment" : "Air conditioner fan speed: automatic",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4809,6 +5295,12 @@
       "comment" : "Air conditioner fan speed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alta"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4875,6 +5367,12 @@
       "comment" : "Air conditioner fan speed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4941,6 +5439,12 @@
       "comment" : "Air conditioner fan speed",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitjana"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5007,6 +5511,12 @@
       "comment" : "Air conditioner fan speed: the strongest",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turbo"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5073,6 +5583,12 @@
       "comment" : "Air conditioner mode: automatic",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5139,6 +5655,12 @@
       "comment" : "Air conditioner mode: cooling",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fred"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5205,6 +5727,12 @@
       "comment" : "Air conditioner mode: dehumidifying",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sec"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5271,6 +5799,12 @@
       "comment" : "Air conditioner mode: fan only, no cooling or heating",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventilador"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5337,6 +5871,12 @@
       "comment" : "Air conditioner mode: heating",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calor"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5403,6 +5943,12 @@
       "comment" : "An air conditioner's state: switched off",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5469,6 +6015,12 @@
       "comment" : "A lamp's state: switched off",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5535,6 +6087,12 @@
       "comment" : "A lamp's state: switched on",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encès"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5601,6 +6159,12 @@
       "comment" : "Every lamp of the home: switched off (plural)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagats"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5667,6 +6231,12 @@
       "comment" : "Every lamp of the home: switched on (plural)",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encesos"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5732,6 +6302,12 @@
     "room %@" : {
       "comment" : "Widget: the room's temperature after the AC's set-point, e.g. “Cool 23° · room 24.5°”",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hab. %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5792,6 +6368,12 @@
       "comment" : "Room widget: button that switches every lamp of the room off",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tot apagat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5857,6 +6439,12 @@
     "target" : {
       "comment" : "Climate widget: under the AC's set-point temperature; small, lowercase",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "objectiu"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5916,6 +6504,12 @@
     "· %@ inside" : {
       "comment" : "Widget: the room's temperature after the AC's state, e.g. “· 24.5° inside”",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %@ a dins"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

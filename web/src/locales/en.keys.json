@@ -25,7 +25,7 @@
   },
   {
     "key": "{device} (offline)",
-    "at": "web/src/editor/connections.js:571",
+    "at": "web/src/editor/connections.js:595",
     "placeholders": [
       "device"
     ]
@@ -39,14 +39,14 @@
   },
   {
     "key": "{device} switched off",
-    "at": "web/src/ui/camera.js:406",
+    "at": "web/src/ui/camera.js:416",
     "placeholders": [
       "device"
     ]
   },
   {
     "key": "{device} switched on",
-    "at": "web/src/ui/camera.js:406",
+    "at": "web/src/ui/camera.js:416",
     "placeholders": [
       "device"
     ]
@@ -74,14 +74,14 @@
   },
   {
     "key": "{h} h",
-    "at": "web/src/i18n.js:116",
+    "at": "web/src/i18n.js:117",
     "placeholders": [
       "h"
     ]
   },
   {
     "key": "{h} h {m} min",
-    "at": "web/src/i18n.js:116",
+    "at": "web/src/i18n.js:117",
     "placeholders": [
       "h",
       "m"
@@ -89,7 +89,7 @@
   },
   {
     "key": "{id} (not found now)",
-    "at": "web/src/editor/connections.js:697",
+    "at": "web/src/editor/connections.js:727",
     "placeholders": [
       "id"
     ]
@@ -103,7 +103,7 @@
   },
   {
     "key": "{mode} {temp}°",
-    "at": "web/src/ui/panel.js:727",
+    "at": "web/src/ui/panel.js:733",
     "placeholders": [
       "mode",
       "temp"
@@ -203,14 +203,14 @@
   },
   {
     "key": "{n} min",
-    "at": "web/src/i18n.js:115",
+    "at": "web/src/i18n.js:116",
     "placeholders": [
       "n"
     ]
   },
   {
     "key": "{n} of {total} on",
-    "at": "web/src/ui/panel.js:795",
+    "at": "web/src/ui/panel.js:801",
     "plural": true,
     "one": "{n} of {total} on",
     "placeholders": [
@@ -285,7 +285,7 @@
   },
   {
     "key": "{name} · room",
-    "at": "web/src/editor/connections.js:787",
+    "at": "web/src/editor/connections.js:817",
     "placeholders": [
       "name"
     ]
@@ -372,14 +372,14 @@
   },
   {
     "key": "{room} · drag across a light tile to dim it, or click the lamp in the 3D view to toggle.",
-    "at": "web/src/ui/panel.js:632",
+    "at": "web/src/ui/panel.js:638",
     "placeholders": [
       "room"
     ]
   },
   {
     "key": "{room} · drag across a light tile to dim it, or tap the lamp in the 3D view to toggle.",
-    "at": "web/src/ui/panel.js:631",
+    "at": "web/src/ui/panel.js:637",
     "placeholders": [
       "room"
     ]
@@ -408,7 +408,7 @@
   },
   {
     "key": "{service}: {id} (not found now)",
-    "at": "web/src/editor/connections.js:589",
+    "at": "web/src/editor/connections.js:615",
     "placeholders": [
       "id",
       "service"
@@ -500,15 +500,15 @@
   },
   {
     "key": "A demo camera: it films the 3D model from where it hangs. Link a real camera to it in the editor.",
-    "at": "web/src/ui/camera.js:512"
+    "at": "web/src/ui/camera.js:542"
   },
   {
-    "key": "A demo camera: it films the 3D model. Connect Home Assistant or Smart Life to show a real camera, or enter its stream address below.",
-    "at": "web/src/editor/connections.js:753"
+    "key": "A demo camera: it films the 3D model. Connect Home Assistant or Smart Life, or Apple Home on iPhone or iPad, or enter its stream address below.",
+    "at": "web/src/editor/connections.js:783"
   },
   {
     "key": "A demo TV. Pair your TV under Connections → TVs, or connect Smart Life (for an IR remote), Home Assistant or Homebridge to control the real one.",
-    "at": "web/src/editor/connections.js:603"
+    "at": "web/src/editor/connections.js:630"
   },
   {
     "key": "A gap or a window in a wall",
@@ -532,11 +532,11 @@
   },
   {
     "key": "A remote from Smart Life’s library: its keys work as they are. A key it lacks can be learned and sent by a Tap-to-Run.",
-    "at": "web/src/editor/connections.js:715"
+    "at": "web/src/editor/connections.js:745"
   },
   {
     "key": "A remote whose keys the IR blaster learned. In Smart Life, make a Tap-to-Run for each key that sends it, then pick them here.",
-    "at": "web/src/editor/connections.js:714"
+    "at": "web/src/editor/connections.js:744"
   },
   {
     "key": "A room is missing an \"id\"",
@@ -548,7 +548,7 @@
   },
   {
     "key": "A stream address starts with http:// or https://",
-    "at": "web/src/editor/connections.js:748"
+    "at": "web/src/editor/connections.js:778"
   },
   {
     "key": "A tap turns on the lights set to On; the next tap, while any of them is on, turns them off again.",
@@ -556,7 +556,7 @@
   },
   {
     "key": "A temperature sensor in the same room. Without one, the AC’s own reading is used, or the temperature is estimated.",
-    "at": "web/src/editor/connections.js:778"
+    "at": "web/src/editor/connections.js:808"
   },
   {
     "key": "A TV is missing an \"id\"",
@@ -596,7 +596,7 @@
   },
   {
     "key": "AC {temp}°",
-    "at": "web/src/ui/panel.js:771",
+    "at": "web/src/ui/panel.js:777",
     "placeholders": [
       "temp"
     ]
@@ -791,7 +791,7 @@
   },
   {
     "key": "Airflow",
-    "at": "web/src/ui/panel.js:544"
+    "at": "web/src/ui/panel.js:550"
   },
   {
     "key": "airflow|Off",
@@ -830,7 +830,7 @@
   },
   {
     "key": "Allow House Control on the TV’s screen with its remote.",
-    "at": "web/src/editor/connections.js:512"
+    "at": "web/src/editor/connections.js:535"
   },
   {
     "key": "An AC is missing an \"id\"",
@@ -846,10 +846,10 @@
   },
   {
     "key": "Android TV and Google TV (TCL, Xiaomi, Sony, Philips, Hisense, Chromecast with Google TV): the TV shows a code to type here.",
-    "at": "web/src/editor/connections.js:524"
+    "at": "web/src/editor/connections.js:547"
   },
   {
-    "key": "Android TV and Google TV, Samsung, LG, Roku and Chromecast, straight over your Wi-Fi",
+    "key": "Android TV, Apple TV, Samsung, LG, Roku and Chromecast, straight over your Wi-Fi",
     "at": "web/src/editor/connections.js:18"
   },
   {
@@ -861,8 +861,24 @@
     "at": "web/src/agent/console.js:18"
   },
   {
+    "key": "Apple Home camera · watch live on iPhone or iPad",
+    "at": "web/src/editor/connections.js:668"
+  },
+  {
+    "key": "Apple Home camera (iPhone or iPad)",
+    "at": "web/src/editor/connections.js:614"
+  },
+  {
+    "key": "Apple Home live view",
+    "at": "web/src/ui/camera.js:280"
+  },
+  {
     "key": "Apple lets only iPhone, iPad and App Store apps use HomeKit, so the iPhone app switches these devices. On the Mac they show what you set, but stay simulated.",
-    "at": "web/src/editor/connections.js:551"
+    "at": "web/src/editor/connections.js:575"
+  },
+  {
+    "key": "Apple TV (HD and 4K): the TV shows a four-digit code (two codes to also open apps and type). Allow Access under Settings › AirPlay and HomeKit must be Anyone on the Same Network.",
+    "at": "web/src/editor/connections.js:548"
   },
   {
     "key": "Apps",
@@ -886,7 +902,7 @@
   },
   {
     "key": "Auto-off timer",
-    "at": "web/src/ui/panel.js:570"
+    "at": "web/src/ui/panel.js:576"
   },
   {
     "key": "Azimuth, °",
@@ -894,7 +910,7 @@
   },
   {
     "key": "Back",
-    "at": "web/src/editor/connections.js:656"
+    "at": "web/src/editor/connections.js:686"
   },
   {
     "key": "Basement",
@@ -956,7 +972,7 @@
   },
   {
     "key": "Brighter",
-    "at": "web/src/ui/panel.js:609"
+    "at": "web/src/ui/panel.js:615"
   },
   {
     "key": "brightness",
@@ -964,7 +980,7 @@
   },
   {
     "key": "Brightness",
-    "at": "web/src/ui/panel.js:679"
+    "at": "web/src/ui/panel.js:685"
   },
   {
     "key": "Brightness, temperature and colour per light are kept from the plan file; edit them there for fine control.",
@@ -980,7 +996,7 @@
   },
   {
     "key": "By its address",
-    "at": "web/src/editor/connections.js:519"
+    "at": "web/src/editor/connections.js:542"
   },
   {
     "key": "Camera",
@@ -1011,19 +1027,19 @@
   },
   {
     "key": "Camera offline",
-    "at": "web/src/ui/camera.js:275"
+    "at": "web/src/ui/camera.js:278"
   },
   {
     "key": "Camera on or off",
-    "at": "web/src/ui/camera.js:435"
+    "at": "web/src/ui/camera.js:448"
   },
   {
     "key": "Camera on or off (privacy mode)",
-    "at": "web/src/ui/camera.js:436"
+    "at": "web/src/ui/camera.js:449"
   },
   {
     "key": "camera|Live",
-    "at": "web/src/ui/camera.js:187",
+    "at": "web/src/ui/camera.js:190",
     "context": "camera",
     "text": "Live"
   },
@@ -1037,7 +1053,7 @@
   },
   {
     "key": "Cancel timer",
-    "at": "web/src/ui/panel.js:503"
+    "at": "web/src/ui/panel.js:509"
   },
   {
     "key": "Carry on",
@@ -1057,7 +1073,7 @@
   },
   {
     "key": "Change the look",
-    "at": "web/src/ui/panel.js:683"
+    "at": "web/src/ui/panel.js:689"
   },
   {
     "key": "Channel",
@@ -1065,7 +1081,7 @@
   },
   {
     "key": "Channel down",
-    "at": "web/src/editor/connections.js:654"
+    "at": "web/src/editor/connections.js:684"
   },
   {
     "key": "Channel number",
@@ -1073,7 +1089,7 @@
   },
   {
     "key": "Channel up",
-    "at": "web/src/editor/connections.js:654"
+    "at": "web/src/editor/connections.js:684"
   },
   {
     "key": "China",
@@ -1105,7 +1121,7 @@
   },
   {
     "key": "Clear",
-    "at": "web/src/ui/camera.js:504"
+    "at": "web/src/ui/camera.js:534"
   },
   {
     "key": "Close",
@@ -1117,7 +1133,7 @@
   },
   {
     "key": "Close full screen",
-    "at": "web/src/ui/camera.js:450"
+    "at": "web/src/ui/camera.js:475"
   },
   {
     "key": "Code",
@@ -1145,14 +1161,14 @@
   },
   {
     "key": "Colour {hex}",
-    "at": "web/src/ui/panel.js:626",
+    "at": "web/src/ui/panel.js:632",
     "placeholders": [
       "hex"
     ]
   },
   {
     "key": "Colour temperature",
-    "at": "web/src/ui/panel.js:618"
+    "at": "web/src/ui/panel.js:624"
   },
   {
     "key": "Connect",
@@ -1247,7 +1263,7 @@
   },
   {
     "key": "Could not take a snapshot",
-    "at": "web/src/ui/camera.js:472"
+    "at": "web/src/ui/camera.js:502"
   },
   {
     "key": "Cursor, Windsurf, VS Code and other MCP clients",
@@ -1632,7 +1648,7 @@
   },
   {
     "key": "Device",
-    "at": "web/src/editor/connections.js:643"
+    "at": "web/src/editor/connections.js:673"
   },
   {
     "key": "Device IDs and sign-ins never leave the Mac. Cloudflare only relays the encrypted connection.",
@@ -1640,7 +1656,7 @@
   },
   {
     "key": "Dimmer",
-    "at": "web/src/ui/panel.js:607"
+    "at": "web/src/ui/panel.js:613"
   },
   {
     "key": "Dimming",
@@ -1676,7 +1692,7 @@
   },
   {
     "key": "Down",
-    "at": "web/src/editor/connections.js:655"
+    "at": "web/src/editor/connections.js:685"
   },
   {
     "key": "Download",
@@ -1765,7 +1781,7 @@
   },
   {
     "key": "Eco Mode",
-    "at": "web/src/ui/panel.js:494",
+    "at": "web/src/ui/panel.js:500",
     "note": "AC energy-saving mode."
   },
   {
@@ -1820,7 +1836,7 @@
   },
   {
     "key": "Fan speed",
-    "at": "web/src/ui/panel.js:543"
+    "at": "web/src/ui/panel.js:549"
   },
   {
     "key": "fan speed|Auto",
@@ -1831,7 +1847,7 @@
   },
   {
     "key": "fan speed|Fan",
-    "at": "web/src/ui/panel.js:543",
+    "at": "web/src/ui/panel.js:549",
     "context": "fan speed",
     "text": "Fan",
     "note": "Short label (iPhone) of the AC fan-speed control; \"Fan speed\" on wider screens."
@@ -1870,7 +1886,7 @@
   },
   {
     "key": "Find out by itself",
-    "at": "web/src/editor/connections.js:515"
+    "at": "web/src/editor/connections.js:538"
   },
   {
     "key": "Find the vacuum",
@@ -1886,7 +1902,7 @@
   },
   {
     "key": "Flip image",
-    "at": "web/src/ui/camera.js:498"
+    "at": "web/src/ui/camera.js:528"
   },
   {
     "key": "Floor",
@@ -1931,7 +1947,7 @@
   },
   {
     "key": "For a camera on your network that serves its own picture: an HLS playlist, an MJPEG stream or a JPEG snapshot. The address may carry the camera’s user name and password.",
-    "at": "web/src/editor/connections.js:758"
+    "at": "web/src/editor/connections.js:788"
   },
   {
     "key": "For photos of your rooms and edits to the 3D model, connect it as a connector (Claude, ChatGPT) instead — that needs more than opening links.",
@@ -1939,15 +1955,15 @@
   },
   {
     "key": "Forget",
-    "at": "web/src/editor/connections.js:501"
+    "at": "web/src/editor/connections.js:524"
   },
   {
     "key": "Forget this list",
-    "at": "web/src/editor/connections.js:543"
+    "at": "web/src/editor/connections.js:567"
   },
   {
     "key": "Forget this TV",
-    "at": "web/src/editor/connections.js:501"
+    "at": "web/src/editor/connections.js:524"
   },
   {
     "key": "Fourth floor",
@@ -1963,7 +1979,7 @@
   },
   {
     "key": "From the remote",
-    "at": "web/src/editor/connections.js:693"
+    "at": "web/src/editor/connections.js:723"
   },
   {
     "key": "From X",
@@ -1971,7 +1987,7 @@
   },
   {
     "key": "From your iPhone",
-    "at": "web/src/editor/connections.js:540"
+    "at": "web/src/editor/connections.js:564"
   },
   {
     "key": "From Z",
@@ -1979,7 +1995,7 @@
   },
   {
     "key": "Full screen",
-    "at": "web/src/ui/camera.js:443"
+    "at": "web/src/ui/camera.js:456"
   },
   {
     "key": "Furniture",
@@ -2050,7 +2066,7 @@
   },
   {
     "key": "HLS video (.m3u8)",
-    "at": "web/src/editor/connections.js:735"
+    "at": "web/src/editor/connections.js:765"
   },
   {
     "key": "Home",
@@ -2063,7 +2079,7 @@
   },
   {
     "key": "Home screen",
-    "at": "web/src/editor/connections.js:656"
+    "at": "web/src/editor/connections.js:686"
   },
   {
     "key": "Home settings",
@@ -2079,7 +2095,7 @@
   },
   {
     "key": "How it works",
-    "at": "web/src/editor/connections.js:546"
+    "at": "web/src/editor/connections.js:570"
   },
   {
     "key": "Icon",
@@ -2204,7 +2220,7 @@
   },
   {
     "key": "Info",
-    "at": "web/src/editor/connections.js:657"
+    "at": "web/src/editor/connections.js:687"
   },
   {
     "key": "Infrared goes one way: on, off and the volume are the app’s guess, not what the TV reports.",
@@ -2212,7 +2228,7 @@
   },
   {
     "key": "Infrared remote",
-    "at": "web/src/editor/connections.js:726"
+    "at": "web/src/editor/connections.js:756"
   },
   {
     "key": "Inner walls shown, m",
@@ -2220,7 +2236,7 @@
   },
   {
     "key": "Input",
-    "at": "web/src/editor/connections.js:656"
+    "at": "web/src/editor/connections.js:686"
   },
   {
     "key": "Inputs",
@@ -2232,7 +2248,7 @@
   },
   {
     "key": "IR goes one way: the TV never says whether it is on, so the panel shows its best guess.",
-    "at": "web/src/editor/connections.js:725"
+    "at": "web/src/editor/connections.js:755"
   },
   {
     "key": "Items",
@@ -2240,11 +2256,11 @@
   },
   {
     "key": "Its lamps, air conditioners and thermometers appear here. Link them like any other device.",
-    "at": "web/src/editor/connections.js:550"
+    "at": "web/src/editor/connections.js:574"
   },
   {
     "key": "just now",
-    "at": "web/src/ui/camera.js:399"
+    "at": "web/src/ui/camera.js:409"
   },
   {
     "key": "Keep editing",
@@ -2252,7 +2268,7 @@
   },
   {
     "key": "Kind",
-    "at": "web/src/editor/connections.js:521"
+    "at": "web/src/editor/connections.js:544"
   },
   {
     "key": "Kitchen island",
@@ -2272,7 +2288,7 @@
   },
   {
     "key": "Learned keys",
-    "at": "web/src/editor/connections.js:723"
+    "at": "web/src/editor/connections.js:753"
   },
   {
     "key": "Leave all three off for a lamp on a plain smart plug: it is then a simple on/off switch.",
@@ -2284,7 +2300,7 @@
   },
   {
     "key": "Left",
-    "at": "web/src/editor/connections.js:655"
+    "at": "web/src/editor/connections.js:685"
   },
   {
     "key": "Length, m",
@@ -2437,11 +2453,11 @@
   },
   {
     "key": "Loading your devices…",
-    "at": "web/src/editor/connections.js:640"
+    "at": "web/src/editor/connections.js:670"
   },
   {
     "key": "Loading your Tap-to-Run scenes…",
-    "at": "web/src/editor/connections.js:718"
+    "at": "web/src/editor/connections.js:748"
   },
   {
     "key": "Long-lived access token",
@@ -2469,11 +2485,11 @@
   },
   {
     "key": "Looking for TVs…",
-    "at": "web/src/editor/connections.js:505"
+    "at": "web/src/editor/connections.js:528"
   },
   {
     "key": "Louder",
-    "at": "web/src/editor/connections.js:653"
+    "at": "web/src/editor/connections.js:683"
   },
   {
     "key": "Make a new link; the current one stops working",
@@ -2489,18 +2505,18 @@
   },
   {
     "key": "Matched what it can do: {capabilities}",
-    "at": "web/src/editor/connections.js:631",
+    "at": "web/src/editor/connections.js:658",
     "placeholders": [
       "capabilities"
     ]
   },
   {
     "key": "Matched: an on/off switch",
-    "at": "web/src/editor/connections.js:632"
+    "at": "web/src/editor/connections.js:659"
   },
   {
     "key": "Menu",
-    "at": "web/src/editor/connections.js:656"
+    "at": "web/src/editor/connections.js:686"
   },
   {
     "key": "Min / max °C",
@@ -2508,11 +2524,11 @@
   },
   {
     "key": "MJPEG stream",
-    "at": "web/src/editor/connections.js:736"
+    "at": "web/src/editor/connections.js:766"
   },
   {
     "key": "Mode",
-    "at": "web/src/ui/panel.js:542"
+    "at": "web/src/ui/panel.js:548"
   },
   {
     "key": "Mopping",
@@ -2520,11 +2536,11 @@
   },
   {
     "key": "Motion",
-    "at": "web/src/ui/camera.js:408"
+    "at": "web/src/ui/camera.js:418"
   },
   {
     "key": "Motion · {time}",
-    "at": "web/src/ui/camera.js:417",
+    "at": "web/src/ui/camera.js:430",
     "placeholders": [
       "time"
     ]
@@ -2551,7 +2567,7 @@
   },
   {
     "key": "Mute",
-    "at": "web/src/editor/connections.js:653"
+    "at": "web/src/editor/connections.js:683"
   },
   {
     "key": "Muted",
@@ -2603,23 +2619,23 @@
   },
   {
     "key": "Night vision",
-    "at": "web/src/ui/camera.js:492"
+    "at": "web/src/ui/camera.js:522"
   },
   {
     "key": "night vision|Auto",
-    "at": "web/src/ui/camera.js:19",
+    "at": "web/src/ui/camera.js:20",
     "context": "night vision",
     "text": "Auto"
   },
   {
     "key": "night vision|Off",
-    "at": "web/src/ui/camera.js:19",
+    "at": "web/src/ui/camera.js:20",
     "context": "night vision",
     "text": "Off"
   },
   {
     "key": "night vision|On",
-    "at": "web/src/ui/camera.js:19",
+    "at": "web/src/ui/camera.js:20",
     "context": "night vision",
     "text": "On"
   },
@@ -2645,7 +2661,7 @@
   },
   {
     "key": "No other TVs found.",
-    "at": "web/src/editor/connections.js:510"
+    "at": "web/src/editor/connections.js:533"
   },
   {
     "key": "No snapping",
@@ -2653,11 +2669,11 @@
   },
   {
     "key": "No Tap-to-Run scenes in Smart Life yet.",
-    "at": "web/src/editor/connections.js:719"
+    "at": "web/src/editor/connections.js:749"
   },
   {
     "key": "No TVs found. Switch the TV on, check it is on this Wi-Fi, or type its address below.",
-    "at": "web/src/editor/connections.js:510"
+    "at": "web/src/editor/connections.js:533"
   },
   {
     "key": "Nobody pressed the button in time. Try again.",
@@ -2665,7 +2681,7 @@
   },
   {
     "key": "None — estimated",
-    "at": "web/src/editor/connections.js:576"
+    "at": "web/src/editor/connections.js:600"
   },
   {
     "key": "None found by itself. Type its address below.",
@@ -2688,19 +2704,19 @@
   },
   {
     "key": "Not linked",
-    "at": "web/src/editor/connections.js:693"
+    "at": "web/src/editor/connections.js:723"
   },
   {
     "key": "Not linked — demo camera",
-    "at": "web/src/editor/connections.js:576"
+    "at": "web/src/editor/connections.js:600"
   },
   {
     "key": "Not linked — demo TV",
-    "at": "web/src/editor/connections.js:576"
+    "at": "web/src/editor/connections.js:600"
   },
   {
     "key": "Not linked — simulated",
-    "at": "web/src/editor/connections.js:576"
+    "at": "web/src/editor/connections.js:600"
   },
   {
     "key": "Nothing selected",
@@ -2712,7 +2728,7 @@
   },
   {
     "key": "Nothing yet. Switch a lamp in this room and the camera sees it.",
-    "at": "web/src/ui/camera.js:541"
+    "at": "web/src/ui/camera.js:571"
   },
   {
     "key": "now",
@@ -2734,14 +2750,14 @@
   },
   {
     "key": "Off in {time}",
-    "at": "web/src/ui/panel.js:569",
+    "at": "web/src/ui/panel.js:575",
     "placeholders": [
       "time"
     ]
   },
   {
     "key": "offline",
-    "at": "web/src/editor/connections.js:644"
+    "at": "web/src/editor/connections.js:674"
   },
   {
     "key": "Offline",
@@ -2749,7 +2765,7 @@
   },
   {
     "key": "OK",
-    "at": "web/src/editor/connections.js:655"
+    "at": "web/src/editor/connections.js:685"
   },
   {
     "key": "On",
@@ -2766,7 +2782,7 @@
   },
   {
     "key": "On the iPhone: House Control → Settings → Apple Home → Connect, and allow access to your Home data.",
-    "at": "web/src/editor/connections.js:549"
+    "at": "web/src/editor/connections.js:573"
   },
   {
     "key": "On the wall",
@@ -2774,7 +2790,7 @@
   },
   {
     "key": "On this network",
-    "at": "web/src/editor/connections.js:504"
+    "at": "web/src/editor/connections.js:527"
   },
   {
     "key": "On top",
@@ -2790,7 +2806,7 @@
   },
   {
     "key": "On/off sends the linked Smart Life Tap-to-Run IR commands. Power state is estimated.",
-    "at": "web/src/editor/connections.js:645"
+    "at": "web/src/editor/connections.js:675"
   },
   {
     "key": "One big room",
@@ -2825,7 +2841,7 @@
   },
   {
     "key": "Open Connections",
-    "at": "web/src/editor/connections.js:606"
+    "at": "web/src/editor/connections.js:633"
   },
   {
     "key": "Open passage",
@@ -2833,7 +2849,7 @@
   },
   {
     "key": "Open the app to see this camera",
-    "at": "web/src/ui/camera.js:293"
+    "at": "web/src/ui/camera.js:303"
   },
   {
     "key": "Open the guide",
@@ -2841,7 +2857,7 @@
   },
   {
     "key": "Open to watch",
-    "at": "web/src/ui/camera.js:311"
+    "at": "web/src/ui/camera.js:280"
   },
   {
     "key": "Opening",
@@ -2886,7 +2902,7 @@
   },
   {
     "key": "Other Tap-to-Run",
-    "at": "web/src/editor/connections.js:696"
+    "at": "web/src/editor/connections.js:726"
   },
   {
     "key": "Outdoor temperature, °C",
@@ -2918,15 +2934,15 @@
   },
   {
     "key": "Pair by address",
-    "at": "web/src/editor/connections.js:517"
+    "at": "web/src/editor/connections.js:540"
   },
   {
     "key": "Pair your iPhone with this Mac: right-click the menu bar icon → Pair Phone….",
-    "at": "web/src/editor/connections.js:548"
+    "at": "web/src/editor/connections.js:572"
   },
   {
     "key": "Paired TVs",
-    "at": "web/src/editor/connections.js:497"
+    "at": "web/src/editor/connections.js:520"
   },
   {
     "key": "Paired with {name}",
@@ -2945,7 +2961,7 @@
   },
   {
     "key": "Pairing…",
-    "at": "web/src/editor/connections.js:485"
+    "at": "web/src/editor/connections.js:502"
   },
   {
     "key": "Password",
@@ -3025,7 +3041,7 @@
   },
   {
     "key": "Play or pause",
-    "at": "web/src/editor/connections.js:657"
+    "at": "web/src/editor/connections.js:687"
   },
   {
     "key": "Position & size, m",
@@ -3037,7 +3053,7 @@
   },
   {
     "key": "Power",
-    "at": "web/src/editor/connections.js:652"
+    "at": "web/src/editor/connections.js:682"
   },
   {
     "key": "Presents under the tree",
@@ -3053,7 +3069,7 @@
   },
   {
     "key": "Privacy mode",
-    "at": "web/src/ui/camera.js:274"
+    "at": "web/src/ui/camera.js:284"
   },
   {
     "key": "Private by design",
@@ -3065,7 +3081,7 @@
   },
   {
     "key": "Quieter",
-    "at": "web/src/editor/connections.js:653"
+    "at": "web/src/editor/connections.js:683"
   },
   {
     "key": "Quit House Control",
@@ -3073,11 +3089,11 @@
   },
   {
     "key": "Real camera",
-    "at": "web/src/editor/connections.js:752"
+    "at": "web/src/editor/connections.js:782"
   },
   {
     "key": "Real device",
-    "at": "web/src/editor/connections.js:602"
+    "at": "web/src/editor/connections.js:629"
   },
   {
     "key": "Real devices",
@@ -3089,11 +3105,11 @@
   },
   {
     "key": "Recognise by the address",
-    "at": "web/src/editor/connections.js:734"
+    "at": "web/src/editor/connections.js:764"
   },
   {
     "key": "Recording",
-    "at": "web/src/ui/camera.js:418"
+    "at": "web/src/ui/camera.js:431"
   },
   {
     "key": "Redo",
@@ -3155,7 +3171,7 @@
   },
   {
     "key": "Right",
-    "at": "web/src/editor/connections.js:655"
+    "at": "web/src/editor/connections.js:685"
   },
   {
     "key": "Roborock emailed a code to {email}. It can take a minute; look in the spam folder too.",
@@ -3182,7 +3198,7 @@
   },
   {
     "key": "Roku and Google Cast need nothing more. Cast shows what plays and sets the volume, but has no arrow keys.",
-    "at": "web/src/editor/connections.js:526"
+    "at": "web/src/editor/connections.js:550"
   },
   {
     "key": "Room",
@@ -3220,7 +3236,7 @@
   },
   {
     "key": "Room **{temp}°C**",
-    "at": "web/src/ui/panel.js:573",
+    "at": "web/src/ui/panel.js:579",
     "placeholders": [
       "temp"
     ],
@@ -3228,7 +3244,7 @@
   },
   {
     "key": "Room temperature",
-    "at": "web/src/editor/connections.js:776"
+    "at": "web/src/editor/connections.js:806"
   },
   {
     "key": "Rooms",
@@ -3248,7 +3264,7 @@
   },
   {
     "key": "Samsung and LG: the TV asks to allow House Control. Say yes with its remote.",
-    "at": "web/src/editor/connections.js:525"
+    "at": "web/src/editor/connections.js:549"
   },
   {
     "key": "Save",
@@ -3328,11 +3344,11 @@
   },
   {
     "key": "Sends with this remote",
-    "at": "web/src/editor/connections.js:695"
+    "at": "web/src/editor/connections.js:725"
   },
   {
     "key": "sent {time}",
-    "at": "web/src/editor/connections.js:542",
+    "at": "web/src/editor/connections.js:566",
     "placeholders": [
       "time"
     ]
@@ -3350,7 +3366,7 @@
   },
   {
     "key": "Set it up on your iPhone",
-    "at": "web/src/editor/connections.js:546"
+    "at": "web/src/editor/connections.js:570"
   },
   {
     "key": "Set up on your iPhone",
@@ -3358,7 +3374,7 @@
   },
   {
     "key": "Settings",
-    "at": "web/src/editor/connections.js:657"
+    "at": "web/src/editor/connections.js:687"
   },
   {
     "key": "Settings and floor plans",
@@ -3430,19 +3446,23 @@
   },
   {
     "key": "Simulated. Connect Roborock, Home Assistant or Smart Life to control the real robot.",
-    "at": "web/src/editor/connections.js:604"
+    "at": "web/src/editor/connections.js:631"
   },
   {
     "key": "Simulated. Connect Smart Life, Home Assistant, Philips Hue, Homebridge or Apple Home to control the real one.",
-    "at": "web/src/editor/connections.js:605"
+    "at": "web/src/editor/connections.js:632"
   },
   {
     "key": "Singapore",
     "at": "web/src/editor/editor.js:38"
   },
   {
+    "key": "Skip",
+    "at": "web/src/editor/connections.js:511"
+  },
+  {
     "key": "Sleep",
-    "at": "web/src/ui/panel.js:547",
+    "at": "web/src/ui/panel.js:553",
     "note": "AC sleep mode."
   },
   {
@@ -3459,15 +3479,15 @@
   },
   {
     "key": "Snapshot saved",
-    "at": "web/src/ui/camera.js:474"
+    "at": "web/src/ui/camera.js:504"
   },
   {
     "key": "Snapshot saved to Pictures",
-    "at": "web/src/ui/camera.js:474"
+    "at": "web/src/ui/camera.js:504"
   },
   {
     "key": "Snapshot taken",
-    "at": "web/src/ui/camera.js:474"
+    "at": "web/src/ui/camera.js:504"
   },
   {
     "key": "Sofa",
@@ -3531,11 +3551,19 @@
   },
   {
     "key": "Status light",
-    "at": "web/src/ui/camera.js:499"
+    "at": "web/src/ui/camera.js:529"
+  },
+  {
+    "key": "Step 1 of 2 (remote and now playing): type the four-digit code on the TV.",
+    "at": "web/src/editor/connections.js:507"
+  },
+  {
+    "key": "Step 2 of 2 (apps and typing): type the second four-digit code on the TV.",
+    "at": "web/src/editor/connections.js:508"
   },
   {
     "key": "Still picture, refreshed",
-    "at": "web/src/editor/connections.js:737"
+    "at": "web/src/editor/connections.js:767"
   },
   {
     "key": "Stone",
@@ -3563,11 +3591,11 @@
   },
   {
     "key": "Stream address",
-    "at": "web/src/editor/connections.js:755"
+    "at": "web/src/editor/connections.js:785"
   },
   {
     "key": "Streamed straight from {host}",
-    "at": "web/src/ui/camera.js:514",
+    "at": "web/src/ui/camera.js:544",
     "placeholders": [
       "host"
     ]
@@ -3582,11 +3610,11 @@
   },
   {
     "key": "Style and length are set in the editor.",
-    "at": "web/src/ui/panel.js:681"
+    "at": "web/src/ui/panel.js:687"
   },
   {
     "key": "Style, height, colour, baubles and topper are set in the editor.",
-    "at": "web/src/ui/panel.js:681"
+    "at": "web/src/ui/panel.js:687"
   },
   {
     "key": "Suction",
@@ -3622,11 +3650,11 @@
   },
   {
     "key": "Switch off in",
-    "at": "web/src/ui/panel.js:505"
+    "at": "web/src/ui/panel.js:511"
   },
   {
     "key": "Switched from your iPhone; simulated on this Mac.",
-    "at": "web/src/editor/connections.js:646"
+    "at": "web/src/editor/connections.js:676"
   },
   {
     "key": "Table lamp",
@@ -3634,7 +3662,7 @@
   },
   {
     "key": "Take a snapshot",
-    "at": "web/src/ui/camera.js:444"
+    "at": "web/src/ui/camera.js:457"
   },
   {
     "key": "Takes its {n} rooms with their lamps, ACs, furniture, doors and windows.",
@@ -3667,7 +3695,7 @@
   },
   {
     "key": "Tap-to-Run",
-    "at": "web/src/editor/connections.js:696"
+    "at": "web/src/editor/connections.js:726"
   },
   {
     "key": "Temperature sensors",
@@ -3676,6 +3704,10 @@
   {
     "key": "That code did not work. Enter the current one.",
     "at": "web/src/editor/connections.js:321"
+  },
+  {
+    "key": "The Apple Home camera is unavailable.",
+    "at": "web/src/ui/camera.js:468"
   },
   {
     "key": "The assistant reads the guide behind the link and opens the matching action links. Watch them land below.",
@@ -3687,7 +3719,7 @@
   },
   {
     "key": "The camera sent no picture. It may be switched off or out of reach.",
-    "at": "web/src/ui/camera.js:119"
+    "at": "web/src/ui/camera.js:120"
   },
   {
     "key": "The code expired. Press “Show QR code” again.",
@@ -3719,19 +3751,23 @@
   },
   {
     "key": "the TV",
-    "at": "web/src/editor/connections.js:489"
+    "at": "web/src/editor/connections.js:512"
+  },
+  {
+    "key": "The TV shows a four-digit code. Type it here.",
+    "at": "web/src/editor/connections.js:509"
   },
   {
     "key": "The TV shows six letters and digits. Type them here.",
-    "at": "web/src/editor/connections.js:490"
+    "at": "web/src/editor/connections.js:506"
   },
   {
     "key": "The video could not be loaded",
-    "at": "web/src/ui/camera.js:265"
+    "at": "web/src/ui/camera.js:268"
   },
   {
     "key": "Thermometer",
-    "at": "web/src/editor/connections.js:777"
+    "at": "web/src/editor/connections.js:807"
   },
   {
     "key": "Third floor",
@@ -3739,11 +3775,11 @@
   },
   {
     "key": "This camera has no picture to show here",
-    "at": "web/src/ui/camera.js:311"
+    "at": "web/src/ui/camera.js:321"
   },
   {
     "key": "This device was not found in its platform right now.",
-    "at": "web/src/editor/connections.js:639"
+    "at": "web/src/editor/connections.js:669"
   },
   {
     "key": "This Homebridge has no sign-in: nothing else to enter.",
@@ -3759,7 +3795,7 @@
   },
   {
     "key": "This view cannot play the stream",
-    "at": "web/src/ui/camera.js:286"
+    "at": "web/src/ui/camera.js:296"
   },
   {
     "key": "Tick it for a room button: one tap on, the next tap off.",
@@ -3771,7 +3807,7 @@
   },
   {
     "key": "Tilt down",
-    "at": "web/src/ui/camera.js:446"
+    "at": "web/src/ui/camera.js:459"
   },
   {
     "key": "Tilt down, °",
@@ -3779,15 +3815,15 @@
   },
   {
     "key": "Tilt up",
-    "at": "web/src/ui/camera.js:446"
+    "at": "web/src/ui/camera.js:459"
   },
   {
     "key": "Timer",
-    "at": "web/src/ui/panel.js:569"
+    "at": "web/src/ui/panel.js:575"
   },
   {
     "key": "Timer: off in {time}",
-    "at": "web/src/ui/panel.js:570",
+    "at": "web/src/ui/panel.js:576",
     "placeholders": [
       "time"
     ]
@@ -3908,15 +3944,15 @@
   },
   {
     "key": "Turn left",
-    "at": "web/src/ui/camera.js:446"
+    "at": "web/src/ui/camera.js:459"
   },
   {
     "key": "Turn off",
-    "at": "web/src/editor/connections.js:652"
+    "at": "web/src/editor/connections.js:682"
   },
   {
     "key": "Turn on",
-    "at": "web/src/editor/connections.js:652"
+    "at": "web/src/editor/connections.js:682"
   },
   {
     "key": "Turn on accessory control if it is off: Settings → Startup & Environment → “Enable UI Accessory Control (-I)”, then restart Homebridge.",
@@ -3924,11 +3960,11 @@
   },
   {
     "key": "Turn right",
-    "at": "web/src/ui/camera.js:446"
+    "at": "web/src/ui/camera.js:459"
   },
   {
     "key": "Turn the camera on",
-    "at": "web/src/ui/camera.js:274"
+    "at": "web/src/ui/camera.js:284"
   },
   {
     "key": "Turn, °",
@@ -3959,11 +3995,11 @@
   },
   {
     "key": "TV guide",
-    "at": "web/src/ui/tv.js:172"
+    "at": "web/src/ui/tv.js:171"
   },
   {
     "key": "TV paired",
-    "at": "web/src/editor/connections.js:470"
+    "at": "web/src/editor/connections.js:471"
   },
   {
     "key": "TVs",
@@ -3987,7 +4023,7 @@
   },
   {
     "key": "Type the code on {name}",
-    "at": "web/src/editor/connections.js:489",
+    "at": "web/src/editor/connections.js:512",
     "placeholders": [
       "name"
     ]
@@ -4026,7 +4062,7 @@
   },
   {
     "key": "Up",
-    "at": "web/src/editor/connections.js:655"
+    "at": "web/src/editor/connections.js:685"
   },
   {
     "key": "Up to the floor above",
@@ -4179,6 +4215,14 @@
     "at": "web/src/island/island.js:89"
   },
   {
+    "key": "Watch live",
+    "at": "web/src/ui/camera.js:473"
+  },
+  {
+    "key": "Watch this Apple Home camera on iPhone or iPad",
+    "at": "web/src/ui/camera.js:279"
+  },
+  {
     "key": "water|High",
     "at": "web/src/ui/vacuum.js:14",
     "context": "water",
@@ -4224,7 +4268,7 @@
   },
   {
     "key": "What pairing gives stays on this device and goes to the devices you paired with it, over their encrypted link. TVs from Home Assistant and Homebridge are listed under those connections.",
-    "at": "web/src/editor/connections.js:527"
+    "at": "web/src/editor/connections.js:551"
   },
   {
     "key": "What the lights start with. Change them any time in the tree’s card in the panel. Link the tree to the smart plug its lights are plugged into to switch them for real.",
@@ -4236,7 +4280,7 @@
   },
   {
     "key": "White",
-    "at": "web/src/ui/panel.js:647"
+    "at": "web/src/ui/panel.js:653"
   },
   {
     "key": "white temperature",
@@ -4252,7 +4296,7 @@
   },
   {
     "key": "Whole home",
-    "at": "web/src/ui/panel.js:794"
+    "at": "web/src/ui/panel.js:800"
   },
   {
     "key": "Width",

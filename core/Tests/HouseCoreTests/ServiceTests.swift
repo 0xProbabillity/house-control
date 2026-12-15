@@ -509,6 +509,78 @@ final class ServiceTests: XCTestCase {
         } catch {}
     }
 
+    func testNativeAppleHomeViewerResolvesOnlyLinkedCamerasInTheActivePlan() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let hub = DeviceHub(directory: dir, secret: { _ in MemorySecretStore() }, homeKit: FakeService())
+        hub.setLinks(from: [
+            "cameras": [
+                ["id": "apple", "link": ["service": "homekit", "id": "profile"]],
+                ["id": "ha", "link": ["service": "homeassistant", "id": "camera.ha"]],
+                ["id": "demo"],
+            ],
+            "lights": [["id": "light", "link": ["service": "homekit", "id": "not-a-camera"]]],
+        ])
+        XCTAssertEqual(hub.appleHomeCameraID(appId: "apple"), "profile")
+        for id in ["profile", "ha", "demo", "light", "missing"] {
+            XCTAssertNil(hub.appleHomeCameraID(appId: id))
+        }
+        hub.setLinks(from: nil)
+        XCTAssertNil(hub.appleHomeCameraID(appId: "apple"))
+    }
+
+    func testAppleHomeCameraSnapshotGivesNativeViewerErrorWhenConnected() async {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let service = NonCameraHomeKitService()
+        let hub = DeviceHub(directory: dir, secret: { _ in MemorySecretStore() }, homeKit: service)
+        hub.setLinks(from: ["cameras": [["id": "apple", "link": ["service": "homekit", "id": "profile"]]]])
+
+        do {
+            _ = try await hub.cameraSnapshot(appId: "apple")
+            XCTFail("expected native viewer error")
+        } catch {
+            XCTAssertEqual(error.localizedDescription, "Apple Home cameras are shown in the native viewer")
+        }
+
+        service.connected = false
+        do {
+            _ = try await hub.cameraSnapshot(appId: "apple")
+            XCTFail("expected connect error")
+        } catch {
+            XCTAssertEqual(error.localizedDescription, "Connect Apple Home to see this camera")
+        }
+    }
+
+    func testAppleHomePreviewPolicyCapsDeduplicatesAndValidatesBounds() {
+        let links = [
+            "cam1": "prof-a",
+            "cam1Dup": "prof-a",
+            "cam2": "prof-b",
+            "cam3": "prof-c",
+            "tiny": "prof-d",
+            "offscreen": "prof-e",
+            "nan": "prof-f",
+        ]
+        let raw: [[String: Any]] = [
+            ["id": "unlinked", "x": 10.0, "y": 10.0, "width": 120.0, "height": 80.0],
+            ["id": "tiny", "x": 10.0, "y": 10.0, "width": 39.0, "height": 80.0],
+            ["id": "offscreen", "x": -5.0, "y": 10.0, "width": 120.0, "height": 80.0],
+            ["id": "nan", "x": Double.nan, "y": 10.0, "width": 120.0, "height": 80.0],
+            ["id": "cam1", "x": 12.0, "y": 20.0, "width": 140.0, "height": 90.0, "radius": 20.0],
+            ["id": "cam1Dup", "x": 12.0, "y": 120.0, "width": 140.0, "height": 90.0, "radius": 99.0],
+            ["id": "cam2", "x": 12.0, "y": 220.0, "width": 140.0, "height": 90.0, "radius": 40.0],
+            ["id": "cam3", "x": 12.0, "y": 320.0, "width": 140.0, "height": 90.0],
+        ]
+        let selected = AppleHomePreviewPolicy.selectSlots(from: raw, boundsWidth: 400, boundsHeight: 800,
+                                                          resolveProfileID: { links[$0] })
+        XCTAssertEqual(selected.count, AppleHomePreviewPolicy.maxConcurrent)
+        XCTAssertEqual(selected, [
+            .init(planID: "cam1", profileID: "prof-a", x: 12, y: 20, width: 140, height: 90, cornerRadius: 20),
+            .init(planID: "cam2", profileID: "prof-b", x: 12, y: 220, width: 140, height: 90, cornerRadius: 24),
+        ])
+    }
+
     func testHubRoutesLinkedDevicesToTheirPlatform() async {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -763,5 +835,20 @@ private final class FakeService: DeviceService, CameraSource {
         sent.append((kind, id, patch))
     }
     func watch(_ ids: Set<String>) { watched = ids }
+    func disconnect() {}
+}
+
+@MainActor
+private final class NonCameraHomeKitService: DeviceService {
+    let id = "homekit"
+    let title = "Apple Home"
+    var onChange: (() -> Void)?
+    var connected = true
+    var isConnected: Bool { connected }
+    var info: [String: Any] { ["connected": connected] }
+    func devices() async throws -> [ServiceDevice] { [] }
+    func read(_ ids: Set<String>) async throws -> [String: DeviceReading] { [:] }
+    func send(kind: DeviceKind, id: String, patch: [String: Any], state: [String: Any]) async throws {}
+    func watch(_ ids: Set<String>) {}
     func disconnect() {}
 }

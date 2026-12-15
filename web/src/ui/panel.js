@@ -369,6 +369,7 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     }
     grid.replaceChildren(...nodes);
     grid.parentElement.scrollTop = 0;
+    feeds.refreshPreviews?.();
   }
 
   /* ---------- sheets ---------- */
@@ -397,6 +398,7 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     update();
     fitSheet();
     onFocus(target.kind === 'ac' || target.kind === 'camera' || target.kind === 'vacuum' || target.kind === 'tv' || store.lightCfg.get(target.id)?.festive ? target : { kind: 'room', id: store.lightCfg.get(target.id).room });
+    feeds.refreshPreviews?.();
   }
 
   function closeSheet() {
@@ -412,8 +414,12 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     fitSheet();
     onFocus(ui.room === 'all' ? null : { kind: 'room', id: ui.room });
     update();
+    feeds.refreshPreviews?.();
     return true;
   }
+
+  sheet.addEventListener('transitionend', (ev) => { if (ev.target === sheet) feeds.refreshPreviews?.(); });
+  panel.addEventListener('transitionend', (ev) => { if (ev.target === panel) feeds.refreshPreviews?.(); });
 
   // On a phone the sheet sits under the 3D model, and a colour light's (or an AC's with every
   // function) is taller than the room the model leaves it on most iPhones: the model gives up
@@ -841,8 +847,9 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
       toastEl.replaceChildren(...(ai ? [h('span.toast-ai', icon('sparkles', 13, 2.2), ai), h('span', text)] : [text]));
       toastEl.classList.toggle('ai', Boolean(ai));
       toastEl.classList.add('show');
+      feeds.refreshPreviews?.();
       clearTimeout(toastEl.timer);
-      toastEl.timer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+      toastEl.timer = setTimeout(() => { toastEl.classList.remove('show'); feeds.refreshPreviews?.(); }, 3200);
     },
     anchorMenu: clip,
   };

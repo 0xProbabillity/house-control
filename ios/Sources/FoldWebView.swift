@@ -29,6 +29,11 @@ final class FoldWebView: WKWebView {
         readFold()
     }
 
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        readFold()
+    }
+
     override func didMoveToWindow() {
         super.didMoveToWindow()
         #if compiler(>=6.4)
@@ -64,25 +69,37 @@ final class FoldWebView: WKWebView {
     }
 
     /// Only what lies along the top edge counts, and only something narrower than half the
-    /// view: a corner, not a band across the screen (that is what the safe area is for).
+    /// view that sits strictly in a top corner and extends past the top safe area — centered
+    /// cutouts (Dynamic Island, notch, multitasking pill) do not push the header aside.
     private static let topBand: CGFloat = 96
+
+    static func cornerInsets(for occlusions: [CGRect], in bounds: CGRect, safeTop: CGFloat) -> UIEdgeInsets {
+        var next = UIEdgeInsets.zero
+        for frame in occlusions {
+            let rect = frame.intersection(bounds)
+            guard !rect.isNull, !rect.isEmpty,
+                  rect.minY < Self.topBand, rect.maxY > safeTop,
+                  rect.width < bounds.width / 2 else { continue }
+            if rect.minX >= bounds.midX {
+                next.right = max(next.right, bounds.maxX - rect.minX)
+            } else if rect.maxX <= bounds.midX {
+                next.left = max(next.left, rect.maxX - bounds.minX)
+            } else {
+                continue
+            }
+            next.top = max(next.top, rect.maxY)
+        }
+        return UIEdgeInsets(top: next.top.rounded(.up), left: next.left.rounded(.up),
+                            bottom: 0, right: next.right.rounded(.up))
+    }
 
     #if compiler(>=6.4)
     @available(iOS 27.1, *)
     private func readCorners() {
-        var next = UIEdgeInsets.zero
-        for region in reservedRegions(kind: .occlusion) where region.isActive {
-            let rect = region.frame.intersection(bounds)
-            guard !rect.isNull, !rect.isEmpty, rect.minY < Self.topBand, rect.width < bounds.width / 2 else { continue }
-            if rect.midX > bounds.midX {
-                next.right = max(next.right, bounds.maxX - rect.minX)
-            } else {
-                next.left = max(next.left, rect.maxX - bounds.minX)
-            }
-            next.top = max(next.top, rect.maxY)
-        }
-        next = UIEdgeInsets(top: next.top.rounded(.up), left: next.left.rounded(.up),
-                            bottom: 0, right: next.right.rounded(.up))
+        let windowSafeTop = window.map { convert($0.safeAreaLayoutGuide.layoutFrame, from: $0).minY } ?? 0
+        let safeTop = max(safeAreaInsets.top, windowSafeTop)
+        let activeFrames = reservedRegions(kind: .occlusion).filter(\.isActive).map(\.frame)
+        let next = Self.cornerInsets(for: activeFrames, in: bounds, safeTop: safeTop)
         guard next != corners else { return }
         corners = next
         onCorners?(next)

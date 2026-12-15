@@ -22,7 +22,7 @@ const SRC = join(ROOT, 'web', 'src');
 const PLANS = join(ROOT, 'web', 'public', 'plans');
 const LOCALES = join(SRC, 'locales');
 const OUT = join(LOCALES, 'en.keys.json');
-const LANGUAGES = ['ja', 'fr', 'es', 'de', 'it', 'el', 'tr', 'zh-Hant', 'ru'];
+const LANGUAGES = ['ja', 'fr', 'es', 'de', 'it', 'el', 'tr', 'zh-Hant', 'ru', 'ca'];
 const SKIP = new Set(['agent/tools.js', 'agent/plan-edit.js']);
 
 // What a translator cannot tell from the English alone.

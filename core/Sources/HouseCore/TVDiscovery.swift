@@ -10,9 +10,10 @@ public struct FoundTV: Equatable {
     public var model: String?
     public var maker: String?
     public var castHost: String?
+    public var companionPort: Int?
 
     public init(kind: String, name: String, host: String, port: Int? = nil, model: String? = nil,
-                maker: String? = nil, castHost: String? = nil) {
+                maker: String? = nil, castHost: String? = nil, companionPort: Int? = nil) {
         self.kind = kind
         self.name = name
         self.host = host
@@ -20,6 +21,7 @@ public struct FoundTV: Equatable {
         self.model = model
         self.maker = maker
         self.castHost = castHost
+        self.companionPort = companionPort
     }
 
     public var dictionary: [String: Any] {
@@ -28,6 +30,7 @@ public struct FoundTV: Equatable {
         if let model { d["model"] = model }
         if let maker { d["maker"] = maker }
         if let castHost { d["castHost"] = castHost }
+        if let companionPort { d["companionPort"] = companionPort }
         return d
     }
 }
@@ -43,8 +46,9 @@ enum TVDiscovery {
     static func scan() async -> [FoundTV] {
         async let androidTVs = bonjour("_androidtvremote2._tcp", seconds: listen)
         async let casts = bonjour("_googlecast._tcp", seconds: listen)
-        // Only the AirPlay receivers made by a TV maker we speak to are worth resolving.
-        async let airplays = bonjour("_airplay._tcp", seconds: listen) { airPlayKind($0["manufacturer"] ?? "") != nil }
+        // AirPlay receivers made by a TV maker we speak to, plus Apple TVs (not HomePods or Macs).
+        async let airplays = bonjour("_airplay._tcp", seconds: listen) { airPlayKind(txt: $0) != nil }
+        async let companions = bonjour("_companion-link._tcp", seconds: listen) { AppleTVInfo.isAppleTVModel($0["rpmd"]) }
         async let answers = SSDP.search(seconds: listen)
 
         var found: [FoundTV] = []
@@ -56,10 +60,19 @@ enum TVDiscovery {
             found.append(FoundTV(kind: "cast", name: name, host: cast.host, port: cast.port, model: cast.txt["md"]))
         }
         for tv in await airplays {
-            // Apple's own devices and everything that is not a TV we can speak to stay out.
-            guard let kind = airPlayKind(tv.txt["manufacturer"] ?? "") else { continue }
-            found.append(FoundTV(kind: kind, name: tv.name, host: tv.host, model: tv.txt["model"],
-                                 maker: tv.txt["manufacturer"]))
+            // HomePods, Macs and third-party speakers stay out.
+            guard let kind = airPlayKind(txt: tv.txt) else { continue }
+            if kind == "appletv" {
+                found.append(FoundTV(kind: "appletv", name: tv.name, host: tv.host, port: tv.port,
+                                     model: tv.txt["model"].map(AppleTVInfo.modelName), maker: "Apple"))
+            } else {
+                found.append(FoundTV(kind: kind, name: tv.name, host: tv.host, model: tv.txt["model"],
+                                     maker: tv.txt["manufacturer"]))
+            }
+        }
+        for tv in await companions {
+            found.append(FoundTV(kind: "appletv", name: tv.name, host: tv.host,
+                                 model: tv.txt["rpmd"].map(AppleTVInfo.modelName), maker: "Apple", companionPort: tv.port))
         }
         let ssdp = await answers
         // SSDP gives only an address: the TV is asked for its name, all at once and briefly.
@@ -94,7 +107,7 @@ enum TVDiscovery {
                 guard case .service(let name, _, _, _) = result.endpoint else { continue }
                 var txt: [String: String] = [:]
                 if case .bonjour(let record) = result.metadata {
-                    for (key, value) in record.dictionary { txt[key] = value }
+                    txt = Self.normalizeTXT(record.dictionary)
                 }
                 guard keep(txt) else { continue }
                 let endpoint = result.endpoint
@@ -148,6 +161,15 @@ enum TVDiscovery {
         }
     }
 
+    /// Normalizes Bonjour TXT record keys to lowercase so lookups such as `rpMd`/`rpmd` are case-insensitive.
+    static func normalizeTXT(_ raw: [String: String]) -> [String: String] {
+        var out: [String: String] = [:]
+        for (key, value) in raw {
+            out[key.lowercased()] = value
+        }
+        return out
+    }
+
     /// The kind of TV an AirPlay receiver is, by its `manufacturer`; nil for anything else.
     static func airPlayKind(_ manufacturer: String) -> String? {
         let m = manufacturer.lowercased()
@@ -155,6 +177,12 @@ enum TVDiscovery {
         if m == "lg" || m.hasPrefix("lg ") || m.contains("lg electronics") { return "lg" }
         if m.contains("roku") { return "roku" }
         return nil
+    }
+
+    /// The kind of TV an AirPlay TXT record describes: Apple TVs by model, otherwise by manufacturer.
+    static func airPlayKind(txt: [String: String]) -> String? {
+        if AppleTVInfo.isAppleTVModel(txt["model"]) { return "appletv" }
+        return airPlayKind(txt["manufacturer"] ?? "")
     }
 
     /// An SSDP answer as a TV, with the name it gives when asked (a second at most).
@@ -192,6 +220,7 @@ enum TVDiscovery {
                 out[i].port = out[i].port ?? tv.port
                 out[i].model = out[i].model ?? tv.model
                 out[i].maker = out[i].maker ?? tv.maker
+                out[i].companionPort = out[i].companionPort ?? tv.companionPort
                 if out[i].name == TVService.kindTitle(tv.kind) || (out[i].name.hasSuffix(" TV") && !tv.name.hasSuffix(" TV")) {
                     out[i].name = tv.name
                 }
@@ -218,7 +247,7 @@ enum TVDiscovery {
 
     /// The kind of TV at `host`, found by trying each protocol's port.
     static func probe(_ host: String) async throws -> String {
-        let ports: [UInt16] = [6466, 8060, 8002, 8001, 3001, 3000, 8009]
+        let ports: [UInt16] = [6466, 7000, 8060, 8002, 8001, 3001, 3000, 8009]
         var open: Set<UInt16> = []
         await withTaskGroup(of: (UInt16, Bool).self) { group in
             for port in ports {
@@ -227,6 +256,7 @@ enum TVDiscovery {
             for await (port, isOpen) in group where isOpen { open.insert(port) }
         }
         if open.contains(6466) { return "androidtv" }
+        if open.contains(7000), await AppleTVInfo.fetch(host: host, port: 7000, timeout: 2) != nil { return "appletv" }
         if open.contains(8060), (try? await RokuTVDriver.deviceInfo(host: host, port: 8060, timeout: 2)) != nil { return "roku" }
         if !open.isDisjoint(with: [8001, 8002]), (try? await SamsungTVDriver.info(host, timeout: 2)) != nil { return "samsung" }
         if !open.isDisjoint(with: [3000, 3001]) { return "lg" }
@@ -237,6 +267,12 @@ enum TVDiscovery {
     /// A Google Cast receiver at the same address (the TV's own Chromecast), if any.
     static func castHost(near host: String) async -> String? {
         await TVNet.portOpen(host, 8009, timeout: 1.5) ? host : nil
+    }
+
+    /// The Apple TV Companion Link port advertised for `host` via Bonjour, if any.
+    static func companionPort(near host: String, seconds: Double = 1.8) async -> Int? {
+        let found = await bonjour("_companion-link._tcp", seconds: seconds) { AppleTVInfo.isAppleTVModel($0["rpmd"]) }
+        return found.first(where: { $0.host == host })?.port
     }
 }
 

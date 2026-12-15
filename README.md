@@ -39,7 +39,7 @@
 - **TVs.** A TV on its cabinet or on the wall, its screen lit in the colours of the app on it — YouTube red,
   Netflix black and red — throwing that light into the room. In the panel a remote: a touch pad with OK, back,
   home and menu, play and pause, volume and mute, channels, the apps to open and the inputs, and typing into the
-  TV's search. Android TV and Google TV (TCL, Xiaomi, Sony, Philips, Hisense…), Samsung, LG, Roku and Google Cast,
+  TV's search. Android TV and Google TV (TCL, Xiaomi, Sony, Philips, Hisense…), Apple TV, Samsung, LG, Roku and Google Cast,
   paired straight over Wi-Fi, plus the TVs of Home Assistant and Homebridge. See [TVs](#tvs).
 - **Christmas.** A Christmas tree or a garland on a smart plug: pick its style, height, needles, baubles and topper,
   then the colour of its lights (multicolour, warm, cool, blue…) and what they do (steady, twinkle, chase, fade).
@@ -62,8 +62,8 @@
 - **An iPhone and iPad app that needs no Mac.** Draw the home, connect Smart Life, Home Assistant, Hue, Homebridge and Apple
   Home and link the devices, all on the phone. Pair a Mac later and both stay in sync, whichever one you edit.
   See [iPhone app](#iphone-app).
-- **Ten languages** on the iPhone and iPad: English, Japanese, French, Spanish, German, Italian, Greek, Turkish,
-  Traditional Chinese and Russian, following the device or chosen under **Settings → Language**.
+- **Eleven languages** on the iPhone and iPad: English, Japanese, French, Spanish, German, Italian, Greek, Turkish,
+  Traditional Chinese, Russian and Catalan, following the device or chosen under **Settings → Language**.
 - **Works without any hardware.** Until you sign in, every device is simulated, so you can try everything first.
 
 Both apps are a small native Swift shell (AppKit on the Mac, SwiftUI on the iPhone) around one
@@ -404,10 +404,16 @@ under **Activity**. To show a real one, pick it under **Real camera**:
 | --- | --- | --- |
 | **Home Assistant** (`camera.*`) | Live HLS stream when the camera has one, otherwise its snapshots, refreshed | On/off (privacy), motion detection |
 | **Smart Life / Tuya** (indoor and PTZ cameras) | Live HLS stream from Tuya's cloud | Privacy, night vision, motion, recording, flip, status light, pan and tilt |
+| **Apple Home** (iPhone and iPad) | Native HomeKit live view (with audio toggle) and up to two silent live previews on visible cards | — |
 | **Stream address** (any IP camera) | An HLS playlist, an MJPEG stream or a JPEG snapshot URL on your network | — |
 
 Snapshots go to Photos (through the share sheet) on the iPhone and to `~/Pictures/House Control` on the Mac.
-Philips Hue, Homebridge and Apple Home cameras are not shown yet: their streams are not reachable from a web view.
+For Apple Home cameras on iPhone and iPad, first connect Apple Home, select a camera under **Real camera**,
+then tap **Watch live** (or the preview) in its panel to go full screen. Up to two visible camera previews play
+silently in the foreground when HomeKit and the cameras support concurrent streams; they stop when hidden,
+backgrounded or before opening full screen. The native viewer uses the existing Home pairing; it does not
+display iCloud recordings, change HomeKit Secure Video settings, or forward video to the computer. Philips Hue and
+Homebridge cameras are not shown yet: their streams are not reachable from a web view.
 
 ### Robot vacuums
 
@@ -427,7 +433,7 @@ A real vacuum does not say where it is in the room, so the 3D robot shows what i
 
 ### TVs
 
-**Connections → TVs** in the editor lists the TVs on your Wi-Fi: press **Pair** (an Android TV then shows a code to
+**Connections → TVs** in the editor lists the TVs on your Wi-Fi: press **Pair** (an Android TV or Apple TV then shows a code to
 type; Samsung and LG ask to allow House Control on their screen). **+ TV** adds a TV to the plan, and a TV cabinet
 you drew before becomes a real TV with **Make it a smart TV**. In the panel its tile shows what is on and the volume,
 with a power button; its sheet is a remote. See [Connect real devices → TVs](docs/connections.md#tvs).
@@ -435,6 +441,7 @@ with a power button; its sheet is a remote. See [Connect real devices → TVs](d
 | Source | What works |
 | --- | --- |
 | **Android TV / Google TV** (pair with the code on the TV) | Power, volume, mute, the app on screen, every remote key, apps, typing; what plays through its Chromecast |
+| **Apple TV** (HD and 4K; pair with the 4-digit code on the TV) | Power, volume, mute, the app on screen and what plays, remote keys, installed apps, typing |
 | **Samsung** (Tizen) and **LG** (webOS) | Power (on through Wake-on-LAN), volume, mute, remote keys, apps; LG also inputs and the app on screen |
 | **Roku** | Power, remote keys, apps, inputs, the app on screen |
 | **Google Cast** | What plays, volume, mute, play and pause |
@@ -473,7 +480,7 @@ Everything personal stays in `~/Library/Application Support/HouseControl/` on yo
 | `homeassistant.json` | Your Home Assistant's address and access token. Mode `600` |
 | `hue.json` | Your Hue Bridge's address, the key it issued and its certificate's fingerprint. Mode `600` |
 | `homebridge.json` | Your Homebridge UI's address, user name, password and session token. Mode `600` |
-| `tvs.json` | The TVs you paired: their addresses, an Android TV's client certificate, a Samsung token, an LG key. Mode `600` |
+| `tvs.json` | The TVs you paired: their addresses, an Android TV's client certificate, Apple TV keys, a Samsung token, an LG key. Mode `600` |
 | `homekit-devices.json` | The Apple Home devices your iPhone listed for the editor: names and ids |
 | `events.log` | Commands sent to real devices and the cloud's answers. No tokens |
 | `sync.json` | The key your paired iPhones use. Only there once you paired one. Mode `600` |

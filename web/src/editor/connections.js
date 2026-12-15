@@ -15,7 +15,7 @@ const LOOK = {
   hue: { icon: 'bulb', tint: '#c38bff', blurb: t('A Hue Bridge on this network. No account needed') },
   homebridge: { icon: 'homebridge', tint: '#8f6bff', blurb: t('Every accessory its plugins bring: Govee, Xiaomi, Nest, Sonoff…') },
   roborock: { icon: 'vacuum', tint: '#3ec7a0', blurb: t('Roborock robot vacuums, through your Roborock app account') },
-  tv: { icon: 'tv', tint: '#ff5a7a', blurb: t('Android TV and Google TV, Samsung, LG, Roku and Chromecast, straight over your Wi-Fi') },
+  tv: { icon: 'tv', tint: '#ff5a7a', blurb: t('Android TV, Apple TV, Samsung, LG, Roku and Chromecast, straight over your Wi-Fi') },
   homekit: { icon: 'home', tint: '#ffb340', blurb: t('HomeKit and Matter accessories, through your iPhone') },
 };
 const KIND_TITLES = {
@@ -427,10 +427,10 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
 
   /* ---------- TVs ---------- */
 
-  // Pairing: a TV found on the network (or typed in) is paired with one tap. An Android TV then
-  // shows a code to type here; Samsung and LG ask on their screen to allow House Control.
+  // Pairing: a TV found on the network (or typed in) is paired with one tap. Android TV and
+  // Apple TV then show a code to type here; Samsung and LG ask on their screen to allow House Control.
   const tvp = { host: '', kind: '', code: '', busy: false, error: null, asking: null };
-  const TV_KINDS = { androidtv: 'Android TV', cast: 'Google Cast', samsung: 'Samsung', lg: 'LG webOS', roku: 'Roku' };
+  const TV_KINDS = { androidtv: 'Android TV', appletv: 'Apple TV', cast: 'Google Cast', samsung: 'Samsung', lg: 'LG webOS', roku: 'Roku' };
 
   async function tvCall(name, args, { quiet = false } = {}) {
     tvp.busy = true;
@@ -453,7 +453,7 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
     tvp.asking = found.kind === 'samsung' || found.kind === 'lg' ? found : null;
     const ok = await tvCall('tv.pair', {
       kind: found.kind || '', host: found.host, port: found.port ?? null, name: found.name || '', model: found.model || '',
-      maker: found.maker || '', castHost: found.castHost || '',
+      maker: found.maker || '', castHost: found.castHost || '', companionPort: found.companionPort ?? null,
     });
     tvp.asking = null;
     if (ok && !state.info.tv?.pairing) {
@@ -465,6 +465,18 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
 
   async function finishTV() {
     const ok = await tvCall('tv.code', { code: tvp.code.trim() });
+    if (ok) {
+      tvp.code = '';
+      if (!state.info.tv?.pairing) {
+        toast(t('TV paired'));
+        await load();
+        scan('tv');
+      }
+    }
+  }
+
+  async function skipTV() {
+    const ok = await tvCall('tv.skip', {});
     if (ok) {
       tvp.code = '';
       toast(t('TV paired'));
@@ -480,17 +492,28 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
     if (paired.length && !state.devices && !state.loading) setTimeout(() => load(), 0);
     const nodes = [];
     if (info.pairing) {
-      const code = h('input.tv-code', { type: 'text', inputmode: 'text', autocomplete: 'one-time-code', autocapitalize: 'characters', spellcheck: 'false',
-        maxlength: 6, placeholder: 'A1B2C3', value: tvp.code });
-      const go = h('button.btn.primary.wide', { onclick: finishTV, disabled: tvp.busy || tvp.code.trim().length !== 6 }, tvp.busy ? t('Pairing…') : t('Pair'));
-      code.addEventListener('input', () => { tvp.code = code.value.toUpperCase().replace(/[^0-9A-F]/g, ''); code.value = tvp.code; go.disabled = tvp.busy || tvp.code.length !== 6; });
-      code.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && tvp.code.length === 6) finishTV(); });
+      const len = info.pairing.codeLength || 6;
+      const numeric = Boolean(info.pairing.codeNumeric);
+      const filter = numeric ? /[^0-9]/g : /[^0-9A-F]/g;
+      const code = h('input.tv-code', {
+        type: 'text', inputmode: numeric ? 'numeric' : 'text', autocomplete: 'one-time-code',
+        autocapitalize: 'characters', spellcheck: 'false', maxlength: len, placeholder: numeric ? '1234' : 'A1B2C3', value: tvp.code,
+      });
+      const go = h('button.btn.primary.wide', { onclick: finishTV, disabled: tvp.busy || tvp.code.trim().length !== len }, tvp.busy ? t('Pairing…') : t('Pair'));
+      code.addEventListener('input', () => { tvp.code = code.value.toUpperCase().replace(filter, '').slice(0, len); code.value = tvp.code; go.disabled = tvp.busy || tvp.code.length !== len; });
+      code.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && tvp.code.length === len) finishTV(); });
       setTimeout(() => code.focus(), 0);
+      const hint = !numeric ? t('The TV shows six letters and digits. Type them here.')
+        : info.pairing.steps === 2 && info.pairing.step === 1 ? t('Step 1 of 2 (remote and now playing): type the four-digit code on the TV.')
+        : info.pairing.steps === 2 && info.pairing.step === 2 ? t('Step 2 of 2 (apps and typing): type the second four-digit code on the TV.')
+        : t('The TV shows a four-digit code. Type it here.');
+      const buttons = [h('button.btn', { onclick: () => { tvp.code = ''; tvCall('tv.cancel', {}); } }, t('Cancel'))];
+      if (info.pairing.skippable) buttons.push(h('button.btn', { onclick: skipTV, disabled: tvp.busy }, t('Skip')));
       nodes.push(section(t('Type the code on {name}', { name: info.pairing.name || t('the TV') }),
-        h('p.note', t('The TV shows six letters and digits. Type them here.')),
+        h('p.note', hint),
         h('label.field', h('span', t('Code')), code), go,
         tvp.error ? h('p.note.bad', tvp.error) : null,
-        h('div.fields', h('button.btn', { onclick: () => tvCall('tv.cancel', {}) }, t('Cancel')))));
+        h('div.fields', ...buttons)));
       return nodes;
     }
     if (paired.length) {
@@ -522,6 +545,7 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
       add,
       h('ol.steps',
         h('li', t('Android TV and Google TV (TCL, Xiaomi, Sony, Philips, Hisense, Chromecast with Google TV): the TV shows a code to type here.')),
+        h('li', t('Apple TV (HD and 4K): the TV shows a four-digit code (two codes to also open apps and type). Allow Access under Settings › AirPlay and HomeKit must be Anyone on the Same Network.')),
         h('li', t('Samsung and LG: the TV asks to allow House Control. Say yes with its remote.')),
         h('li', t('Roku and Google Cast need nothing more. Cast shows what plays and sets the volume, but has no arrow keys.'))),
       h('p.note', t('What pairing gives stays on this device and goes to the devices you paired with it, over their encrypted link. TVs from Home Assistant and Homebridge are listed under those connections.'))));
@@ -586,7 +610,10 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
     }
     if (current && !found) {
       const [service, id] = current.split('|');
-      select.append(h('option', { value: current }, t('{service}: {id} (not found now)', { service: SERVICES[service]?.short || service, id })));
+      const label = kind === 'camera' && service === 'homekit' && state.info.homekit?.remote
+        ? t('Apple Home camera (iPhone or iPad)')
+        : t('{service}: {id} (not found now)', { service: SERVICES[service]?.short || service, id });
+      select.append(h('option', { value: current }, label));
     }
     select.value = current;
     return select;
@@ -636,7 +663,10 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
     });
     const device = find(current);
     const info = device ? [SERVICES[device.service].name, device.detail, device.room].filter(Boolean).join(' · ')
-      : current && state.devices ? t('This device was not found in its platform right now.')
+      : current && state.devices
+        ? (kind === 'camera' && link?.service === 'homekit' && state.info.homekit?.remote
+          ? t('Apple Home camera · watch live on iPhone or iPad')
+          : t('This device was not found in its platform right now.'))
         : state.loading ? t('Loading your devices…') : '';
     const offline = device && !device.online;
     return section(t('Real device'),
@@ -750,7 +780,7 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
     url.addEventListener('change', apply);
     kind.addEventListener('change', apply);
     const platform = anyConnected() ? deviceSection(item, 'camera', hooks) : section(t('Real camera'),
-      h('p.note', t('A demo camera: it films the 3D model. Connect Home Assistant or Smart Life to show a real camera, or enter its stream address below.')),
+      h('p.note', t('A demo camera: it films the 3D model. Connect Home Assistant or Smart Life, or Apple Home on iPhone or iPad, or enter its stream address below.')),
       h('button.btn.wide', { onclick: () => onOpen(null) }, icon('link', 14), t('Open Connections')));
     return [platform, section(t('Stream address'),
       h('label.field', h('span', t('Address')), url),

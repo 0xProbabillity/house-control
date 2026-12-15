@@ -6,6 +6,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ està connectat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -66,6 +72,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a GitHub"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -126,6 +138,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a X"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -187,6 +205,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, via %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -248,6 +272,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dispositiu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dispositius"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -435,6 +477,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld enllaçat"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld enllaçats"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -532,6 +592,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld habitació"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld habitacions"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -718,6 +796,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un arxiu de plànol d'un altre Mac o d'una còpia de seguretat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -778,6 +862,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un enllaç privat que permet a un assistent d'IA com Claude o ChatGPT veure i controlar casa teva, amb els límits que triïs. S'acaba quan l'atures o surts de House Control."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -838,6 +928,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accés IA"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -898,6 +994,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accés IA — actiu"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -958,6 +1060,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accés IA…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1019,6 +1127,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quant a"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1079,6 +1193,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quant a House Control"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1139,6 +1259,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permet l'accés a la xarxa local per a House Control a Configuració del Sistema → Privadesa i seguretat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1199,6 +1325,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recupera"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1259,6 +1391,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vols recuperar %@?"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1319,6 +1457,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel·la"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1379,6 +1523,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tria un plànol"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1439,6 +1589,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fes clic a la casa de la barra de menús per obrir el panell."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1500,6 +1656,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanca"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1560,6 +1722,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s'ha pogut connectar amb Cloudflare. Comprova la connexió a internet."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1620,6 +1788,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloudflare està limitant els túnels ràpids nous ara mateix. Torna-ho a provar d'aquí a un minut."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1680,6 +1854,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El connector de Cloudflare (cloudflared) no està instal·lat."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1740,6 +1920,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prové d'un iPhone enllaçat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1800,6 +1986,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1861,6 +2053,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectat: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1922,6 +2120,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexions"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1982,6 +2186,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les connexions es configuren a l'editor, on també vincules cada llum, aire condicionat i robot aspirador amb el seu dispositiu real. Home Assistant, Hue, Homebridge i Roborock es comparteixen amb un telèfon enllaçat."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2042,6 +2252,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecta…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2102,6 +2318,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2162,6 +2384,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia l'enllaç de vinculació"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2222,6 +2450,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s'ha pogut afegir House Control als ítems d'inici"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2282,6 +2516,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s'ha pogut recuperar aquesta casa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2342,6 +2582,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s'ha pogut carregar aquest plànol"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2402,6 +2648,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s'ha pogut eliminar House Control dels ítems d'inici"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2462,6 +2714,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s'ha pogut iniciar cloudflared: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2522,6 +2780,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retalla"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2582,6 +2846,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo · Pis"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2642,6 +2912,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo · Casa de dues plantes"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2702,6 +2978,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo · Estudi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2762,6 +3044,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compilació de desenvolupament"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2823,6 +3111,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No desis"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2883,6 +3177,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibuixa la teva casa a l'editor o carrega un arxiu de plànol. Les demos són simulades: no s'encén res real."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2943,6 +3243,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cases anteriors"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3004,6 +3310,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edició"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3064,6 +3376,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edita la casa…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3124,6 +3442,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tots els telèfons enllaçats fins ara deixen de sincronitzar-se fins que escanegin el nou codi."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3184,6 +3508,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plànol"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3245,6 +3575,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3305,6 +3641,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com moure's"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3366,6 +3708,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub ha respost %lld."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3427,6 +3775,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3487,6 +3841,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control s'inicia amb el teu Mac i espera a la barra de menús."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3548,6 +3908,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control — Edita la casa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3608,6 +3974,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passa a ser la casa d'aquest Mac i dels telèfons enllaçats. La casa actual es conserva a Cases anteriors."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3668,6 +4040,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'està executant des de la imatge de disc o des d'una còpia temporal de la descàrrega, que desapareix en reiniciar. Arrossega House Control a la carpeta Aplicacions, obre'l des d'allà i activa Obre en iniciar sessió."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3728,6 +4106,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Els llums encesos, l'aire condicionat i les escenes d'un cop d'ull, al centre de la barra de menús. Fes-hi clic per obrir-la."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3788,6 +4172,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actiu: un assistent pot controlar casa teva"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3848,6 +4238,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrega un plànol…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3908,6 +4304,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestiona…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3968,6 +4370,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimitza"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4028,6 +4436,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer mou House Control a Aplicacions"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4088,6 +4502,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casa meva"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4148,6 +4568,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ara mateix no hi ha cap telèfon connectat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4208,6 +4634,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connectat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4268,6 +4700,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No enllaçat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4328,6 +4766,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessió no iniciada"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4389,6 +4833,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivat"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4449,6 +4899,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al telèfon, Android o iPhone, obre Configuració → Enllaça amb Mac o PC (Pair with Mac en versions anteriors). Tots dos dispositius han d'estar a la mateixa xarxa Wi-Fi. El teu plànol, els vincles de dispositius i les connexions es mantenen iguals en tots dos, editis el que editis; viatgen directament entre ells, xifrats amb la clau d'aquest codi."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4509,6 +4965,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obre Accés IA…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4569,6 +5031,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obre Ítems d'inici…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4629,6 +5097,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obre en iniciar sessió"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4689,6 +5163,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obre en iniciar sessió — permet-ho a Configuració…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4750,6 +5230,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enllaça un telèfon"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4810,6 +5296,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enllaça un telèfon…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4870,6 +5362,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cop enllaçat, el telèfon rep aquest plànol i les seves connexions i els manté sincronitzats amb el Mac, editis el que editis. Un telèfon continua connectat mentre la seva app està oberta."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4930,6 +5428,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enganxa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4991,6 +5495,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telèfon"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5051,6 +5561,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privadesa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5111,6 +5627,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surt de House Control"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5171,6 +5693,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna a connectar…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5231,6 +5759,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refés"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5292,6 +5826,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna a carregar"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5352,6 +5892,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol·licitat per %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5413,6 +5959,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restableix"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5473,6 +6025,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restableix l'enllaç…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5533,6 +6091,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vols restablir l'enllaç?"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5593,6 +6157,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra el registre de dispositius"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5653,6 +6223,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra l'arxiu del plànol"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5713,6 +6289,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fes-hi clic dret per veure el menú: editor, enllaç amb el telèfon, Accés IA."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5773,6 +6355,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitacions, llums, aires condicionats, mobles i escenes"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5833,6 +6421,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5893,6 +6487,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vols desar els canvis en aquesta casa?"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5953,6 +6553,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneja-ho amb House Control al teu telèfon"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6013,6 +6619,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneja-ho amb l'app Smart Life a %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6073,6 +6685,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona-ho tot"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6134,6 +6752,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuració…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6195,6 +6819,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra l'illa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6255,6 +6885,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra al Finder"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6316,6 +6952,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra l'illa"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6376,6 +7018,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra el codi per escanejar amb House Control en un telèfon Android o un iPhone"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6436,6 +7084,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna a iniciar sessió"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6496,6 +7150,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sessió ha caducat: torna a escanejar el codi QR"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6556,6 +7216,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessió iniciada"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6616,6 +7282,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sessió de Smart Life ha caducat — torna a connectar…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6676,6 +7348,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inici de sessió de Smart Life per a %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6736,6 +7414,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codi font"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6796,6 +7480,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atura"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6856,6 +7546,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atura Accés IA"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6916,6 +7612,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suport"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6976,6 +7678,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canvia a Smart Life al telèfon, toca l'escàner de la pestanya Inici i confirma l'inici de sessió. Després torna a House Control: aquesta finestra es tanca un cop el telèfon hagi iniciat sessió."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7036,6 +7744,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Televisors"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7096,6 +7810,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s'ha pogut descomprimir la descàrrega."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7156,6 +7876,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'arxiu descarregat no està signat per Cloudflare, així que no s'ha conservat."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7216,6 +7942,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'enllaç i què pot fer un assistent"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7276,6 +8008,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s'ha pogut iniciar el servidor local: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7336,6 +8074,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El plànol en JSON, al Finder"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7396,6 +8140,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El túnel s'ha aturat."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7456,6 +8206,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El túnel s'ha aturat: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7516,6 +8272,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desfés"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7576,6 +8338,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versió %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7636,6 +8404,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperant un telèfon…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7696,6 +8470,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperant el teu permís a Configuració del Sistema → General → Ítems d'inici."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7756,6 +8536,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lloc web"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7816,6 +8602,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El que s'ha enviat als teus dispositius, per informar d'un error"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7877,6 +8669,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finestra"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7937,6 +8735,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pots canviar-ho a Configuració del Sistema → General → Ítems d'inici."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7997,6 +8801,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Els teus canvis al plànol encara no s'han desat. Si no els deses, es perdran."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8057,6 +8867,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La teva casa com un model 3D en directe, a la barra de menús."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8118,6 +8934,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el teu iPhone"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8178,6 +9000,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘, obre aquesta configuració des de qualsevol finestra de House Control."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

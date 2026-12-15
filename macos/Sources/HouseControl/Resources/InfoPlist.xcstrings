@@ -6,6 +6,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control cerca el teu Home Assistant, Hue Bridge i Homebridge en aquesta xarxa, i permet que els iPhone que hagis enllaçat trobin aquest Mac per rebre el teu plànol."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

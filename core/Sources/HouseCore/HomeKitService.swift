@@ -30,6 +30,11 @@ public final class HomeKitService: NSObject, DeviceService {
         if UserDefaults.standard.bool(forKey: Self.enabledKey) { start() }
     }
 
+    /// This viewer is only offered in the iPhone and iPad apps, not on a Mac.
+    public static var supportsCameraLiveView: Bool {
+        !ProcessInfo.processInfo.isiOSAppOnMac && !ProcessInfo.processInfo.isMacCatalystApp
+    }
+
     public var isEnabled: Bool { manager != nil }
     public var isConnected: Bool { manager != nil && authorized }
     private var authorized: Bool { manager?.authorizationStatus.contains(.authorized) == true }
@@ -138,12 +143,40 @@ public final class HomeKitService: NSObject, DeviceService {
         return out
     }
 
+    private struct CameraEntry {
+        let accessory: HMAccessory
+        let profile: HMCameraProfile
+        let home: HMHome
+        let label: String
+    }
+
+    private func cameras() -> [CameraEntry] {
+        guard Self.supportsCameraLiveView, isConnected else { return [] }
+        return (manager?.homes ?? []).flatMap { home in
+            home.accessories.flatMap { accessory -> [CameraEntry] in
+                let profiles = (accessory.cameraProfiles ?? []).filter { $0.streamControl != nil }
+                return profiles.enumerated().map { index, profile in
+                    let label = profiles.count > 1 ? "\(accessory.name) \(index + 1)" : accessory.name
+                    return CameraEntry(accessory: accessory, profile: profile, home: home, label: label)
+                }
+            }
+        }
+    }
+
+    /// Resolves a previously linked profile through the authorized HomeKit catalog. Looking
+    /// up a profile does not start a stream or change the Home configuration.
+    public func cameraProfile(id: String) -> (name: String, profile: HMCameraProfile)? {
+        guard let uuid = UUID(uuidString: id),
+              let entry = cameras().first(where: { $0.profile.uniqueIdentifier == uuid }) else { return nil }
+        return (entry.label, entry.profile)
+    }
+
     public func devices() async throws -> [ServiceDevice] {
         guard manager != nil else { throw ServiceFailure("Turn on Apple Home first") }
         await untilReady()
         guard authorized else { throw ServiceFailure("House Control may not use your Home data. Allow it in Settings → Privacy & Security → HomeKit.") }
         let several = (manager?.homes.count ?? 0) > 1
-        return entries().map { entry in
+        let devices = entries().map { entry in
             let characteristics = Set(names(entry.service).keys)
             let label = entry.service.name.isEmpty ? entry.accessory.name : entry.service.name
             let room = entry.accessory.room.map { several ? "\(entry.home.name) · \($0.name)" : $0.name }
@@ -158,7 +191,17 @@ public final class HomeKitService: NSObject, DeviceService {
             let maker = entry.accessory.manufacturer.map { "\($0) · " } ?? ""
             device.detail = maker + entry.kind.rawValue
             return device
-        }.sorted { ($0.kind.rawValue, $0.name) < ($1.kind.rawValue, $1.name) }
+        }
+        let cameras = cameras().map { entry in
+            let room = entry.accessory.room.map { several ? "\(entry.home.name) · \($0.name)" : $0.name }
+            var device = ServiceDevice(id: entry.profile.uniqueIdentifier.uuidString,
+                                       name: entry.label, kind: .camera, room: room)
+            device.online = entry.accessory.isReachable
+            let maker = entry.accessory.manufacturer.map { "\($0) · " } ?? ""
+            device.detail = maker + "camera"
+            return device
+        }
+        return (devices + cameras).sorted { ($0.kind.rawValue, $0.name) < ($1.kind.rawValue, $1.name) }
     }
 
     public func read(_ ids: Set<String>) async throws -> [String: DeviceReading] {
@@ -196,6 +239,9 @@ public final class HomeKitService: NSObject, DeviceService {
                                                                              speakerHas: speaker.map { Set(names($0).keys) },
                                                                              speaker: speakerValues ?? [:], inputs: inputs))
             }
+        }
+        for cam in cameras() where ids.contains(cam.profile.uniqueIdentifier.uuidString) {
+            out[cam.profile.uniqueIdentifier.uuidString] = DeviceReading(online: cam.accessory.isReachable)
         }
         return out
     }
@@ -261,6 +307,9 @@ public final class HomeKitService: NSObject, DeviceService {
                     characteristic.enableNotification(true) { _ in }
                 }
             }
+        }
+        for cam in cameras() where watched.contains(cam.profile.uniqueIdentifier.uuidString) {
+            cam.accessory.delegate = self
         }
     }
 }

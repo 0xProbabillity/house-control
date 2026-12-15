@@ -180,17 +180,19 @@ html.native .card { width: auto; height: auto; box-shadow:
 }
 .top > * { pointer-events: auto; }
 .home { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; pointer-events: none; }
+.home > div:last-child { min-width: 0; }
 .home-badge {
+  flex: none;
   width: 34px; height: 34px; border-radius: 11px;
   display: grid; place-items: center;
   background: var(--glass-hi);
   border: 1px solid var(--line);
   color: #cfe0ff;
 }
-.home-name { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
-.home-sub { margin-top: 1px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.home-name { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-sub { margin-top: 1px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
 .home-sub b { color: var(--text); font-weight: 600; }
-.live { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+.live { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
 
 .round {
   width: 36px; height: 36px; border-radius: 50%;
@@ -215,7 +217,7 @@ html.native .card { width: auto; height: auto; box-shadow:
 }
 @media (hover: hover) { .power.on:hover { background: linear-gradient(180deg, #6aacff, #3a85f8); } }
 
-.top .round { transition: transform 260ms var(--spring), background 200ms, color 200ms, box-shadow 300ms, opacity 220ms; }
+.top .round { flex: none; transition: transform 260ms var(--spring), background 200ms, color 200ms, box-shadow 300ms, opacity 220ms; }
 .card.detail .top .round { opacity: 0; transform: scale(0.8); pointer-events: none; }
 
 /* ---------- panel ---------- */
@@ -1066,6 +1068,7 @@ html.ios .card.relayout .panel:not(.hidden), html.ios .card.relayout .sheet:not(
 .sheet.camera::-webkit-scrollbar { display: none; }
 .sheet.camera > * { flex-shrink: 0; }
 .cam-stage { margin-top: 14px; }
+.cam-homekit-open { margin: 10px 0 2px; width: 100%; }
 .cam-stage .cam-view { border-radius: 20px; box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.07); cursor: zoom-in; }
 .cam-tools { position: absolute; right: 8px; top: 8px; z-index: 4; display: flex; gap: 6px; }
 .cam-tool {

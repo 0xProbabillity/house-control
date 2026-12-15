@@ -11,7 +11,7 @@ struct HouseControlApp: App {
             RootView()
                 .environment(model)
                 .onChange(of: scenePhase, initial: true) { _, phase in
-                    model.setActive(phase == .active)
+                    model.scenePhaseChanged(phase)
                 }
         }
     }

@@ -12,9 +12,10 @@
 import { h, openMenu } from './dom.js';
 import { icon } from './icons.js';
 import { t, tc, locale } from '../i18n.js';
-import { call, post, isNative, haptic, isPhone } from '../bridge.js';
+import { call, post, isNative, haptic, isPhone, hasAppleHomeCameraLiveView } from '../bridge.js';
 import { streamOf, linkOf, SERVICES } from '../config.js';
 import { CAMERA_NIGHT } from '../store.js';
+import { appleHomePreview } from './apple-home-preview.js';
 
 const NIGHT_LABEL = { auto: tc('night vision', 'Auto'), on: tc('night vision', 'On'), off: tc('night vision', 'Off') };
 const canPlayHLS = typeof document !== 'undefined' && Boolean(document.createElement('video').canPlayType('application/vnd.apple.mpegurl'));
@@ -119,6 +120,7 @@ const ask = (type, payload, ms = 12000) => Promise.race([call(type, payload),
   new Promise((_, reject) => setTimeout(() => reject(new Error(t('The camera sent no picture. It may be switched off or out of reach.'))), ms))]);
 
 export function createCameraFeeds(store, getWorld) {
+  const homePreview = hasAppleHomeCameraLiveView ? appleHomePreview() : null;
   // Demo pictures are rendered by one ticker for every view that shows one.
   const demo = new Set();
   let ticker = 0;
@@ -176,8 +178,9 @@ export function createCameraFeeds(store, getWorld) {
       el.classList.toggle('covered', Boolean(kind));
       if (!kind) return;
       const glyph = { privacy: 'eyeOff', offline: 'wifiOff', error: 'alert', loading: 'spinner', none: 'camera' }[kind];
-      cover.replaceChildren(h(`div.cam-cover-icon.${kind}`, icon(glyph, live ? 26 : 18, 1.8)), h('div.cam-cover-text', text),
-        action ? h('button.cam-cover-btn', { onclick: (e) => { e.stopPropagation(); action.run(); } }, action.label) : null);
+      const children = [h(`div.cam-cover-icon.${kind}`, icon(glyph, live ? 26 : 18, 1.8)), h('div.cam-cover-text', text)];
+      if (action) children.push(h('button.cam-cover-btn', { onclick: (e) => { e.stopPropagation(); action.run(); } }, action.label));
+      cover.replaceChildren(...children);
     }
 
     function badges() {
@@ -271,6 +274,13 @@ export function createCameraFeeds(store, getWorld) {
       const s = state();
       source = null;
       badges();
+      if (linkOf(cfg)?.service === 'homekit') {
+        if (s.online === false) { setCover('offline', t('Camera offline')); return; }
+        setCover('none', !homePreview ? t('Watch this Apple Home camera on iPhone or iPad')
+          : live ? t('Apple Home live view') : t('Open to watch'));
+        if (homePreview) stopDemo = homePreview.watch(el, id, live);
+        return;
+      }
       if (!s.on) { setCover('privacy', t('Privacy mode'), live && store.cameraFeatures(id).privacy ? { label: t('Turn the camera on'), run: () => { haptic('medium'); store.setCamera(id, { on: true }); } } : null); return; }
       if (s.online === false) { setCover('offline', t('Camera offline')); return; }
       if (store.isDemoCamera(id)) {
@@ -373,7 +383,7 @@ export function createCameraFeeds(store, getWorld) {
     };
   }
 
-  return { view };
+  return { view, refreshPreviews: () => homePreview?.refresh() };
 }
 
 /** Saves a still: Photos (through the share sheet) on an iPhone, Pictures on a Mac, a download in a browser. */
@@ -410,6 +420,9 @@ export function eventText(e) {
 
 /** The camera's state in a few words, for its tile and its sheet. */
 export function cameraStatus(store, id) {
+  if (linkOf(store.cameraCfg.get(id))?.service === 'homekit') {
+    return store.state.cameras[id]?.online === false ? t('Offline') : SERVICES.homekit.name;
+  }
   const s = store.state.cameras[id];
   if (s.online === false) return t('Offline');
   if (!s.on) return t('Privacy mode');
@@ -446,10 +459,27 @@ export function cameraSheet({ store, feeds, id, head, clip, roomName, toast }) {
     'aria-label': { up: t('Tilt up'), down: t('Tilt down'), left: t('Turn left'), right: t('Turn right') }[dir],
     onclick: (e) => { e.stopPropagation(); haptic('tick'); store.ptz(id, dir); },
   }, icon({ up: 'up', down: 'down', left: 'back', right: 'next' }[dir], 16, 2.4))));
-  const tools = h('div.cam-tools', shotBtn, fullBtn);
+  const appleHome = linkOf(cfg)?.service === 'homekit';
+  let disposed = false;
+  const openAppleHome = async () => {
+    if (!watchButton || watchButton.disabled) return;
+    watchButton.disabled = true;
+    try { await ask('camera.appleHome.open', { id }, 12000); }
+    catch { if (!disposed) toast(t('The Apple Home camera is unavailable.')); }
+    finally { watchButton.disabled = false; }
+  };
+  const watchButton = appleHome && hasAppleHomeCameraLiveView ? h('button.btn.wide.cam-homekit-open', {
+    onclick: openAppleHome,
+  }, t('Watch live')) : null;
+  const tools = h('div.cam-tools', ...(appleHome ? [] : [shotBtn, fullBtn]));
   const closeFull = h('button.cam-tool.cam-close', { 'aria-label': t('Close full screen'), onclick: (e) => { e.stopPropagation(); toggleFull(false); } }, icon('close', 16, 2.4));
   live.el.append(pad, tools, closeFull);
-  live.el.addEventListener('dblclick', () => toggleFull());
+  if (appleHome) {
+    if (hasAppleHomeCameraLiveView) live.el.addEventListener('click', openAppleHome);
+    else live.el.style.cursor = 'default';
+  } else {
+    live.el.addEventListener('dblclick', () => toggleFull());
+  }
   const flash = h('div.cam-flash');
   live.el.append(flash);
 
@@ -510,7 +540,7 @@ export function cameraSheet({ store, feeds, id, head, clip, roomName, toast }) {
   try { host = own ? new URL(own).host : ''; } catch { /* not a URL: say nothing */ }
   const note = store.isDemoCamera(id)
     ? h('div.sheet-note', icon('camera', 20), t('A demo camera: it films the 3D model from where it hangs. Link a real camera to it in the editor.'))
-    : link ? h('div.sheet-note', icon('link', 20), link.service === 'smartlife' ? SERVICES.smartlife.name : `${SERVICES[link.service]?.name || link.service} · ${link.id}`)
+    : link ? h('div.sheet-note', icon('link', 20), link.service === 'smartlife' || appleHome ? SERVICES[link.service].name : `${SERVICES[link.service]?.name || link.service} · ${link.id}`)
       : host ? h('div.sheet-note', icon('globe', 20), t('Streamed straight from {host}', { host })) : null;
 
   let shownEvents = null;
@@ -522,7 +552,7 @@ export function cameraSheet({ store, feeds, id, head, clip, roomName, toast }) {
     powerBtn.classList.toggle('on', a.on);
     powerBtn.hidden = !f.privacy;
     sub.replaceChildren(roomName, ' · ', h('b', cameraStatus(store, id)),
-      h('span.live', { style: a.on && a.online !== false ? { background: a.record && f.record ? '#ff4157' : '#4fa8ff', boxShadow: `0 0 8px ${a.record && f.record ? '#ff4157' : '#4fa8ff'}` } : { background: 'rgba(255,255,255,.25)', boxShadow: 'none' } }));
+      ...(appleHome ? [] : [h('span.live', { style: a.on && a.online !== false ? { background: a.record && f.record ? '#ff4157' : '#4fa8ff', boxShadow: `0 0 8px ${a.record && f.record ? '#ff4157' : '#4fa8ff'}` } : { background: 'rgba(255,255,255,.25)', boxShadow: 'none' } })]));
     nightValue.textContent = NIGHT_LABEL[a.night];
     night.hidden = !f.night;
     for (const sw of switches) { sw.el.hidden = !f[sw.key]; sw.update(); }
@@ -547,10 +577,10 @@ export function cameraSheet({ store, feeds, id, head, clip, roomName, toast }) {
   }
 
   return {
-    nodes: [head(cfg.name, sub, powerBtn), stage, options, events, note].filter(Boolean),
+    nodes: [head(cfg.name, sub, powerBtn), stage, watchButton, options, events, note].filter(Boolean),
     update,
     start() { live.start(); },
-    dispose() { clearInterval(tickTimer); toggleFull(false); live.dispose(); },
+    dispose() { disposed = true; clearInterval(tickTimer); toggleFull(false); live.dispose(); },
     /** Esc closes full screen first. */
     back() { if (!full) return false; toggleFull(false); return true; },
   };
@@ -574,8 +604,9 @@ export function cameraTile({ store, feeds, cfg, open, roomLabel }) {
     update() {
       const s = store.state.cameras[cfg.id];
       const f = store.cameraFeatures(cfg.id);
-      el.classList.toggle('on', s.on && s.online !== false);
-      el.classList.toggle('rec', s.on && s.record && f.record);
+      const appleHome = linkOf(cfg)?.service === 'homekit';
+      el.classList.toggle('on', !appleHome && s.on && s.online !== false);
+      el.classList.toggle('rec', !appleHome && s.on && s.record && f.record);
       el.style.setProperty('--c', s.on ? (s.record && f.record ? '#ff4157' : '#4fa8ff') : '#8a93a6');
       const status = cameraStatus(store, cfg.id);
       sub.textContent = roomLabel() ? `${status} · ${roomLabel()}` : status;

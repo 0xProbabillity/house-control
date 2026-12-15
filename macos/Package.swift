@@ -13,7 +13,7 @@ let package = Package(
                           dependencies: [.product(name: "HouseCore", package: "core"),
                                          .product(name: "HouseSmartLife", package: "core")],
                           path: "Sources/HouseControl",
-                          // The menus' and windows' text in the iPhone app's ten languages
+                          // The menus' and windows' text in the iPhone app's eleven languages
                           // (scripts/build-app.sh copies the compiled .lproj folders into the app).
                           resources: [.process("Resources/Localizable.xcstrings"),
                                       .process("Resources/InfoPlist.xcstrings")])
