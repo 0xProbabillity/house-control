@@ -31,9 +31,10 @@ import el from './locales/el.json';
 import tr from './locales/tr.json';
 import zhHant from './locales/zh-Hant.json';
 import ru from './locales/ru.json';
+import ca from './locales/ca.json';
 
-const DICTIONARIES = { ja, fr, es, de, it, el, tr, 'zh-Hant': zhHant, ru };
-export const LANGUAGES = ['en', 'ja', 'fr', 'es', 'de', 'it', 'el', 'tr', 'zh-Hant', 'ru'];
+const DICTIONARIES = { ja, fr, es, de, it, el, tr, 'zh-Hant': zhHant, ru, ca };
+export const LANGUAGES = ['en', 'ja', 'fr', 'es', 'de', 'it', 'el', 'tr', 'zh-Hant', 'ru', 'ca'];
 
 /** One of LANGUAGES for a language tag ("de-AT" → "de", "zh-TW" → "zh-Hant"). */
 export function matchLanguage(tag) {

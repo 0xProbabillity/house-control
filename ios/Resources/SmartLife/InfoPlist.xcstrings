@@ -31,6 +31,12 @@
       "comment" : "Privacy - Camera Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La càmera llegeix el codi d'enllaç que mostra House Control al teu Mac o PC, i mesura les teves habitacions quan escaneges casa teva."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -97,16 +103,22 @@
       "comment" : "Privacy - HomeKit Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control mostra els llums, els aires condicionats i els termòmetres de les teves cases a la vista 3D i els encén i apaga per tu. També pots veure en directe les càmeres de Casa."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control zeigt die Lampen, Klimaanlagen und Thermometer deines Zuhauses in seiner 3D-Ansicht und schaltet sie für dich."
+            "value" : "House Control zeigt die Lampen, Klimaanlagen und Thermometer deines Zuhauses in seiner 3D-Ansicht und schaltet sie für dich. Du kannst außerdem deine Home-Kameras live ansehen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το House Control εμφανίζει τα φωτιστικά, τα κλιματιστικά και τα θερμόμετρα των σπιτιών σας στην προβολή 3D και τα ελέγχει για εσάς."
+            "value" : "Το House Control εμφανίζει τα φωτιστικά, τα κλιματιστικά και τα θερμόμετρα των σπιτιών σας στην προβολή 3D και τα ελέγχει για εσάς. Μπορείτε επίσης να παρακολουθείτε ζωντανά τις κάμερες του Σπιτιού σας."
           }
         },
         "en" : {
@@ -118,43 +130,43 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control muestra las lámparas, los aires acondicionados y los termómetros de tus casas en su vista 3D y los enciende y apaga por ti."
+            "value" : "House Control muestra las lámparas, los aires acondicionados y los termómetros de tus casas en su vista 3D y los enciende y apaga por ti. También puedes ver en directo las cámaras de Casa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control affiche les lampes, climatiseurs et thermomètres de vos domiciles dans sa vue 3D et les commande pour vous."
+            "value" : "House Control affiche les lampes, climatiseurs et thermomètres de vos domiciles dans sa vue 3D et les commande pour vous. Vous pouvez aussi regarder vos caméras Maison en direct."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control mostra le lampade, i condizionatori e i termometri delle tue case nella sua vista 3D e li comanda per te."
+            "value" : "House Control mostra le lampade, i condizionatori e i termometri delle tue case nella sua vista 3D e li comanda per te. Puoi anche guardare in diretta le tue videocamere di Casa."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Controlは、ホームのライト、エアコン、温度計を3Dビューに表示し、操作します。"
+            "value" : "House Controlは、ホームのライト、エアコン、温度計を3Dビューに表示し、操作します。ホームのカメラのライブ映像を視聴することもできます。"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control показывает лампы, кондиционеры и термометры ваших домов в 3D-виде и переключает их за вас."
+            "value" : "House Control показывает лампы, кондиционеры и термометры ваших домов в 3D-виде и переключает их за вас. Также вы можете смотреть прямую трансляцию с камер приложения «Дом»."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control, evlerinizdeki lambaları, klimaları ve termometreleri 3D görünümünde gösterir ve sizin için açıp kapatır."
+            "value" : "House Control, evlerinizdeki lambaları, klimaları ve termometreleri 3D görünümünde gösterir ve sizin için açıp kapatır. Ev kameralarınızı da canlı izleyebilirsiniz."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "House Control 會在 3D 視圖中顯示你家中的燈、冷氣和溫度計，並幫你控制它們。"
+            "value" : "House Control 會在 3D 視圖中顯示你家中的燈、冷氣和溫度計，並幫你控制它們。你也可以即時觀看「家庭」攝影機的畫面。"
           }
         }
       }
@@ -163,6 +175,12 @@
       "comment" : "Privacy - Local Network Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control cerca el teu Home Assistant, Hue Bridge, Homebridge i els televisors en aquesta xarxa Wi-Fi, i el teu Mac o PC, per mantenir el plànol igual en tots dos."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -229,6 +247,12 @@
       "comment" : "Privacy - Photo Library Additions Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control desa a Fotos les captures de càmera que facis i el codi d'inici de sessió de Smart Life, perquè l'app Smart Life d'aquest iPhone el pugui escanejar des d'allà."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

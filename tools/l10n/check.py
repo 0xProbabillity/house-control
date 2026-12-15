@@ -23,7 +23,7 @@ CATALOGS = ["ios/Resources/Localizable.xcstrings", "widgets/Resources/Localizabl
             "macos/Sources/HouseControl/Resources/InfoPlist.xcstrings"]
 # The permission texts of the App Store and the Smart Life edition (see ios/project.yml).
 EDITIONS = CATALOGS[2:4]
-LANGS = ["ja", "fr", "es", "de", "it", "el", "tr", "zh-Hant", "ru"]
+LANGS = ["ja", "fr", "es", "de", "it", "el", "tr", "zh-Hant", "ru", "ca"]
 SPEC = re.compile(r"%(?:(\d+)\$)?(lld|ld|llu|lu|d|u|@|(?:\.\d+)?l?f)")
 
 

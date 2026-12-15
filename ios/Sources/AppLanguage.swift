@@ -7,7 +7,7 @@ enum AppLanguage {
     static var code: String { Bundle.main.preferredLocalizations.first ?? "en" }
 
     /// The languages the app is translated into, English first.
-    static let all = ["en", "ja", "fr", "es", "de", "it", "el", "tr", "zh-Hant", "ru"]
+    static let all = ["en", "ja", "fr", "es", "de", "it", "el", "tr", "zh-Hant", "ru", "ca"]
 
     /// The language picked in the app's settings (or in iOS's per-app setting, which keeps it
     /// in the same place), nil when the app follows the device.

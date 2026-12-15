@@ -59,7 +59,7 @@ echo "▸ Assembling $APP"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/HouseControl"
-# The menus' and windows' text in the ten languages: SwiftPM compiles the String Catalogs
+# The menus' and windows' text in the eleven languages: SwiftPM compiles the String Catalogs
 # (macos/Sources/HouseControl/Resources/*.xcstrings) into a resource bundle beside the binary.
 # Its .lproj folders go into the app's own Resources, where Bundle.main (String(localized:),
 # SwiftUI's Text, the Info.plist texts) finds them and picks the language.
@@ -91,7 +91,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>NSHumanReadableCopyright</key><string>© 0xProbability. MIT License.</string>
   <key>LSUIElement</key><true/>
   <key>NSLocalNetworkUsageDescription</key><string>House Control finds your Home Assistant, Hue Bridge and Homebridge on this network, and lets the iPhones you paired find this Mac to receive your floor plan.</string>
-  <key>NSBonjourServices</key><array><string>_housecontrol._tcp</string><string>_hue._tcp</string><string>_home-assistant._tcp</string><string>_hap._tcp</string></array>
+  <key>NSBonjourServices</key><array><string>_housecontrol._tcp</string><string>_hue._tcp</string><string>_home-assistant._tcp</string><string>_hap._tcp</string><string>_androidtvremote2._tcp</string><string>_googlecast._tcp</string><string>_airplay._tcp</string><string>_companion-link._tcp</string></array>
   <key>NSHighResolutionCapable</key><true/>
   <key>HouseAppGroup</key><string>$GROUP</string>
   <key>CFBundleURLTypes</key><array><dict>

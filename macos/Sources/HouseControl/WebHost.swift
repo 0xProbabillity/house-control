@@ -26,7 +26,7 @@ final class WebHost: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     }
 
     /// The languages the app is translated into, English first (the iPhone app's AppLanguage.all).
-    static let languages = ["en", "ja", "fr", "es", "de", "it", "el", "tr", "zh-Hant", "ru"]
+    static let languages = ["en", "ja", "fr", "es", "de", "it", "el", "tr", "zh-Hant", "ru", "ca"]
 
     /// The language the app's text is in: the first of the user's languages it has a translation
     /// for (the .lproj folders scripts/build-app.sh puts in the app), English when none.
