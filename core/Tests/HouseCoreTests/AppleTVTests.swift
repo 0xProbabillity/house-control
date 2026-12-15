@@ -559,7 +559,8 @@ final class AppleTVTests: XCTestCase {
         XCTAssertNil(parentState.appName)
         XCTAssertGreaterThan(parentState.clientGeneration, genBeforeRemove)
 
-        // 6. Classic tvOS: once SetNowPlayingClient is received, other player/state messages do not override activeClientId.
+        // 6. Classic tvOS: once SetNowPlayingClient is received, background SetNowPlayingPlayer or
+        // competing Playing SetState without a newer timestamp do not override an actively Playing client.
         var classic = MRPState()
         let explicitClient = MRPCodec.envelope(type: MRPCodec.msgSetNowPlayingClient, extField: MRPCodec.extSetNowPlayingClient) {
             $0.message(1) { $0.string(2, "com.netflix.Netflix").string(7, "Netflix") }
@@ -575,6 +576,17 @@ final class AppleTVTests: XCTestCase {
         XCTAssertFalse(classic.apply(try XCTUnwrap(MRPWire.parse(otherPlayer))))
         XCTAssertEqual(classic.appId, "com.netflix.Netflix")
 
+        let netflixPlaying = MRPCodec.envelope(type: MRPCodec.msgSetState, extField: MRPCodec.extSetState) { s in
+            s.int(6, 1) // Playing
+            s.double(11, 1000.0)
+            s.message(9) { path in
+                path.message(2) { $0.string(2, "com.netflix.Netflix") }
+                path.message(3) { $0.string(1, "MediaRemote-DefaultPlayer") }
+            }
+        }
+        XCTAssertTrue(classic.apply(try XCTUnwrap(MRPWire.parse(netflixPlaying))))
+        XCTAssertEqual(classic.playing, "playing")
+
         let otherPlayingState = MRPCodec.envelope(type: MRPCodec.msgSetState, extField: MRPCodec.extSetState) { s in
             s.int(6, 1)
             s.message(9) { path in
@@ -584,6 +596,21 @@ final class AppleTVTests: XCTestCase {
         }
         XCTAssertFalse(classic.apply(try XCTUnwrap(MRPWire.parse(otherPlayingState))))
         XCTAssertEqual(classic.appId, "com.netflix.Netflix")
+
+        // When the explicit client is idle (stale SetNowPlayingClient), an actively Playing client takes over.
+        let netflixStopped = MRPCodec.envelope(type: MRPCodec.msgSetState, extField: MRPCodec.extSetState) { s in
+            s.int(6, 3) // Stopped -> idle
+            s.double(11, 1005.0)
+            s.message(9) { path in
+                path.message(2) { $0.string(2, "com.netflix.Netflix") }
+                path.message(3) { $0.string(1, "MediaRemote-DefaultPlayer") }
+            }
+        }
+        XCTAssertTrue(classic.apply(try XCTUnwrap(MRPWire.parse(netflixStopped))))
+        XCTAssertEqual(classic.playing, "idle")
+        XCTAssertTrue(classic.apply(try XCTUnwrap(MRPWire.parse(otherPlayingState))))
+        XCTAssertEqual(classic.appId, "com.spotify.client")
+        XCTAssertEqual(classic.playing, "playing")
 
         // 7. Empty SetNowPlayingClient does not lock out SetNowPlayingPlayer / SetState fallback.
         var emptyClientState = MRPState()
@@ -707,6 +734,102 @@ final class AppleTVTests: XCTestCase {
         XCTAssertEqual(topTags, [1, 4, MRPCodec.extSetNowPlayingPlayer, 85])
     }
 
+    func testMRPStateTvOS27StaleClientAndPlayerClientPropertiesTimestamp() throws {
+        func updateClient(_ bundle: String, _ name: String) -> Data {
+            MRPCodec.envelope(type: MRPCodec.msgUpdateClient, extField: MRPCodec.extUpdateClient) {
+                $0.message(1) { $0.string(2, bundle).string(7, name) }
+            }
+        }
+        func props(_ bundle: String, _ name: String? = nil, player: String = "MediaRemote-DefaultPlayer", ts: Double) -> Data {
+            MRPCodec.envelope(type: MRPCodec.msgPlayerClientProperties, extField: MRPCodec.extPlayerClientProperties) {
+                $0.message(1) { path in
+                    path.message(2) {
+                        $0.string(2, bundle)
+                        if let name { $0.string(7, name) }
+                    }
+                    path.message(3) { $0.string(1, player) }
+                }
+                $0.double(2, ts)
+            }
+        }
+        func stateMsg(_ bundle: String, ps: Int, ts: Double, player: String = "MediaRemote-DefaultPlayer") -> Data {
+            MRPCodec.envelope(type: MRPCodec.msgSetState, extField: MRPCodec.extSetState) { s in
+                s.int(6, ps)
+                s.double(11, ts)
+                s.message(9) { path in
+                    path.message(2) { $0.string(2, bundle) }
+                    path.message(3) { $0.string(1, player) }
+                }
+            }
+        }
+
+        // Exact captured tvOS 27.2.1 initial dump sequence: stale SetNowPlayingClient(UHF), newer Plex timestamp,
+        // and idle system daemons with distantPast (-63114076800.0) timestamps.
+        var state = MRPState()
+        let staleClient = MRPCodec.envelope(type: MRPCodec.msgSetNowPlayingClient, extField: MRPCodec.extSetNowPlayingClient) {
+            $0.message(1) { $0.string(2, "com.nakiostudio.uhf.ios") }
+        }
+        let musicPlayer = MRPCodec.envelope(type: MRPCodec.msgSetNowPlayingPlayer, extField: MRPCodec.extSetNowPlayingPlayer) {
+            $0.message(1) { path in
+                path.message(2) { $0.string(2, "com.apple.TVMusic") }
+                path.message(3) { $0.string(1, "Music") }
+            }
+        }
+
+        let capturedOrder: [Data] = [
+            staleClient,
+            updateClient("com.nakiostudio.uhf.ios", "UHF"),
+            stateMsg("com.nakiostudio.uhf.ios", ps: 2, ts: 818951441.73),
+            props("com.nakiostudio.uhf.ios", "UHF", ts: 818951441.73),
+            updateClient("com.plexapp.plex", "Plex"),
+            stateMsg("com.plexapp.plex", ps: 2, ts: 818956844.90),
+            props("com.plexapp.plex", "Plex", ts: 818956844.90),
+            musicPlayer,
+            props("com.apple.TVMusic", "Música", player: "Music", ts: -63114076800.0),
+            props("com.apple.TVAirPlay", "AirPlay", ts: -63114076800.0),
+        ]
+        for msg in capturedOrder {
+            _ = state.apply(try XCTUnwrap(MRPWire.parse(msg)))
+        }
+        XCTAssertEqual(state.appId, "com.plexapp.plex")
+        XCTAssertEqual(state.appName, "Plex")
+
+        // Reverse order (Plex properties arrive before UHF properties after stale SetNowPlayingClient(UHF)).
+        var reversed = MRPState()
+        let reversedOrder: [Data] = [
+            staleClient,
+            props("com.plexapp.plex", "Plex", ts: 818956844.90),
+            props("com.nakiostudio.uhf.ios", "UHF", ts: 818951441.73),
+            props("com.apple.TVMusic", "Música", player: "Music", ts: -63114076800.0),
+        ]
+        for msg in reversedOrder {
+            _ = reversed.apply(try XCTUnwrap(MRPWire.parse(msg)))
+        }
+        XCTAssertEqual(reversed.appId, "com.plexapp.plex")
+        XCTAssertEqual(reversed.appName, "Plex")
+
+        // Live playback in a new app takes over immediately even after SetNowPlayingClient was received.
+        XCTAssertTrue(state.apply(try XCTUnwrap(MRPWire.parse(stateMsg("com.google.ios.youtube", ps: 1, ts: 818960000)))))
+        XCTAssertEqual(state.appId, "com.google.ios.youtube")
+        XCTAssertEqual(state.appName, "YouTube")
+        XCTAssertEqual(state.playing, "playing")
+
+        // Switching directly to another app Playing with a strictly newer timestamp switches without an intermediate Pause.
+        XCTAssertTrue(state.apply(try XCTUnwrap(MRPWire.parse(stateMsg("com.netflix.Netflix", ps: 1, ts: 818960050)))))
+        XCTAssertEqual(state.appId, "com.netflix.Netflix")
+        XCTAssertEqual(state.appName, "Netflix")
+        XCTAssertEqual(state.playing, "playing")
+
+        // clearIdleActiveClient does NOT clear an actively playing client, and DOES clear when idle.
+        XCTAssertFalse(state.clearIdleActiveClient())
+        XCTAssertEqual(state.appId, "com.netflix.Netflix")
+
+        XCTAssertTrue(state.apply(try XCTUnwrap(MRPWire.parse(stateMsg("com.netflix.Netflix", ps: 3, ts: 818960060)))))
+        XCTAssertEqual(state.playing, "idle")
+        XCTAssertTrue(state.clearIdleActiveClient())
+        XCTAssertNil(state.appId)
+    }
+
     // MARK: - Discovery, Info & Vocabulary
 
     func testAppleTVDiscoveryInfoAndVocabulary() throws {
@@ -730,6 +853,9 @@ final class AppleTVTests: XCTestCase {
         XCTAssertNil(TVDiscovery.airPlayKind(txt: ["model": "AudioAccessory5,1", "manufacturer": "Apple Inc."]))
         XCTAssertNil(TVDiscovery.airPlayKind(txt: ["model": "Mac14,2", "manufacturer": "Apple Inc."]))
         XCTAssertEqual(TVDiscovery.airPlayKind(txt: ["manufacturer": "Samsung"]), "samsung")
+        let normalizedCompTXT = TVDiscovery.normalizeTXT(["rpMd": "AppleTV14,1", "rpFl": "0x36782"])
+        XCTAssertTrue(AppleTVInfo.isAppleTVModel(normalizedCompTXT["rpmd"]))
+        XCTAssertEqual(TVDiscovery.airPlayKind(txt: TVDiscovery.normalizeTXT(["Model": "AppleTV14,1"])), "appletv")
 
         // Discovery merge folds _airplay._tcp and _companion-link._tcp into one entry.
         let merged = TVDiscovery.merge([
@@ -746,6 +872,7 @@ final class AppleTVTests: XCTestCase {
         XCTAssertEqual(TVVocabulary.appName("com.google.ios.youtube"), "YouTube")
         XCTAssertEqual(TVVocabulary.appName("com.apple.TVMusic"), "Apple Music")
         XCTAssertEqual(TVVocabulary.appName("com.firecore.infuse"), "Infuse")
+        XCTAssertEqual(TVVocabulary.appName("com.apple.podcasts"), "Podcasts")
         XCTAssertEqual(TVService.kindTitle("appletv"), "Apple TV")
     }
 

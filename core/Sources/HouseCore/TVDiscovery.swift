@@ -107,7 +107,7 @@ enum TVDiscovery {
                 guard case .service(let name, _, _, _) = result.endpoint else { continue }
                 var txt: [String: String] = [:]
                 if case .bonjour(let record) = result.metadata {
-                    for (key, value) in record.dictionary { txt[key] = value }
+                    txt = Self.normalizeTXT(record.dictionary)
                 }
                 guard keep(txt) else { continue }
                 let endpoint = result.endpoint
@@ -159,6 +159,15 @@ enum TVDiscovery {
             connection.start(queue: queue)
             queue.asyncAfter(deadline: .now() + 1.5) { finish(nil) }
         }
+    }
+
+    /// Normalizes Bonjour TXT record keys to lowercase so lookups such as `rpMd`/`rpmd` are case-insensitive.
+    static func normalizeTXT(_ raw: [String: String]) -> [String: String] {
+        var out: [String: String] = [:]
+        for (key, value) in raw {
+            out[key.lowercased()] = value
+        }
+        return out
     }
 
     /// The kind of TV an AirPlay receiver is, by its `manufacturer`; nil for anything else.

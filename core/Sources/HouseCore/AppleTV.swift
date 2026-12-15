@@ -561,6 +561,14 @@ final class MRPWire {
     }
 
     @discardableResult
+    func double(_ field: Int, _ value: Double) -> MRPWire {
+        data += Proto.varint(UInt64((field << 3) | 1))
+        var le = value.bitPattern.littleEndian
+        data += withUnsafeBytes(of: &le) { Data($0) }
+        return self
+    }
+
+    @discardableResult
     func bytes(_ field: Int, _ value: Data) -> MRPWire {
         data += Proto.varint(UInt64((field << 3) | 2)) + Proto.varint(UInt64(value.count)) + value
         return self
@@ -810,6 +818,7 @@ struct MRPState {
     struct Player {
         var identifier: String
         var playbackState: Int?
+        var playbackStateTimestamp: Double?
         var items: [Item] = []
         var location: Int = 0
         var enabledCommands: Set<Int> = []
@@ -821,6 +830,7 @@ struct MRPState {
         var activePlayerId: String?
         var players: [String: Player] = [:]
         var defaultCommands: Set<Int> = []
+        var lastPlayingTimestamp: Double?
     }
 
     private(set) var isOn: Bool?
@@ -905,6 +915,14 @@ struct MRPState {
         return false
     }
 
+    /// Drops an idle `activeClientId` when returning to the Apple TV Home Screen via remote control.
+    mutating func clearIdleActiveClient() -> Bool {
+        guard playing == "idle", activeClientId != nil else { return false }
+        activeClientId = nil
+        clientGeneration += 1
+        return true
+    }
+
     /// Applies one `ProtocolMessage` and returns `true` when user-visible TV state changed.
     @discardableResult
     mutating func apply(_ fields: MRPWire.Fields) -> Bool {
@@ -980,7 +998,9 @@ struct MRPState {
                     clients[bundle]?.players[pid] = Player(identifier: pid)
                 }
                 // tvOS 27.2+ omits SetNowPlayingClient and only sends SetNowPlayingPlayer / SetState.
-                if !nowPlayingClientReceived {
+                // Guard against idle system clients overwriting an app with a recorded lastPlayingTimestamp.
+                if !nowPlayingClientReceived
+                    && (activeClientId == nil || activeClientId.flatMap { clients[$0]?.lastPlayingTimestamp } == nil) {
                     activeClientId = bundle
                     clientGeneration += 1
                 }
@@ -1027,6 +1047,34 @@ struct MRPState {
         case MRPCodec.msgPlayerClientProperties:
             if let msg = fields.message(MRPCodec.extPlayerClientProperties), let path = msg.message(1) {
                 upsertPlayerPath(path)
+                if let clientMsg = path.message(2), let bundle = Self.clientBundleId(clientMsg),
+                   let ts = msg.doubles[2], ts > 0 {
+                    let prevTs = clients[bundle]?.lastPlayingTimestamp ?? 0
+                    clients[bundle]?.lastPlayingTimestamp = max(prevTs, ts)
+                    let pid = path.message(3)?.string(1).flatMap { $0.isEmpty ? nil : $0 }
+                    if self.playing != "playing" {
+                        if activeClientId == nil {
+                            activeClientId = bundle
+                            if let pid { clients[bundle]?.activePlayerId = pid }
+                            clientGeneration += 1
+                        } else if activeClientId != bundle,
+                                  let activeTs = activeClientId.flatMap({ clients[$0]?.lastPlayingTimestamp }),
+                                  ts > activeTs {
+                            activeClientId = bundle
+                            if let pid { clients[bundle]?.activePlayerId = pid }
+                            clientGeneration += 1
+                        } else if activeClientId == bundle,
+                                  let best = clients.values
+                                      .filter({ $0.bundleId != bundle && ($0.lastPlayingTimestamp ?? 0) > ts })
+                                      .max(by: { ($0.lastPlayingTimestamp ?? 0) < ($1.lastPlayingTimestamp ?? 0) }) {
+                            activeClientId = best.bundleId
+                            if clients[best.bundleId]?.activePlayerId == nil, best.players.count == 1 {
+                                clients[best.bundleId]?.activePlayerId = best.players.keys.first
+                            }
+                            clientGeneration += 1
+                        }
+                    }
+                }
             }
 
         case MRPCodec.msgUpdateContentItem:
@@ -1100,6 +1148,7 @@ struct MRPState {
             ?? "MediaRemote-DefaultPlayer"
         var player = clients[bundle]?.players[pid] ?? Player(identifier: pid)
         if let ps = msg.ints[6] { player.playbackState = ps }
+        if let ts = msg.doubles[11], ts > 0 { player.playbackStateTimestamp = ts }
         if let cmds = msg.message(2) { player.enabledCommands = parseSupportedCommands(cmds) }
         if let queue = msg.message(3) {
             player.location = queue.ints[1] ?? 0
@@ -1119,29 +1168,34 @@ struct MRPState {
         }
         clients[bundle]?.players[pid] = player
 
-        if !nowPlayingClientReceived {
-            let ps = player.playbackState
-            let isPlayingNow = (ps == 1 || ps == 4 || ps == 5)
-            let isActivePlayback = isPlayingNow || ps == 2
-            let hasContent = !player.items.isEmpty
-            if activeClientId == nil {
-                if isActivePlayback || hasContent {
-                    activeClientId = bundle
-                    clientGeneration += 1
-                    if clients[bundle]?.activePlayerId == nil {
-                        clients[bundle]?.activePlayerId = pid
-                    }
-                }
-            } else if activeClientId != bundle {
-                if (isPlayingNow && self.playing != "playing")
-                    || (self.playing == "idle" && (isActivePlayback || hasContent)) {
-                    activeClientId = bundle
+        let ps = player.playbackState
+        let isPlayingNow = (ps == 1 || ps == 4 || ps == 5)
+        let isActivePlayback = isPlayingNow || ps == 2
+        let hasContent = !player.items.isEmpty
+        let currentPlaying = self.playing
+        if activeClientId == nil {
+            if isPlayingNow || (!nowPlayingClientReceived && (isActivePlayback || hasContent)) {
+                activeClientId = bundle
+                clientGeneration += 1
+                if clients[bundle]?.activePlayerId == nil {
                     clients[bundle]?.activePlayerId = pid
-                    clientGeneration += 1
                 }
-            } else if clients[bundle]?.activePlayerId == nil && (isActivePlayback || hasContent) {
-                clients[bundle]?.activePlayerId = pid
             }
+        } else if activeClientId != bundle {
+            let activeTs = activePlayer?.playbackStateTimestamp
+            let newerPlayingTimestamp: Bool = {
+                guard isPlayingNow, let newTs = player.playbackStateTimestamp, let activeTs else { return false }
+                return newTs > activeTs
+            }()
+            if (isPlayingNow && (currentPlaying != "playing" || newerPlayingTimestamp))
+                || (!nowPlayingClientReceived && currentPlaying == "idle" && (isActivePlayback || hasContent))
+                || (currentPlaying == "idle" && ps == 2 && hasContent && activeItem == nil) {
+                activeClientId = bundle
+                clients[bundle]?.activePlayerId = pid
+                clientGeneration += 1
+            }
+        } else if clients[bundle]?.activePlayerId == nil && (isActivePlayback || hasContent) {
+            clients[bundle]?.activePlayerId = pid
         }
     }
 
@@ -1350,6 +1404,12 @@ final class MRPSession {
         try await pressHID("home", hold: true)
         try? await Task.sleep(nanoseconds: 150_000_000)
         try await pressHID("ok", hold: false)
+    }
+
+    func clearIdleActiveClient() {
+        if state.clearIdleActiveClient() {
+            onUpdate?()
+        }
     }
 
     func pressHID(_ key: String, hold: Bool = false) async throws {
@@ -2038,6 +2098,7 @@ final class AppleTVDriver: TVDriver {
             if key == "home" {
                 launchedAppId = nil
                 launchedAtGeneration = nil
+                mrp.clearIdleActiveClient()
             }
             try await mrp.pressHID(key)
         }

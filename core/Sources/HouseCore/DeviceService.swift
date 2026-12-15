@@ -331,7 +331,7 @@ public enum TVVocabulary {
         ("Play Store", ["com.android.vending"]),
         ("App Store", ["com.apple.TVAppStore"]),
         ("Photos", ["com.apple.TVPhotos"]),
-        ("Podcasts", ["com.apple.Podcasts"]),
+        ("Podcasts", ["com.apple.Podcasts", "com.apple.podcasts"]),
         ("Fitness+", ["com.apple.Fitness"]),
         ("Arcade", ["com.apple.Arcade"]),
     ]
