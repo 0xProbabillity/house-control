@@ -13,6 +13,7 @@ without opening the app.
 | **Light** | small · Lock Screen (circle) | One lamp you choose, in its colour and brightness. Tap to switch. |
 | **Room** | medium, large | Every lamp of one room. Large shows the room on its own in 3D, its AC and **All on / All off**. |
 | **Climate** | small, medium · Lock Screen (circle, rectangle) | An AC's set-point on a dial with the room's temperature on it, power and − / +. |
+| **Air Quality** (Mac) | small, medium, large | The readings of your Airthings monitor (the first one, when there are several), marked good, fair or poor. |
 | **Home Status** | Lock Screen (circle, rectangle, inline) | Lamps on, the AC, the active scene. |
 
 Controls (iOS 18 and macOS 26): **All Lights** (toggle), **Light** (toggle, pick the lamp), **Scene** (button, pick the

@@ -382,6 +382,7 @@ Right-click the icon → **Edit Home… → Connections**, and connect what you 
 | **Philips Hue** | Found on your network by itself; press the button on the bridge | [docs/connections.md](docs/connections.md#philips-hue) |
 | **Homebridge** | Found on your network by itself; sign in as on its web page | [docs/connections.md](docs/connections.md#homebridge) |
 | **Roborock** | The email of your Roborock app account and a code it is sent | [docs/connections.md](docs/connections.md#roborock) |
+| **Airthings** | An API client from the Airthings dashboard; air quality in the panel, the island and a widget (Mac) | [docs/connections.md](docs/connections.md#airthings) |
 | **Apple Home** | Allow access on your iPhone; its devices are listed on the Mac for linking | [docs/connections.md](docs/connections.md#apple-home) |
 
 Then select a lamp or an AC on the plan, choose its device under **Real device** (lamps take over what the

@@ -8,10 +8,11 @@ import { createStore } from '../store.js';
 import { createWorld } from '../three/world.js';
 import { h, clamp, richText } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
+import { AIR_LEVELS, airCause, airView, airWords, batteryIsLow, largeValue, readingOf, sensorName, sensorText } from '../ui/air.js';
 import { lightColor } from '../three/lights.js';
 import { MODE_COLORS } from '../three/ac.js';
 import { post, incoming, isNative } from '../bridge.js';
-import { t, tc, tn, formatNumber } from '../i18n.js';
+import { t, tc, tn, formatNumber, locale } from '../i18n.js';
 
 const MODE_LABEL = { cool: tc('ac mode', 'Cool'), heat: tc('ac mode', 'Heat'), dry: tc('ac mode', 'Dry'), fan: tc('ac mode', 'Fan'), auto: tc('ac mode', 'Auto') };
 const NAVY = new THREE.Color('#17274f');
@@ -99,6 +100,64 @@ export async function bootIsland(root) {
       value.textContent = `${s.target}°`;
       sub.textContent = `${!s.on ? t('Off') : s.idle ? t('Idle') : MODE_LABEL[s.mode]} · ${t('{temp}° inside', { temp: formatNumber(s.roomTemp, 0) })}`;
     });
+  }
+
+  // Air quality monitors: read-only, and they come and go with what the panel reports.
+  const airChips = new Map();
+
+  function airChip() {
+    const name = h('div.chip-name');
+    const sub = h('div.chip-sub');
+    const value = h('span.chip-value');
+    const cells = h('div.air-cells');
+    const el = h('div.chip.air',
+      h('div.air-head', h('span.chip-bubble', icon('wind', 15)), h('div.chip-text', name, sub), value),
+      cells);
+    const cell = (label, text, unit, level) => h('div.air-cell', { 'data-level': level },
+      h('div.air-label', label), h('div.air-value', text, h('small', unit)));
+    let drawn = [];
+    return {
+      el,
+      update(m) {
+        const choice = state.airView[m.id];
+        if (m === drawn[0] && choice === drawn[1]) return;
+        drawn = [m, choice];
+        const { large, shown } = airView(m, choice);
+        el.dataset.level = m.online ? m.level : 'none';
+        el.classList.toggle('offline', !m.online);
+        name.textContent = m.name;
+        const battery = m.battery == null ? '' : formatNumber(Math.round(m.battery));
+        // "Fair · VOC · 21:45": the rating, what it is down to, and when it was measured.
+        const time = m.recorded ? new Date(m.recorded * 1000).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : '';
+        sub.textContent = m.online ? [AIR_LEVELS[m.level], airCause(m).join(', '), time].filter(Boolean).join(' · ')
+          : [airWords(m), battery && t('Battery {percent}%', { percent: battery })].filter(Boolean).join(' · ');
+        value.replaceChildren(...(m.online ? largeValue(large) : []));
+        value.dataset.level = large?.level || 'none';
+        // What the panel's tile shows comes first, then the rest. Once the monitor stops reporting,
+        // the large value takes the battery's cell and the battery moves up beside "Not reporting".
+        const rest = m.sensors.filter((s) => !shown.includes(s) && (s !== large || !m.online));
+        cells.replaceChildren(
+          ...[...shown, ...rest].map((s) => {
+            const c = cell(sensorName(s), sensorText(s), s.unit, s.level);
+            c.title = [`${sensorName(s)} ${readingOf(s)}`, AIR_LEVELS[s.level]].filter(Boolean).join(', ');
+            return c;
+          }),
+          ...(battery && m.online ? [cell(t('Battery'), battery, '%', batteryIsLow(m) ? 'fair' : 'none')] : []));
+      },
+    };
+  }
+
+  function syncAir() {
+    for (const [id, chip] of airChips) if (!state.air.some((m) => m.id === id)) { chip.el.remove(); airChips.delete(id); }
+    for (const m of state.air) {
+      if (!airChips.has(m.id)) {
+        const chip = airChip();
+        airChips.set(m.id, chip);
+        stagger(chip.el, 190);
+        list.insertBefore(chip.el, list.querySelector('.chip.light'));
+      }
+      airChips.get(m.id).update(m);
+    }
   }
 
   for (const cfg of config.lights) {
@@ -229,6 +288,7 @@ export async function bootIsland(root) {
     power.classList.toggle('on', onCount > 0 || Boolean(acOn));
     for (const [id, b] of sceneButtons) b.classList.toggle('active', store.sceneActive(id));
     for (const row of rows) row();
+    syncAir();
   }
 
   /* ---------- states ---------- */
@@ -307,6 +367,7 @@ export async function bootIsland(root) {
   let last = copy();
   store.on((change) => {
     if (change.type === 'tick') { for (const row of rows) row(); return; }
+    if (change.type === 'air') { syncAir(); return; }
     const before = last;
     last = copy();
     update();
@@ -322,6 +383,7 @@ export async function bootIsland(root) {
   stagger(body.querySelector('.isle-head'), 60);
   stagger(body.querySelector('.isle-stage'), 90);
   [...scenes.children].forEach((el, i) => stagger(el, 130 + i * 30));
+  syncAir();
   [...list.children].forEach((el, i) => stagger(el, 190 + Math.min(i, 9) * 24));
 
   body.inert = true;

@@ -12,6 +12,8 @@ struct HouseWidgets: WidgetBundle {
         ClimateWidget()
         #if os(iOS)
         StatusWidget()
+        #else
+        AirWidget() // the monitors are connected on the Mac only
         #endif
         controls
     }

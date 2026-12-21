@@ -11,7 +11,7 @@ import {
   Layers, Waypoints, Timer, ChevronsUp, RotateCw, ZoomIn, ZoomOut, SquareSplitHorizontal, CopyPlus, AppWindow, SquareDashed,
   TreePine, Sparkle, Waves, Gift, Star, Play, Pause, Locate, BatteryCharging, BatteryFull, BatteryMedium, BatteryLow, BatteryWarning,
   HousePlug, Droplet, Pencil,
-  Volume2, VolumeX, Volume1, ArrowLeft, Menu, Rewind, FastForward, SkipBack, SkipForward, Keyboard, Info, HdmiPort, LayoutGrid,
+  Volume2, VolumeX, Volume1, ArrowLeft, Menu, Rewind, FastForward, SkipBack, SkipForward, Keyboard, Info, HdmiPort, LayoutGrid, TriangleAlert,
 } from 'lucide';
 
 // Shapes lucide does not have, drawn on its 24-pixel grid in its style.
@@ -53,6 +53,7 @@ const ICONS = {
   volume: Volume2, volumeLow: Volume1, mute: VolumeX, arrowBack: ArrowLeft, menu: Menu, rewind: Rewind, forward: FastForward,
   previous: SkipBack, skip: SkipForward, keyboard: Keyboard, info: Info, input: HdmiPort, apps: LayoutGrid,
   batteryCharging: BatteryCharging, batteryFull: BatteryFull, batteryMedium: BatteryMedium, batteryLow: BatteryLow, batteryWarning: BatteryWarning,
+  warning: TriangleAlert,
 };
 
 export function icon(name, size = 18, stroke = 1.8) {

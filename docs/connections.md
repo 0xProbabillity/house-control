@@ -12,6 +12,7 @@ Everything you do not link stays simulated.
 | **Philips Hue** | ✓ | ✓ (from the Mac) | The Hue Bridge's own API, on your network | Press the bridge's button once |
 | **Homebridge** | ✓ | ✓ (from the Mac) | The Homebridge UI's API, on your network | The user name and password of its web page |
 | **Roborock** | ✓ | ✓ | Roborock's cloud, like the Roborock app | The Roborock app account's email, and a code it gets |
+| **Airthings** | ✓ | – | Airthings' cloud, read only | An API client from the Airthings dashboard |
 | **Apple Home** | Linking only | ✓ | HomeKit, on the iPhone | Allow access to your Home data |
 
 On the Mac all five are set up in the editor: right-click the menu bar icon → **Edit Home… → Connections**. Then
@@ -116,6 +117,26 @@ Good to know:
 - Robots that speak Roborock's original protocol (the S, Q and Qrevo lines) are supported. Robots on the newer
   protocols — the **Q10**, the **new Q7 ("B01")**, and the **Dyad** and **Zeo** ("A01") — are listed with
   *not supported yet* and cannot be controlled for now.
+
+## Airthings
+
+Airthings air quality monitors are read through Airthings' own cloud, which also has the readings the Airthings app
+shows. Nothing needs linking: once connected, each monitor is a tile in the panel and a card in the island, and the
+first one is in the **Air Quality** widget. A monitor with a thermometer can also serve as an AC's room temperature.
+Mac only for now.
+
+1. Sign in at **dashboard.airthings.com** with the account your monitors use.
+2. Open **Integrations → API** and create an API client (client credentials, read access).
+3. In House Control: **Connections → Airthings**, paste its **client ID** and **client secret** and press **Connect**.
+
+Good to know:
+
+- Readings are fetched every five minutes. A monitor uploads on its own schedule, so a value can be older than that;
+  the tile's sheet says when it was measured.
+- Good, fair and poor are House Control's own limits: CO₂ 800 and 1000 ppm, VOC 250 and 2000 ppb, radon 100 and
+  150 Bq/m³, PM2.5 and PM1 10 and 25 µg/m³, humidity best from 30 to 60 %.
+- A notification is posted when a reading turns poor. macOS asks for permission the first time.
+- A monitor renamed in the Airthings app shows its new name once House Control is restarted.
 
 ## TVs
 
@@ -235,7 +256,7 @@ See [tools/lab/README.md](../tools/lab/README.md).
 
 Credentials stay on your devices. On the Mac they are in `~/Library/Application Support/HouseControl/` (readable only by you):
 `homeassistant.json` (address and token), `hue.json` (bridge address, key and certificate fingerprint), `homebridge.json` (the Homebridge UI's address, user
-name, password and session token), `roborock.json` (the Roborock account's email and session), `tvs.json` (each paired TV's address and what
+name, password and session token), `roborock.json` (the Roborock account's email and session), `airthings.json` (the Airthings API client's ID and secret), `tvs.json` (each paired TV's address and what
 pairing gave: an Android TV's client certificate, a Samsung token, an LG key) and
 `homekit-devices.json` (the device list your iPhone sent: names and HomeKit ids, no credentials).
 On the iPhone they are in the Keychain. **Disconnect** deletes them, on both when they are paired. A Mac and its

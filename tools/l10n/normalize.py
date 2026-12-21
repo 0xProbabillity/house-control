@@ -39,6 +39,7 @@ PLURALS = {
     },
     WIDGETS: {
         "%lld lights on": "%lld light on",
+        "%lld readings": "%lld reading",
     },
 }
 
