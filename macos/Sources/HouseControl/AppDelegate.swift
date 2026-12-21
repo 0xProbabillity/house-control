@@ -7,7 +7,7 @@ import HouseSmartLife
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let plans = PlanStore()
     /// The Smart Life / Tuya side: device links, commands and state.
-    private lazy var hub = DeviceHub(directory: plans.directory, cloud: SmartLifePlatform.init)
+    private lazy var hub = DeviceHub(directory: plans.directory, cloud: SmartLifePlatform.init, airthings: true)
     /// Smart Life is always part of the Mac app.
     private var smartLife: SmartLifePlatform { hub.smartLife! }
     /// Hands the floor plan to paired iPhones on the local network.
@@ -42,6 +42,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var phoneUserCode = ""
     /// Desktop widgets and Control Center controls: what they show, what they asked for.
     private let widgets = WidgetBridge()
+    /// Airthings readings in the background, and the warnings about them.
+    private var air: AirWatch!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMainMenu()
@@ -74,8 +76,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if !run.isEmpty { self.panel.host.call("widget", run) }
             if let adopt { self.panel.host.call("adopt", adopt) }
         }
+        air = AirWatch(hub: hub, host: host) { [weak self] in
+            guard let self, !self.panel.isVisible, let button = self.statusItem.button else { return }
+            self.panel.show(below: button)
+        }
         reloadLinks()
         host.load()
+        air.start()
         startSync()
         if islandEnabled { showIsland() }
         LoginItem.followMove()
@@ -311,7 +318,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let section = editorSection { boot["section"] = section }
         switch ProcessInfo.processInfo.environment["HOUSE_OPEN_EDITOR"] {
         case "smartlife": boot["section"] = "service:smartlife"
-        case "homeassistant", "hue", "homebridge", "roborock", "tv", "homekit", "connections":
+        case "homeassistant", "hue", "homebridge", "roborock", "tv", "homekit", "airthings", "connections":
             let section = ProcessInfo.processInfo.environment["HOUSE_OPEN_EDITOR"]!
             boot["section"] = section == "connections" ? "connections" : "service:\(section)"
         default: break
@@ -495,7 +502,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "ready", "summary":
             // A view that has just loaded takes over what the panel shows.
             if message["type"] as? String == "ready", host !== panel.host { panel.host.call("share") }
-            if message["type"] as? String == "ready", host === panel.host { widgets.isReady = true }
+            if message["type"] as? String == "ready", host === panel.host {
+                widgets.isReady = true
+                air.panelReady()
+            }
             // A freshly (re)loaded editor shows the saved plan.
             if message["type"] as? String == "ready", host === editor?.host { editor?.setDirty(false) }
             if let summary = (message["summary"] as? [String: Any]) ?? (message["lightsOn"] != nil ? message : nil) {
@@ -660,6 +670,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     host.reply(to: message, ["error": error.localizedDescription])
                 }
             }
+        case "airthings.connect":
+            Task { @MainActor in
+                do {
+                    try await hub.connectAirthings(clientId: message["clientId"] as? String ?? "",
+                                                   clientSecret: message["clientSecret"] as? String ?? "")
+                    connectionsChanged()
+                    air.start()
+                    host.reply(to: message, hub.servicesInfo)
+                } catch {
+                    host.reply(to: message, ["error": error.localizedDescription])
+                }
+            }
         case "hue.pair":
             Task { @MainActor in
                 do {
@@ -718,6 +740,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "service.disconnect":
             hub.disconnect(service: message["service"] as? String ?? "")
             connectionsChanged()
+            if message["service"] as? String == "airthings" { air.stop() }
             host.reply(to: message, hub.servicesInfo)
         default:
             break
@@ -1019,6 +1042,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .init(id: "tv", name: String(localized: "TVs"), symbol: "tv", tint: .pink,
                   detail: connected("tv") ? String(localized: "\((entry("tv")["tvs"] as? [Any])?.count ?? 0) paired") : "Android TV, Samsung, LG, Roku",
                   connected: connected("tv")),
+            .init(id: "airthings", name: "Airthings", symbol: "aqi.medium", tint: .teal,
+                  detail: connected("airthings") ? String(localized: "Air quality and room temperature") : notConnected,
+                  connected: connected("airthings")),
             .init(id: "homekit", name: "Apple Home", symbol: "homekit", tint: .yellow,
                   detail: connected("homekit")
                     ? String(localized: "\(String(localized: "\(homeKit["count"] as? Int ?? 0) devices")), from \(homeKit["from"] as? String ?? String(localized: "your iPhone"))",

@@ -401,7 +401,7 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
   }
 
   const unsubscribe = store.on((change) => {
-    if (change.type === 'tick' || change.type === 'event') return;
+    if (change.type === 'tick' || change.type === 'event' || change.type === 'air') return;
     if (change.type === 'camera') cameras.get(change.id)?.apply(store.state.cameras[change.id]);
     else if (change.type === 'tv') {
       const unit = tvs.get(change.id);

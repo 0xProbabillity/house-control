@@ -16,6 +16,7 @@ import { createCameraFeeds, cameraSheet, cameraTile } from './camera.js';
 import { christmasSeason } from '../config.js';
 import { vacuumTile, vacuumSheet, vacuumStatus, VACUUM_COLOR } from './vacuum.js';
 import { tvTile, tvSheet, tvStatus, tvColor } from './tv.js';
+import { airTile, airSheet, airCustomise } from './air.js';
 
 // t() knows the language when this module loads, so the labels are translated once, here.
 const MODE_LABEL = { cool: tc('ac mode', 'Cool'), heat: tc('ac mode', 'Heat'), dry: tc('ac mode', 'Dry'), fan: tc('ac mode', 'Fan'), auto: tc('ac mode', 'Auto') };
@@ -311,6 +312,35 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
   }
 
   const feeds = createCameraFeeds(store, () => world);
+
+  /* ---------- air quality monitors ---------- */
+
+  // Not part of the floor plan: they come and go with what the native side reports.
+  const airTiles = new Map();
+  const airLabel = h('div.group-label', t('Air'));
+  const emptyLabel = h('div.group-label', t('No devices in this room yet'));
+
+  function syncAir() {
+    let changed = false;
+    for (const [id, tile] of airTiles) if (!store.airMonitor(id)) { tile.el.remove(); airTiles.delete(id); changed = true; }
+    for (const { id } of state.air) {
+      if (airTiles.has(id)) continue;
+      airTiles.set(id, airTile({ store, id, open: () => openSheet({ kind: 'air', id }) }));
+      changed = true;
+    }
+    if (changed) placeAir();
+    for (const tile of airTiles.values()) tile.update();
+  }
+
+  // Adds what is missing without touching the other tiles, so the list neither jumps nor replays.
+  function placeAir() {
+    const shown = ui.room === 'all' && airTiles.size > 0;
+    emptyLabel.hidden = shown;
+    if (!shown) { airLabel.remove(); return; }
+    const hint = grid.querySelector('.grid-hint');
+    for (const el of [airLabel, ...[...airTiles.values()].map((tile) => tile.el)]) if (el.parentNode !== grid) grid.insertBefore(el, hint);
+  }
+
   for (const cfg of config.acs) tiles.set(cfg.id, acTile(cfg));
   for (const cfg of config.cameras) {
     tiles.set(cfg.id, cameraTile({
@@ -363,11 +393,13 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
       }
       if (multiLevel && ui.room === 'all' && nodes.length > before) nodes.splice(before, 0, h('div.level-label', level.name));
     }
-    if (!nodes.length) nodes.push(h('div.group-label', t('No devices in this room yet')));
+    if (!nodes.length) nodes.push(emptyLabel);
     else if (isPhone && config.lights.some((l) => l.capabilities.length && inScope(l))) {
       nodes.push(h('div.grid-hint', t('Touch and hold a light for brightness and colour')));
     }
     grid.replaceChildren(...nodes);
+    for (const tile of airTiles.values()) tile.el.style.setProperty('--i', i++);
+    placeAir();
     grid.parentElement.scrollTop = 0;
   }
 
@@ -378,7 +410,10 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
   function openSheet(target) {
     sheetView?.dispose?.();
     ui.sheet = target;
-    sheetView = target.kind === 'ac' ? acSheet(target.id)
+    sheetView = target.kind === 'air' ? (target.customise
+      ? airCustomise({ store, id: target.id, head: sheetHead, clip, back: () => openSheet({ kind: 'air', id: target.id }) })
+      : airSheet({ store, id: target.id, head: sheetHead, customise: () => openSheet({ ...target, customise: true }) }))
+      : target.kind === 'ac' ? acSheet(target.id)
       : target.kind === 'tv' ? tvSheet({ store, id: target.id, head: sheetHead, toast: (text) => api.toast(text) })
       : target.kind === 'vacuum' ? vacuumSheet({ store, id: target.id, head: sheetHead, clip, toast: (text) => api.toast(text) })
       : target.kind === 'camera' ? cameraSheet({ store, feeds, id: target.id, head: sheetHead, clip, roomName: roomName.get(store.cameraCfg.get(target.id).room), toast: (text) => api.toast(text) })
@@ -396,7 +431,9 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     hideTooltip();
     update();
     fitSheet();
-    onFocus(target.kind === 'ac' || target.kind === 'camera' || target.kind === 'vacuum' || target.kind === 'tv' || store.lightCfg.get(target.id)?.festive ? target : { kind: 'room', id: store.lightCfg.get(target.id).room });
+    // A monitor has no place in the model: the whole home stays in view.
+    if (target.kind === 'air') onFocus(null);
+    else onFocus(target.kind === 'ac' || target.kind === 'camera' || target.kind === 'vacuum' || target.kind === 'tv' || store.lightCfg.get(target.id)?.festive ? target : { kind: 'room', id: store.lightCfg.get(target.id).room });
   }
 
   function closeSheet() {
@@ -457,9 +494,9 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
   new ResizeObserver(markMore).observe(sheet);
   window.addEventListener('resize', () => { if (ui.sheet) fitSheet(); });
 
-  function sheetHead(name, sub, powerBtn) {
+  function sheetHead(name, sub, powerBtn, back = closeSheet) {
     return h('div.sheet-head',
-      h('button.round', { 'aria-label': t('Back'), onclick: closeSheet }, icon('back', 19, 2.2)),
+      h('button.round', { 'aria-label': t('Back'), onclick: back }, icon('back', 19, 2.2)),
       h('div.sheet-title', h('div.sheet-name', name), sub),
       powerBtn);
   }
@@ -760,6 +797,8 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
   }
 
   function update() {
+    // Its monitor is gone: closing the sheet updates everything else.
+    if (ui.sheet?.kind === 'air' && !store.airMonitor(ui.sheet.id)) { closeSheet(); return; }
     const lights = Object.values(state.lights);
     const onCount = lights.filter((l) => l.on).length;
     const acsOn = Object.values(state.acs).filter((a) => a.on);
@@ -795,6 +834,7 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
       ` · ${tn(scopedOn, '{n} of {total} on', '{n} of {total} on', { total: scoped.length })}`);
 
     for (const tile of tiles.values()) tile.update();
+    syncAir();
     sheetView?.update();
     const m = css(mood());
     card.style.setProperty('--mood', m);
@@ -807,6 +847,7 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
     if (!closeSheet()) onMenu(null, 'escape');
   });
 
+  syncAir();
   layoutTiles();
   update();
 

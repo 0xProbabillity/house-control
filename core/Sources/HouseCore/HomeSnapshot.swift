@@ -97,6 +97,8 @@ public struct HomeSnapshot: Codable, Equatable, Sendable {
     public var acs: [AC]
     public var furniture: [Furniture]?
     public var scenes: [Scene]
+    /// Air quality monitors; nil in snapshots from before they were supported.
+    public var air: [AirMonitor]?
     /// The scene the home is in, until something is changed by hand.
     public var scene: String?
     /// When the state was last written, in seconds since 1970.

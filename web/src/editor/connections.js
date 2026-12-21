@@ -8,7 +8,7 @@ import { isNative, call } from '../bridge.js';
 import { SERVICES, linkOf, streamOf } from '../config.js';
 import { t, tn, lang, locale } from '../i18n.js';
 
-const ORDER = ['smartlife', 'homeassistant', 'hue', 'homebridge', 'roborock', 'tv', 'homekit'];
+const ORDER = ['smartlife', 'homeassistant', 'hue', 'homebridge', 'roborock', 'tv', 'airthings', 'homekit'];
 const LOOK = {
   smartlife: { icon: 'plug', tint: '#ff7a3d', blurb: t('Tuya, Smart Life and the many brands built on them') },
   homeassistant: { icon: 'homeassistant', tint: '#18bcf2', blurb: t('Everything it runs: Zigbee, Matter, Nest, Xiaomi, Sonoff…') },
@@ -16,6 +16,7 @@ const LOOK = {
   homebridge: { icon: 'homebridge', tint: '#8f6bff', blurb: t('Every accessory its plugins bring: Govee, Xiaomi, Nest, Sonoff…') },
   roborock: { icon: 'vacuum', tint: '#3ec7a0', blurb: t('Roborock robot vacuums, through your Roborock app account') },
   tv: { icon: 'tv', tint: '#ff5a7a', blurb: t('Android TV and Google TV, Samsung, LG, Roku and Chromecast, straight over your Wi-Fi') },
+  airthings: { icon: 'wind', tint: '#2fb5a8', blurb: t('Air quality and room temperature from your monitors, through their cloud') },
   homekit: { icon: 'home', tint: '#ffb340', blurb: t('HomeKit and Matter accessories, through your iPhone') },
 };
 const KIND_TITLES = {
@@ -529,6 +530,48 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
     return nodes;
   }
 
+  /* ---------- Airthings ---------- */
+
+  const air = { clientId: '', clientSecret: '', error: null, busy: false };
+
+  function airthings() {
+    const info = state.info.airthings || {};
+    if (info.connected) {
+      if (!state.devices && !state.loading) setTimeout(() => load(), 0);
+      return [connectedHeader('airthings', t('Account'), info.name || 'Airthings', t('Readings every 5 minutes')),
+        deviceList('airthings')];
+    }
+    const clientId = h('input', { type: 'text', spellcheck: 'false', autocomplete: 'off', placeholder: t('Client ID'), value: air.clientId });
+    const clientSecret = h('input', { type: 'password', autocomplete: 'off', placeholder: t('Client secret'), value: air.clientSecret });
+    const ready = () => isNative && !air.busy && air.clientId.trim() && air.clientSecret.trim();
+    clientId.addEventListener('input', () => { air.clientId = clientId.value; button.disabled = !ready(); });
+    clientSecret.addEventListener('input', () => { air.clientSecret = clientSecret.value; button.disabled = !ready(); });
+    const connect = async () => {
+      air.busy = true; air.error = null; rerender();
+      try {
+        state.info = await call('airthings.connect', { clientId: air.clientId, clientSecret: air.clientSecret });
+        air.clientSecret = '';
+        toast(t('Connected to {name}', { name: 'Airthings' }));
+        await load();
+      } catch (e) { air.error = e.message; }
+      air.busy = false;
+      rerender();
+    };
+    const button = h('button.btn.primary.wide', { onclick: connect, disabled: !ready() }, air.busy ? t('Connecting…') : t('Connect'));
+    return [
+      section(t('Connect'),
+        h('label.field', h('span', t('Client ID')), clientId),
+        h('label.field', h('span', t('Client secret')), clientSecret),
+        h('ol.steps',
+          h('li', t('Sign in at dashboard.airthings.com with the account your monitors use.')),
+          h('li', t('Open Integrations → API and create an API client (client credentials, read access).')),
+          h('li', t('Copy its client ID and client secret here.'))),
+        button,
+        air.error ? h('p.note.bad', air.error) : null,
+        h('p.note', t('The secret stays on this Mac. Every reading shows in the panel, the island and the Air Quality widget. A monitor can also be an air conditioner’s room thermometer.'))),
+    ];
+  }
+
   /* ---------- Apple Home ---------- */
 
   function homeKit() {
@@ -561,6 +604,7 @@ export function createConnections({ rerender, toast, usedBy, onOpen }) {
     if (id === 'homebridge') return homebridge();
     if (id === 'roborock') return roborock();
     if (id === 'tv') return tvs();
+    if (id === 'airthings') return airthings();
     return homeKit();
   }
 

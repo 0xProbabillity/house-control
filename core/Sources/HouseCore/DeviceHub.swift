@@ -17,8 +17,10 @@ public final class DeviceHub {
     public let tvs: TVService
     /// Apple Home: HomeKit itself on the iPhone, the iPhone's catalog on the Mac.
     public let homeKit: DeviceService
+    /// Airthings monitors, as room temperature sensors; nil in builds that leave it out.
+    public let airthings: AirthingsService?
     /// The platforms other than Smart Life, by the id a plan's `link.service` uses.
-    public var services: [DeviceService] { [homeAssistant, hue, homebridge, roborock, tvs, homeKit] }
+    public var services: [DeviceService] { [homeAssistant, hue, homebridge, roborock, tvs, homeKit] + (airthings.map { [$0] } ?? []) }
     private func service(_ id: String) -> DeviceService? { services.first { $0.id == id } }
     /// Smart Life when it is part of this build and signed in.
     private var connectedCloud: LinkedCloud? { cloud?.isConnected == true ? cloud : nil }
@@ -47,8 +49,9 @@ public final class DeviceHub {
     /// "hue", "homebridge"); by default `<name>.json` in `directory`, readable by its user only. `homeKit`
     /// is HomeKit on the iPhone; without one, Apple Home is the catalog a paired iPhone sent.
     /// `cloud` makes the Smart Life client (`SmartLifePlatform.init` where it is built in).
+    /// `airthings` adds the Airthings platform, kept in the "airthings" secret.
     public init(directory: URL, secret: ((String) -> SecretStore)? = nil, homeKit: DeviceService? = nil,
-                cloud: (@MainActor (URL, (String) -> SecretStore) -> LinkedCloud)? = nil) {
+                cloud: (@MainActor (URL, (String) -> SecretStore) -> LinkedCloud)? = nil, airthings: Bool = false) {
         let vault = secret ?? { FileSecretStore(url: directory.appendingPathComponent("\($0).json")) }
         log = EventLog(directory: directory)
         stampsURL = directory.appendingPathComponent("connections-sync.json")
@@ -60,6 +63,7 @@ public final class DeviceHub {
         tvs = TVService(vault: vault("tvs"))
         self.homeKit = homeKit ?? RemoteCatalogService(id: "homekit", title: "Apple Home",
                                                        file: directory.appendingPathComponent("homekit-devices.json"))
+        self.airthings = airthings ? AirthingsService(vault: vault("airthings")) : nil
         for service in services {
             service.onChange = { [weak self] in self?.scheduleRefresh() }
         }
@@ -83,6 +87,7 @@ public final class DeviceHub {
     public var canPoll: Bool {
         (connectedCloud != nil && !links.isEmpty)
             || serviceLinks.values.contains { service($0.service).map { $0.isConnected && $0.controlsDevices } ?? false }
+            || airthings?.isConnected == true
     }
     public var linkedDeviceCount: Int { links.count + serviceLinks.values.filter { !$0.id.isEmpty }.count }
 
@@ -190,12 +195,14 @@ public final class DeviceHub {
     // MARK: - State
 
     /// What the linked devices report right now, in the shape the panel's `applyRemote`
-    /// takes. Nil when nothing is connected or the cloud could not be reached.
+    /// takes, with every air quality monitor under "air". Nil when nothing is connected or the cloud could not be reached.
     public func poll() async -> [String: Any]? {
         async let tuyaPart = pollCloud()
         async let servicePart = pollServices()
-        let (fromTuya, fromServices) = await (tuyaPart, servicePart)
-        guard fromTuya != nil || fromServices != nil else { return nil }
+        async let airPart = airMonitors()
+        let (fromTuya, fromServices, monitors) = await (tuyaPart, servicePart, airPart)
+        let air = airthings == nil ? nil : monitors
+        guard fromTuya != nil || fromServices != nil || (air != nil && airthings?.isConnected == true) else { return nil }
         var merged: [String: Any] = [:]
         for key in ["lights", "acs", "features", "cameras", "cameraFeatures", "vacuums", "vacuumFeatures", "tvs", "tvFeatures"] {
             var section = fromTuya?[key] as? [String: Any] ?? [:]
@@ -209,6 +216,7 @@ public final class DeviceHub {
             }
             merged[key] = section
         }
+        if let air { merged["air"] = air.map(\.dictionary) }
         return merged
     }
 
@@ -263,6 +271,13 @@ public final class DeviceHub {
         }
         return ["lights": lights, "acs": acs, "features": features, "cameras": cameras, "cameraFeatures": cameraFeatures,
                 "vacuums": vacuums, "vacuumFeatures": vacuumFeatures, "tvs": tvs, "tvFeatures": tvFeatures]
+    }
+
+    /// Every air quality monitor with all of its readings. Empty when Airthings is not
+    /// connected; nil when it could not be reached, so the last readings stay on screen.
+    public func airMonitors() async -> [AirMonitor]? {
+        guard let airthings, airthings.isConnected else { return [] }
+        return try? await airthings.monitors()
     }
 
     private func pollCloud() async -> [String: Any]? {
@@ -361,6 +376,13 @@ public final class DeviceHub {
     public func connectHomeAssistant(url: String, token: String) async throws {
         try await homeAssistant.connect(url: url, token: token)
         stamp("homeassistant")
+    }
+
+    /// Connects Airthings with the client ID and secret of an Airthings API client. Not shared
+    /// with paired devices.
+    public func connectAirthings(clientId: String, clientSecret: String) async throws {
+        guard let airthings else { throw ServiceFailure("Airthings is not part of this build") }
+        try await airthings.connect(clientId: clientId, clientSecret: clientSecret)
     }
 
     /// Pairs with a Hue Bridge; throws `HueService.ButtonNotPressed` until its button is pressed.

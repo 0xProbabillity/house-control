@@ -1,5 +1,5 @@
 // Renders every widget as a PNG (2x by default) from a home snapshot, the way WidgetKit lays them out:
-//   swift run render-widgets [snapshot.json] [output folder] [--tinted] [--size iphone|mac] [--scale 2]
+//   swift run render-widgets [snapshot.json] [output folder] [--tinted] [--light] [--size iphone|mac] [--scale 2]
 // Without a snapshot it uses Resources/sample-home.json. A snapshot from a running app is
 // in its App Group container, Widgets/home.json.
 import SwiftUI
@@ -10,6 +10,7 @@ import HouseCore
 
 var arguments = Array(CommandLine.arguments.dropFirst())
 let tinted = arguments.contains("--tinted")
+let lightMode = arguments.contains("--light")
 let mac = arguments.firstIndex(of: "--size").map { arguments.indices.contains($0 + 1) && arguments[$0 + 1] == "mac" } ?? false
 let scale = arguments.firstIndex(of: "--scale").flatMap { arguments.indices.contains($0 + 1) ? Double(arguments[$0 + 1]) : nil } ?? 2
 if let i = arguments.firstIndex(of: "--scale"), arguments.indices.contains(i + 1) { arguments.remove(at: i + 1) }
@@ -45,7 +46,7 @@ struct Still<Content: View>: View {
         .frame(width: size.width, height: size.height)
         .clipShape(RoundedRectangle(cornerRadius: accessory ? 12 : 23,
                                     style: .continuous))
-        .environment(\.colorScheme, .dark)
+        .environment(\.colorScheme, lightMode ? .light : .dark)
     }
 }
 
@@ -63,6 +64,24 @@ func render<V: View>(_ name: String, _ family: WidgetFamily, _ view: V) {
 let entry = HomeEntry(date: .now, home: home, isSample: false)
 func configured<C: WidgetConfigurationIntent>(_ c: C) -> ConfiguredEntry<C> {
     ConfiguredEntry(date: .now, home: home, isSample: false, configuration: c)
+}
+
+/// The home with its monitor as it can be: fine, with a poor reading and a low battery, offline, absent.
+func airCases() -> [(String, HomeSnapshot)] {
+    func with(_ air: [AirMonitor]?) -> HomeSnapshot {
+        var copy = home
+        copy.air = air
+        return copy
+    }
+    guard let monitor = home.air?.first else { return [("none", with(nil))] }
+    func variant(age: Double = 12 * 60, online: Bool = true, battery: Double? = nil, radon: Double? = nil) -> [AirMonitor] {
+        let sensors = monitor.sensors.map { $0.id == "radon" ? radon.flatMap { AirSensor(id: "radon", value: $0) } ?? $0 : $0 }
+        return [AirMonitor(id: monitor.id, name: monitor.name, room: monitor.room, online: online,
+                           recorded: Date.now.timeIntervalSince1970 - age, battery: battery ?? monitor.battery, sensors: sensors)]
+    }
+    return [("normal", with(variant())), ("poor", with(variant(battery: 15, radon: 212))),
+            ("offline", with(variant(age: 5 * 3600, online: false))), ("stale", with(variant(age: 3 * 3600))),
+            ("none", with(nil))]
 }
 
 MainActor.assumeIsolated {
@@ -84,6 +103,11 @@ MainActor.assumeIsolated {
     let climate = ClimateConfiguration()
     render("climate-small", .systemSmall, ClimateWidgetView(entry: configured(climate)))
     render("climate-medium", .systemMedium, ClimateWidgetView(entry: configured(climate)))
+    for (name, home) in airCases() {
+        for family in AirWidget.families {
+            render("air-\(name)-\(family.name)", family, AirWidgetView(entry: HomeEntry(date: .now, home: home, isSample: false)))
+        }
+    }
     #if os(iOS)
     if !mac {
         render("climate-circular", .accessoryCircular, ClimateWidgetView(entry: configured(climate)))

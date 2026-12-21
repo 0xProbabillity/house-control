@@ -14,10 +14,18 @@
   --line: rgba(255, 255, 255, 0.085);
   --accent: #3d8bff;
   --warm: #ffb46b;
+  --good: #4ade80;
+  --poor: #ff786e;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   color-scheme: dark;
 }
+
+/* How an air reading is rated. */
+[data-level='good'] { --level-color: var(--good); }
+[data-level='fair'] { --level-color: var(--warm); }
+[data-level='poor'] { --level-color: var(--poor); }
+[data-level='none'] { --level-color: var(--faint); }
 
 * { box-sizing: border-box; }
 
@@ -538,6 +546,25 @@ html.native .card { width: auto; height: auto; box-shadow:
 .tile.ac.on.idle { background: var(--glass); border-color: var(--line); box-shadow: none; }
 .tile.ac.on.idle .bubble, .tile.ac.on.idle .mini-power { background: transparent; color: var(--c); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, transparent); }
 
+/* An air quality monitor lights its bubble only: nothing here is switched on. */
+.tile.air { grid-column: 1 / -1; height: auto; flex-direction: column; align-items: stretch; gap: 0; cursor: pointer; }
+.air-top { display: flex; align-items: center; gap: 11px; height: 66px; }
+.tile.air:not([data-level='none']) .bubble { color: #10151f; background: var(--level-color); }
+.tile.air .value { flex: none; margin-right: 4px; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tile.air .value small { margin-left: 4px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+/* Only what needs attention has a colour, so it is what the eye finds first. */
+.tile.air .value:is([data-level='fair'], [data-level='poor']),
+.tile.air .tile-sub span:is([data-level='fair'], [data-level='poor']) { color: var(--level-color); }
+.air-boxes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 12px; }
+.air-box { min-width: 0; padding: 8px 10px 9px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); }
+.air-box:is([data-level='fair'], [data-level='poor']) { background: color-mix(in srgb, var(--level-color) 15%, transparent); }
+.air-box-name { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.air-box-name span, .air-pick span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.air-box .dot, .air-pick .dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--level-color); }
+.air-box-value { margin-top: 2px; font-size: 15px; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.air-box-value small { margin-left: 3px; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+.tile.air.offline > * { opacity: 0.55; }
+
 .tile:focus-visible { outline: none; border-color: rgba(120, 175, 255, 0.8); }
 
 .panel-toast {
@@ -606,7 +633,7 @@ html.ios .sheet > * { flex-shrink: 0; }
 
 .sheet-head { display: flex; align-items: center; gap: 10px; flex: none; }
 .sheet-title { flex: 1; min-width: 0; }
-.sheet-name { font-size: 15px; font-weight: 650; }
+.sheet-name { font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sheet-sub { margin-top: 1px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .sheet-sub b { color: var(--text); font-weight: 600; }
 
@@ -808,6 +835,57 @@ html.ios .sheet > * { flex-shrink: 0; }
 
 .sheet-note { margin-top: auto; padding: 12px 14px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); font-size: 12px; line-height: 1.45; color: var(--muted); display: flex; gap: 10px; align-items: center; }
 
+/* Every reading of an air quality monitor. */
+.sheet-sub[data-level] .live { background: var(--level-color); box-shadow: 0 0 8px var(--level-color); }
+.sheet-sub[data-level='none'] .live { box-shadow: none; }
+.readings {
+  display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(58px, 72px); gap: 8px;
+  flex: 1; min-height: 0; margin: 16px 0 12px;
+  overflow-y: auto; scrollbar-width: none;
+}
+.readings::-webkit-scrollbar { display: none; }
+.reading {
+  min-width: 0; padding: 0 13px; border-radius: 16px;
+  display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  background: var(--glass); border: 1px solid var(--line);
+}
+.reading-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+.reading .level { display: flex; align-items: center; gap: 4px; font-weight: 600; color: var(--level-color); }
+.reading-value { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.reading-value small { margin-left: 4px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.readings.offline .reading > * { opacity: 0.55; }
+.readings + .sheet-note { flex: none; font-variant-numeric: tabular-nums; }
+.measured { flex: 1; }
+.battery { display: flex; align-items: center; gap: 6px; }
+
+/* What the tile of an air quality monitor shows. */
+.air-custom { flex: 1; min-height: 0; margin-top: 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; scrollbar-width: none; }
+.air-custom::-webkit-scrollbar { display: none; }
+.air-custom > * { flex: none; }
+.air-custom .tile { cursor: default; pointer-events: none; animation: none; }
+.air-custom .field-label { margin-top: 6px; }
+.segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); }
+.segments button { height: 32px; border-radius: 11px; font-size: 12.5px; font-weight: 600; color: var(--muted); transition: background 220ms, color 220ms; }
+.segments button.active { background: rgba(255, 255, 255, 0.14); color: var(--text); }
+.air-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.air-pick {
+  height: 38px; padding: 0 11px; border-radius: 13px;
+  display: flex; align-items: center; gap: 8px; text-align: left;
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+  background: var(--glass); border: 1px solid var(--line);
+  transition: background 220ms, border-color 220ms, color 220ms;
+}
+@media (hover: hover) { .air-pick:hover { background: var(--glass-hi); } }
+.air-pick .icon { margin-left: auto; flex: none; color: #6fb0ff; opacity: 0; transform: scale(0.6); transition: opacity 180ms, transform 300ms var(--spring); }
+.air-pick.active { color: var(--text); background: rgba(61, 139, 255, 0.16); border-color: rgba(96, 165, 250, 0.4); }
+.air-pick.active .icon { opacity: 1; transform: none; }
+.air-row { height: auto; min-height: 42px; padding: 8px 12px 8px 14px; text-align: left; }
+.air-row > :first-child { flex: 1; }
+.air-row .switch { flex: none; }
+.air-stand-in { padding: 0 6px 4px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+.air-choice { color: var(--muted); font-weight: 500; }
+.battery.low { color: var(--warm); font-weight: 600; }
+
 /* ---------- iPhone ---------- */
 /* The same panel fills the whole screen: no card, no notch, safe areas respected,
    and controls sized for a thumb instead of a pointer. */
@@ -887,6 +965,8 @@ html.ios .pad { flex: 1 0 116px; max-height: 150px; border-radius: 18px; }
 html.ios .swatch { height: 36px; border-radius: 12px; }
 html.ios .swatches { margin-top: 12px; }
 html.ios .sheet-note { font-size: 13px; }
+html.ios .reading-name, html.ios .reading-value small { font-size: 12.5px; }
+html.ios .reading-value { font-size: 19px; }
 html.ios .menu { min-width: 190px; border-radius: 20px; }
 html.ios .menu button { height: 46px; font-size: 15px; border-radius: 14px; }
 html.ios .menu button:active { background: rgba(255, 255, 255, 0.1); color: var(--text); }

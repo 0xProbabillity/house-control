@@ -183,7 +183,7 @@ html.mode-island #app { display: block; padding: 0; height: 100%; }
 
 .isle-list {
   flex: 1; min-height: 0;
-  display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 44px; gap: 6px;
+  display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; align-content: start; gap: 6px;
   overflow-y: auto; scrollbar-width: none;
   margin-bottom: -14px; padding-bottom: 14px;
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent 100%);
@@ -194,7 +194,7 @@ html.mode-island #app { display: block; padding: 0; height: 100%; }
 .chip {
   --c: var(--warm);
   position: relative;
-  min-width: 0;
+  min-width: 0; min-height: 44px;
   border-radius: 14px;
   padding: 0 9px;
   display: flex; align-items: center; gap: 8px;
@@ -204,6 +204,22 @@ html.mode-island #app { display: block; padding: 0; height: 100%; }
   --own: transform 300ms var(--spring), background 240ms, border-color 240ms, box-shadow 320ms;
   transition: var(--own);
 }
+/* A monitor lights its bubble only: nothing here is switched on. */
+.chip.air { grid-column: 1 / -1; flex-direction: column; align-items: stretch; gap: 8px; padding: 9px; }
+.air-head { display: flex; align-items: center; gap: 8px; }
+.air-head .chip-value { margin-right: 3px; font-size: 21px; letter-spacing: -0.02em; }
+.air-head .chip-value small { margin-left: 3px; font-size: 10px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.air-cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.air-cell { min-width: 0; padding: 6px 8px 7px; border-radius: 9px; background: rgba(255, 255, 255, 0.05); }
+.air-label { font-size: 10px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.air-value { margin-top: 1px; font-size: 14px; font-weight: 650; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.air-value small { margin-left: 2.5px; font-size: 9.5px; font-weight: 500; color: var(--muted); }
+/* Only what needs attention has a colour, so it is what the eye finds first. */
+.air-cell:is([data-level='fair'], [data-level='poor']) { background: color-mix(in srgb, var(--level-color) 17%, transparent); }
+.air-cell:is([data-level='fair'], [data-level='poor']) :is(.air-label, .air-value),
+.air-head .chip-value:is([data-level='fair'], [data-level='poor']) { color: var(--level-color); }
+.chip.air:not([data-level='none']) .chip-bubble { color: #10151f; background: var(--level-color); }
+.chip.air.offline { opacity: 0.55; }
 .chip.ac { grid-column: 1 / -1; gap: 6px; }
 @media (hover: hover) { .chip.light:hover { background: rgba(255, 255, 255, 0.12); } }
 .chip.pressed { transform: scale(0.96); }

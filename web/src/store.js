@@ -26,6 +26,13 @@ const PALETTE_DEVICE = {
   icy: { color: '#9fd0ff' }, red: { color: '#ff2b3a' }, green: { color: '#22df5e' }, purple: { color: '#9d4dff' },
 };
 const FESTIVE_FIELDS = ['palette', 'effect'];
+// Equal content; the native side gives the keys of an object in no fixed order.
+function same(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => same(a[k], b[k]));
+}
 
 function defaultLight(cfg) {
   const s = { on: false, brightness: 0.8, temp: 3000, color: cfg.color || null };
@@ -124,7 +131,9 @@ export function createStore(config, { timers = true } = {}) {
   const tvCfg = new Map((config.tvs || []).map((v) => [v.id, v]));
 
   // `festive`: Christmas mode — snow round the home, its walls lit, the trees and garlands on.
-  const state = { lights: {}, acs: {}, cameras: {}, vacuums: {}, tvs: {}, scene: null, festive: false };
+  // `air`: the air quality monitors as the native side reports them, readings only.
+  // `airView`: what was chosen for the tile of each (ui/air.js), by monitor.
+  const state = { lights: {}, acs: {}, cameras: {}, vacuums: {}, tvs: {}, scene: null, festive: false, air: [], airView: {} };
   for (const l of config.lights) state.lights[l.id] = defaultLight(l);
   for (const a of config.acs) state.acs[a.id] = defaultAC(a, config.outdoorTemp);
   for (const c of cameraCfg.values()) state.cameras[c.id] = defaultCamera();
@@ -145,6 +154,8 @@ export function createStore(config, { timers = true } = {}) {
   let restored = false;
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    // A choice about a monitor outlives a change of the home's name.
+    if (saved?.airView) state.airView = saved.airView;
     if (saved && saved.home === config.name) {
       for (const [id, s] of Object.entries(saved.lights || {})) if (state.lights[id]) Object.assign(state.lights[id], s);
       for (const [id, s] of Object.entries(saved.acs || {})) if (state.acs[id]) Object.assign(state.acs[id], s);
@@ -158,6 +169,7 @@ export function createStore(config, { timers = true } = {}) {
       state.festive = saved.festive === true;
       for (const [id, list] of Object.entries(saved.events || {})) if (events[id] && Array.isArray(list)) events[id] = list.slice(0, MAX_EVENTS);
       state.scene = saved.scene || null;
+      if (Array.isArray(saved.air)) state.air = saved.air;
       restored = true;
     }
   } catch { /* storage unavailable: start from defaults */ }
@@ -195,7 +207,7 @@ export function createStore(config, { timers = true } = {}) {
   // key presses) instead of dozens. A change the device refuses is rolled back.
   const COOL_DOWN = { light: 300, ac: 900, camera: 600, vacuum: 800, tv: 400 };
   // What the other views of this home are told (and adopt).
-  const shared = () => ({ lights: state.lights, acs: state.acs, cameras: state.cameras, vacuums: state.vacuums, tvs: state.tvs, scene: state.scene, festive: state.festive });
+  const shared = () => ({ lights: state.lights, acs: state.acs, cameras: state.cameras, vacuums: state.vacuums, tvs: state.tvs, scene: state.scene, festive: state.festive, air: state.air, airView: state.airView });
   const outbox = new Map();
 
   const slotOf = (kind, id) => ({ light: state.lights, camera: state.cameras, vacuum: state.vacuums, tv: state.tvs }[kind] || state.acs)[id];
@@ -467,6 +479,19 @@ export function createStore(config, { timers = true } = {}) {
     const rules = scene[kind] || {};
     const all = Object.keys(kind === 'lights' ? state.lights : state.acs);
     return all.filter((id) => (rules[id]?.on ?? rules['*']?.on) === true);
+  }
+
+  function writeAir(monitors) {
+    if (!Array.isArray(monitors) || same(state.air, monitors)) return false;
+    state.air = monitors;
+    return true;
+  }
+
+  function writeAirView(views) {
+    const next = { ...state.airView, ...views };
+    if (same(state.airView, next)) return false;
+    state.airView = next;
+    return true;
   }
 
   function summary() {
@@ -788,6 +813,10 @@ export function createStore(config, { timers = true } = {}) {
       emit({ type: 'bulk', scene: sceneId });
     },
 
+    airMonitor: (id) => state.air.find((m) => m.id === id),
+    /** Changes what the tile of monitor `id` shows: `layout`, `large`, `picks` or `attention`. */
+    setAirView(id, patch) { if (writeAirView({ [id]: { ...state.airView[id], ...patch } })) emit({ type: 'air' }); },
+
     /** Reports the state again, for a view that has only just started. */
     share() { post('state', shared()); },
 
@@ -806,7 +835,9 @@ export function createStore(config, { timers = true } = {}) {
       if (typeof other.festive === 'boolean' && other.festive !== state.festive) { state.festive = other.festive; any = true; }
       const scene = other.scene ?? null;
       if (scene !== state.scene) { state.scene = scene; any = true; }
-      if (any) emit({ type: 'bulk', remote: true, adopted: true, source: other.source || null });
+      const air = [writeAir(other.air), writeAirView(other.airView)].some(Boolean);
+      // New readings on their own are no change to a device: nothing to announce or redraw in 3D.
+      if (any || air) emit({ type: any ? 'bulk' : 'air', remote: true, adopted: true, source: other.source || null });
     },
 
     // State reported by real devices (native provider). Never echoed back as a command.
@@ -841,7 +872,8 @@ export function createStore(config, { timers = true } = {}) {
         features[id] = f;
         any = true;
       }
-      if (any) emit({ type: 'bulk', remote: true });
+      const air = writeAir(update.air);
+      if (any || air) emit({ type: any ? 'bulk' : 'air', remote: true });
     },
   };
 

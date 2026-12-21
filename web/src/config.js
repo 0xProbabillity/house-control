@@ -32,6 +32,7 @@ export const SERVICES = {
   homeassistant: { name: 'Home Assistant', short: 'Home Assistant' },
   hue: { name: 'Philips Hue', short: 'Hue' },
   homebridge: { name: 'Homebridge', short: 'Homebridge' },
+  airthings: { name: 'Airthings', short: 'Airthings' },
   homekit: { name: 'Apple Home', short: 'Apple Home' },
   roborock: { name: 'Roborock', short: 'Roborock' },
   tv: { name: t('TVs'), short: t('TV') },

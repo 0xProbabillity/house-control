@@ -3,6 +3,20 @@
 What changed in each release of House Control. The Mac app is on
 [Releases](https://github.com/0xProbabillity/house-control/releases); the iPhone app is on the App Store and TestFlight.
 
+## Unreleased
+
+### Air quality (Airthings)
+
+- **Airthings monitors in the panel.** A tile shows CO₂, radon, VOC, particles, humidity, temperature and pressure
+  as your monitor measures them, each with a dot for good, fair or poor; the line under the name says what is
+  wrong. Tap it for every reading, when it was measured and the battery.
+- **Choose what the tile shows** with the button at the top of its sheet: two layouts (**Readings** or
+  **Compact**), up to three readings and the large value. **Always show what needs attention** brings a poor or
+  fair reading forward until it is good again. The island in the notch follows the same choice.
+- **An Air Quality widget** for the Mac's desktop, small, medium and large.
+- **A notification** when a reading turns poor, with what to do about it.
+- **Connections → Airthings** (Mac) takes an API client from the Airthings dashboard and reads every five minutes.
+
 ## 1.10.0 — 2026-12-01
 
 ### TVs
