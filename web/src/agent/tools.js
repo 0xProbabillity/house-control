@@ -2,7 +2,7 @@
 // an AI reads from the link, and the plain action links for chat assistants that can only
 // open pages. Runs in the panel page, where the state of every device lives; the native
 // shell only carries requests here (see AgentGateway.swift).
-import { AC_MODES, AC_FANS } from '../store.js';
+import { AC_MODES, AC_FANS, AC_TIMER_MAX, TV_KEYS } from '../store.js';
 import { applyOperations, replacePlan, redactPlan, furnitureCatalog, PlanEditError, SCENE_ICONS, WALLS } from './plan-edit.js';
 import { LIGHT_KINDS, FLOOR_KINDS, isLinked } from '../config.js';
 
@@ -26,6 +26,8 @@ export function createAgent({ store, config, raw, render, onAction }) {
 
   function lightAbilities(cfg) {
     const c = cfg.capabilities;
+    if (cfg.outlet) return 'an outlet (smart plug), on/off only';
+    if (cfg.festive) return `a Christmas ${cfg.festive.kind} on a smart plug; its bulbs' colours and effect can be chosen`;
     if (!c.length) return 'on/off only';
     return [c.includes('brightness') && 'dims', c.includes('temp') && 'white temperature', c.includes('color') && 'colour']
       .filter(Boolean).join(', ');
@@ -34,6 +36,7 @@ export function createAgent({ store, config, raw, render, onAction }) {
   function lightState(cfg, s = state.lights[cfg.id]) {
     if (!s.on) return 'off';
     const parts = ['on'];
+    if (cfg.festive) parts.push(`${s.palette} lights, ${s.effect}`);
     if (cfg.capabilities.includes('brightness')) parts.push(pct(s.brightness));
     if (s.color && cfg.capabilities.includes('color')) parts.push(`colour ${s.color}`);
     else if (cfg.capabilities.includes('temp')) parts.push(`${s.temp} K`);
@@ -43,11 +46,13 @@ export function createAgent({ store, config, raw, render, onAction }) {
   function acState(cfg, s = state.acs[cfg.id]) {
     const room = `room ${s.roomTemp.toFixed(1)}°C`;
     if (!s.on) return `off (${room})`;
-    return `on, ${s.mode}, target ${s.target}°C, fan ${s.fan} (${room})`;
+    const left = store.timerLeft(cfg.id);
+    const timer = left ? `, switches itself off in ${left} min` : '';
+    return `on, ${s.mode}, target ${s.target}°C, fan ${s.fan} (${room})${timer}`;
   }
 
   const lightJSON = (cfg) => ({
-    id: cfg.id, name: cfg.name, room: cfg.room, type: cfg.type, abilities: cfg.capabilities,
+    id: cfg.id, name: cfg.name, room: cfg.room, type: cfg.outlet ? 'outlet' : cfg.festive ? cfg.festive.kind : cfg.type, abilities: cfg.capabilities,
     real: isLinked(cfg), ...state.lights[cfg.id],
     brightness: Math.round(state.lights[cfg.id].brightness * 100),
   });
@@ -56,7 +61,43 @@ export function createAgent({ store, config, raw, render, onAction }) {
     min: cfg.min, max: cfg.max, modes: store.acFeatures(cfg.id).modes, fans: store.acFeatures(cfg.id).fans,
     on: state.acs[cfg.id].on, target: state.acs[cfg.id].target, mode: state.acs[cfg.id].mode,
     fan: state.acs[cfg.id].fan, roomTemp: state.acs[cfg.id].roomTemp,
+    offInMinutes: store.timerLeft(cfg.id) || null,
   });
+
+  function vacuumState(cfg, v = state.vacuums[cfg.id]) {
+    if (v.online === false) return 'offline';
+    const parts = [v.status, `battery ${Math.round(v.battery)}%`, `suction ${v.fan}`];
+    if (v.status === 'error' && v.error) parts.push(v.error);
+    if (v.area) parts.push(`last clean ${v.area} m² in ${Math.round(v.time)} min`);
+    return parts.join(', ');
+  }
+  const vacuumJSON = (cfg) => {
+    const f = store.vacuumFeatures(cfg.id);
+    const v = state.vacuums[cfg.id];
+    return {
+      id: cfg.id, name: cfg.name, dock: cfg.room, real: isLinked(cfg), status: v.status, battery: Math.round(v.battery), fan: v.fan,
+      mop: f.mops.length ? v.mop : undefined, error: v.error, online: v.online !== false,
+      fans: f.fans, mops: f.mops, rooms: f.rooms.map((r) => ({ id: r.id, name: r.name })),
+    };
+  };
+
+  function tvState(cfg, v = state.tvs[cfg.id]) {
+    if (v.online === false) return 'offline';
+    if (!v.on) return 'off';
+    const parts = ['on'];
+    if (v.app) parts.push(`showing ${v.app}${v.title ? ` ("${v.title}")` : ''}${v.playing ? `, ${v.playing}` : ''}`);
+    if (Number.isFinite(v.volume)) parts.push(`volume ${v.volume}%${v.muted ? ' (muted)' : ''}`);
+    return parts.join(', ');
+  }
+  const tvJSON = (cfg) => {
+    const f = store.tvFeatures(cfg.id);
+    const v = state.tvs[cfg.id];
+    return {
+      id: cfg.id, name: cfg.name, room: cfg.room, real: isLinked(cfg), on: v.on, online: v.online !== false,
+      volume: v.volume, muted: v.muted, app: v.app, title: v.title, playing: v.playing,
+      apps: f.apps.map((a) => ({ id: a.id, name: a.name })), inputs: f.sources, keys: f.keys,
+    };
+  };
 
   function overview() {
     const lightsOn = config.lights.filter((l) => state.lights[l.id].on).length;
@@ -77,6 +118,15 @@ export function createAgent({ store, config, raw, render, onAction }) {
     if (config.scenes.length) {
       lines.push('', `Scenes: ${config.scenes.map((s) => `${s.name} [${s.id}]`).join(', ')}`);
     }
+    for (const v of config.vacuums) {
+      lines.push('', `Robot vacuum ${v.name} [${v.id}], docked in ${roomName.get(v.room)}: ${vacuumState(v)}. `
+        + `It can clean: ${store.vacuumFeatures(v.id).rooms.map((r) => `${r.name} [${r.id}]`).join(', ') || 'everywhere'}.`);
+    }
+    for (const v of config.tvs || []) {
+      const apps = store.tvFeatures(v.id).apps;
+      lines.push('', `TV ${v.name} [${v.id}] in ${roomName.get(v.room)}: ${tvState(v)}.${apps.length ? ` Apps: ${apps.map((a) => `${a.name} [${a.id}]`).join(', ')}.` : ''}`);
+    }
+    lines.push('', `Christmas mode is ${state.festive ? 'on' : 'off'}.`);
     return lines.join('\n');
   }
 
@@ -90,6 +140,9 @@ export function createAgent({ store, config, raw, render, onAction }) {
         acs: config.acs.filter((a) => a.room === r.id).map(acJSON),
       })),
       scenes: config.scenes.map((s) => ({ id: s.id, name: s.name })),
+      vacuums: config.vacuums.map(vacuumJSON),
+      tvs: (config.tvs || []).map(tvJSON),
+      christmas: state.festive,
     };
   }
 
@@ -191,14 +244,27 @@ export function createAgent({ store, config, raw, render, onAction }) {
         if (!f.fans.includes(args.fan)) fail(`${cfg.name} fan speeds: ${f.fans.join(', ')}.`);
         patch.fan = args.fan;
       }
+      // An auto-off timer (from house-control-windows#2 by Andy Oliveira): minutes, or hours.
+      const timerArg = args.timer_minutes ?? (args.timer_hours != null ? Number(args.timer_hours) * 60 : null);
+      let timer = null;
+      if (timerArg != null) {
+        timer = Math.round(Number(timerArg));
+        if (!Number.isFinite(timer) || timer < 0) fail('timer_minutes must be a number of minutes (0 cancels the timer).');
+        if (timer > AC_TIMER_MAX) fail(`A timer can run for up to ${AC_TIMER_MAX / 60} hours.`);
+        if (args.on === false && timer > 0) fail('An AC that is switched off has no timer to set.');
+      }
       // "Set the bedroom AC to 22" means it should be running.
       if (args.on != null) patch.on = Boolean(args.on);
-      else if (Object.keys(patch).length) patch.on = true;
-      if (!Object.keys(patch).length) continue;
-      store.setAC(cfg.id, patch);
+      else if (Object.keys(patch).length || timer > 0) patch.on = true;
+      if (!Object.keys(patch).length && timer == null) continue;
+      if (Object.keys(patch).length) store.setAC(cfg.id, patch);
+      if (timer != null) {
+        store.setTimer(cfg.id, timer);
+        notes.push(timer ? `${cfg.name} switches itself off in ${timer} min.` : `${cfg.name}: timer cancelled.`);
+      }
       changed.push(cfg);
     }
-    if (!changed.length) fail('Nothing to change: pass "on", "temperature", "mode" or "fan".');
+    if (!changed.length) fail('Nothing to change: pass "on", "temperature", "mode", "fan" or "timer_minutes".');
     return { changed, notes };
   }
 
@@ -248,6 +314,8 @@ export function createAgent({ store, config, raw, render, onAction }) {
       size: { type: 'array', items: { type: 'number' }, description: 'rug only: [width, depth]' },
       color: { type: 'string', description: '#rrggbb (sofa, armchair, rug, bed)' },
       chairs: { type: 'integer' }, stools: { type: 'integer' }, upper: { type: 'boolean' },
+      depth: { type: 'number', description: 'stairs only: their length, metres' },
+      level: { type: 'string', description: 'on a home with floors: the id of the floor it stands on' },
     },
   };
 
@@ -296,6 +364,8 @@ export function createAgent({ store, config, raw, render, onAction }) {
           temperature: { type: 'number', description: 'Target in °C' },
           mode: { type: 'string', enum: AC_MODES },
           fan: { type: 'string', enum: AC_FANS },
+          timer_minutes: { type: 'number', description: 'Switch the unit off by itself after this many minutes (up to 720; it is switched on if it was off). 0 cancels the timer.' },
+          timer_hours: { type: 'number', description: 'The same timer in hours (e.g. 1.5), for when that is how the person said it.' },
         },
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
@@ -317,6 +387,122 @@ export function createAgent({ store, config, raw, render, onAction }) {
           text: `Scene "${scene.name}" is on. Lights on now: ${on.map((l) => `${l.name} (${lightState(l)})`).join(', ') || 'none'}.`,
           summary: `Scene · ${scene.name}`,
         };
+      },
+    },
+    {
+      name: 'control_vacuums', group: 'control',
+      title: 'Control robot vacuums',
+      description: 'Start a robot vacuum (everywhere, or only some of its rooms), pause or stop it, send it home to its dock, make it beep so it can be found, '
+        + 'or set its suction power and mopping water. See get_home for its rooms, suction powers and state.',
+      inputSchema: {
+        type: 'object', required: ['vacuums'],
+        properties: {
+          vacuums: { ...TARGETS, description: 'Which vacuums: ids, names, or "all".' },
+          action: { type: 'string', enum: ['clean', 'pause', 'stop', 'dock', 'locate'] },
+          rooms: { type: 'array', items: { type: 'string' }, description: 'With "clean": only these rooms (ids or names from get_home)' },
+          fan: { type: 'string', enum: ['quiet', 'balanced', 'turbo', 'max'] },
+          mop: { type: 'string', enum: ['off', 'low', 'medium', 'high'] },
+        },
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      run(args) {
+        const list = resolve(args.vacuums, config.vacuums, 'vacuums');
+        if (!args.action && !args.fan && !args.mop) fail('Say what to do: an action, a suction power (fan) or mopping water (mop).');
+        const done = [];
+        for (const v of list) {
+          const f = store.vacuumFeatures(v.id);
+          let rooms = null;
+          if (args.rooms?.length) {
+            rooms = args.rooms.map((want) => {
+              const r = f.rooms.find((x) => x.id === want || norm(x.name) === norm(want) || x.plan === want);
+              if (!r) fail(`${v.name} does not know a room "${want}". It knows: ${f.rooms.map((x) => `${x.name} [${x.id}]`).join(', ')}.`);
+              return r.id;
+            });
+          }
+          if (args.fan && !f.fans.includes(args.fan)) fail(`${v.name} has no "${args.fan}" suction. It has: ${f.fans.join(', ')}.`);
+          if (args.mop && !f.mops.includes(args.mop)) fail(`${v.name} cannot set mopping water${f.mops.length ? ` to "${args.mop}"` : ''}.`);
+          store.vacuum(v.id, { action: args.action || null, rooms, fan: args.fan || null, mop: args.mop || null });
+          done.push(`${v.name}: ${vacuumState(v)}`);
+        }
+        const what = { clean: 'Cleaning', pause: 'Paused', stop: 'Stopped', dock: 'Going home', locate: 'Beeping' }[args.action] || 'Set';
+        return { text: done.join('\n'), summary: `${what} · ${list.map((v) => v.name).join(', ')}` };
+      },
+    },
+    {
+      name: 'control_tvs', group: 'control',
+      title: 'Control TVs',
+      description: 'Switch a TV on or off, set or mute its volume, open an app on it (YouTube, Netflix…), switch its input, press a remote key '
+        + '(arrows, ok, back, home, play/pause, channel up/down…) or type text into its search. See get_home for each TV\'s apps, inputs and keys.',
+      inputSchema: {
+        type: 'object', required: ['tvs'],
+        properties: {
+          tvs: { ...TARGETS, description: 'Which TVs: ids, names, or "all".' },
+          on: { type: 'boolean' },
+          volume: { type: 'number', minimum: 0, maximum: 100 },
+          muted: { type: 'boolean' },
+          app: { type: 'string', description: 'An app id or name from get_home' },
+          input: { type: 'string', description: 'An input id or name from get_home' },
+          keys: { type: 'array', items: { type: 'string', enum: TV_KEYS }, description: 'Remote keys, pressed in order' },
+          text: { type: 'string', description: 'Typed into the text field on the TV (a search)' },
+        },
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      async run(args) {
+        const list = resolve(args.tvs, config.tvs || [], 'TVs');
+        const done = [];
+        for (const v of list) {
+          const f = store.tvFeatures(v.id);
+          const patch = {};
+          if (typeof args.on === 'boolean') patch.on = args.on;
+          if (Number.isFinite(args.volume)) patch.volume = args.volume;
+          if (typeof args.muted === 'boolean') patch.muted = args.muted;
+          if (Object.keys(patch).length) store.setTV(v.id, patch);
+          if (args.app) {
+            const a = f.apps.find((x) => x.id === args.app || norm(x.name) === norm(args.app));
+            if (!a) fail(`${v.name} has no app "${args.app}". It has: ${f.apps.map((x) => x.name).join(', ') || 'none it can list'}.`);
+            store.tv(v.id, { app: a.id });
+          }
+          if (args.input) {
+            const src = f.sources.find((x) => x.id === args.input || norm(x.name) === norm(args.input));
+            if (!src) fail(`${v.name} has no input "${args.input}". It has: ${f.sources.map((x) => x.name).join(', ') || 'none it can list'}.`);
+            store.tv(v.id, { source: src.id });
+          }
+          for (const key of args.keys || []) {
+            if (!f.keys.includes(key)) fail(`${v.name} has no "${key}" key.`);
+            store.tv(v.id, { key });
+            await new Promise((r) => setTimeout(r, 250));
+          }
+          if (args.text) store.tv(v.id, { text: args.text });
+          done.push(`${v.name}: ${tvState(v)}`);
+        }
+        return { text: done.join('\n'), summary: `TV · ${list.map((v) => v.name).join(', ')}` };
+      },
+    },
+    {
+      name: 'set_christmas', group: 'control',
+      title: 'Christmas mode and Christmas lights',
+      description: 'Switch Christmas mode on or off (snow round the home, lights on its walls, and every Christmas tree and garland on or off with it), '
+        + 'or change the colour and effect of the bulbs of Christmas trees and garlands.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          on: { type: 'boolean', description: 'Christmas mode, with every tree and garland' },
+          lights: { ...TARGETS, description: 'Which trees or garlands for palette/effect (default: all of them)' },
+          palette: { type: 'string', enum: ['multi', 'warm', 'cool', 'blue', 'icy', 'red', 'green', 'purple'] },
+          effect: { type: 'string', enum: ['steady', 'twinkle', 'chase', 'fade'] },
+        },
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      run(args) {
+        const festive = config.lights.filter((l) => l.festive);
+        if (typeof args.on === 'boolean') store.setFestive(args.on);
+        if (args.palette || args.effect) {
+          if (!festive.length) fail('This home has no Christmas tree or garland yet. Add one with edit_floor_plan (add_light with "tree": {} or "garland": {}).');
+          const list = args.lights ? resolve(args.lights, festive, 'Christmas lights') : festive;
+          for (const l of list) store.setLight(l.id, { on: true, ...(args.palette ? { palette: args.palette } : {}), ...(args.effect ? { effect: args.effect } : {}) });
+        }
+        const text = `Christmas mode is ${state.festive ? 'on' : 'off'}. ${festive.map((l) => `${l.name}: ${lightState(l)}`).join('; ')}`;
+        return { text, summary: state.festive ? 'Christmas mode on' : 'Christmas mode off' };
       },
     },
     {
@@ -343,9 +529,12 @@ export function createAgent({ store, config, raw, render, onAction }) {
       title: 'Change the 3D floor plan',
       description: 'Change the home\'s 3D model with a list of operations, applied together (all or nothing). The model on the user\'s screen updates at once, '
         + 'and the change can be undone with undo_floor_plan_edit. To rebuild a room from photos use one "furnish_room" operation with every piece you see. '
-        + 'Operations: set_home{name,outdoorTemp,wallHeight}, add_room{id,name,rect,floor}, update_room{id,name,rect,floor}, remove_room{id}, '
+        + 'Operations: set_home{name,outdoorTemp,wallHeight}, add_floor{id,name,wallHeight,below}, update_floor{id,name,wallHeight}, '
+        + 'add_room{id,name,rect,floor,level}, update_room{id,name,rect,floor}, remove_room{id}, '
         + 'furnish_room{room,items[]}, add_furniture{item|items[]}, update_furniture{index,set{}}, remove_furniture{index}, '
-        + 'add_opening{type,from,to,sill,head}, remove_opening{index}, add_light{id,name,room,type,pos,capabilities,y,rot,length,color}, '
+        + 'add_opening{type,from,to,sill,head,level}, remove_opening{index}, add_light{id,name,room,type,outlet,tree,garland,pos,capabilities,y,rot,length,color} (outlet: true for a smart plug shown as a wall socket; '
+        + 'tree: {style: classic|slim|full|spiral, height, width, color: green|blue|frosted|white|silver|gold, ornaments: classic|silver|candy|rainbow|none, topper: star|snowflake|none, gifts, lights, effect} with type "floor" for a Christmas tree; '
+        + 'garland: {style: swag|straight|curtain, drop, lights, effect} with type "strip" and length for a garland on the nearest wall), '
         + 'update_light{id,set{}}, remove_light{id}, add_ac{id,name,room,wall,pos,y,min,max}, update_ac{id,set{}}, remove_ac{id}, '
         + 'add_scene{id,name,icon,lights{},acs{}}, update_scene{id,set{}}, remove_scene{id}. '
         + 'Indexes are those from get_floor_plan, before this edit.',
@@ -357,12 +546,14 @@ export function createAgent({ store, config, raw, render, onAction }) {
             items: {
               type: 'object', required: ['op'],
               properties: {
-                op: { type: 'string', enum: ['set_home', 'add_room', 'update_room', 'remove_room', 'furnish_room', 'add_furniture',
+                op: { type: 'string', enum: ['set_home', 'add_floor', 'update_floor', 'add_room', 'update_room', 'remove_room', 'furnish_room', 'add_furniture',
                   'update_furniture', 'remove_furniture', 'add_opening', 'remove_opening', 'add_light', 'update_light', 'remove_light',
                   'add_ac', 'update_ac', 'remove_ac', 'add_scene', 'update_scene', 'remove_scene'] },
                 id: { type: 'string' }, name: { type: 'string' }, room: { type: 'string' },
                 rect: { type: 'array', items: { type: 'number' }, description: '[x, z, width, depth] in metres' },
-                floor: { type: 'string', enum: FLOOR_KINDS },
+                floor: { type: 'string', enum: FLOOR_KINDS, description: 'flooring of a room' },
+                level: { type: 'string', description: 'id of the floor (storey) a room or opening is on, from "levels"' },
+                wallHeight: { type: 'number' }, below: { type: 'boolean', description: 'add_floor: under the others (a basement)' },
                 items: { type: 'array', items: FURNITURE_ITEM },
                 item: FURNITURE_ITEM,
                 index: { type: 'integer' },
@@ -372,6 +563,9 @@ export function createAgent({ store, config, raw, render, onAction }) {
                 pos: { type: 'array', items: { type: 'number' } },
                 wall: { type: 'string', enum: WALLS },
                 capabilities: { type: 'array', items: { type: 'string', enum: ['brightness', 'temp', 'color'] } },
+                outlet: { type: 'boolean', description: 'add_light / update_light: show it as an outlet (a smart plug on the wall) instead of a lamp' },
+                tree: { type: 'object', description: 'add_light / update_light: show it as a Christmas tree (see the description)' },
+                garland: { type: 'object', description: 'add_light / update_light: show it as a garland of lights on a wall (see the description)' },
                 icon: { type: 'string', enum: SCENE_ICONS },
                 lights: { type: 'object' }, acs: { type: 'object' },
               },
@@ -674,4 +868,7 @@ const PLAN_RULES = `Floor plan rules:
 - Openings: doors, windows and open gaps sit on walls, given by two end points "from"/"to" on that wall line.
 - Lights: "type" ceiling, pendant, spots, floor, table or strip; "capabilities" any of brightness, temp, color (none = plain switch).
 - Air conditioners hang on a wall: "wall" north/south/east/west and "pos" on that wall line.
-- Devices marked "linked": true are real hardware: keep their ids, do not remove them.`;
+- Devices marked "linked": true are real hardware: keep their ids, do not remove them.
+- A home on several floors lists them in "levels", lowest first; rooms, furniture and openings carry "level" (the floor's id),
+  lamps and ACs are on their room's floor. Every floor uses the same x/z grid, so an upper room sits right above the one under it.
+  Without "levels" everything is on one floor. Stairs are furniture ("type": "stairs") on the lower floor.`;

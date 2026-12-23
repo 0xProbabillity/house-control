@@ -1,0 +1,38 @@
+# The Smart Life edition of the iPhone app: everything in project.yml plus the Smart Life /
+# Tuya module (HouseSmartLife). Smart Life is reached through the sign-in Home Assistant's
+# Tuya integration uses, not through an API Tuya offers to apps, so this edition is for
+# TestFlight and own use only, never the App Store. It is its own app (bundle id and App
+# Group), so both editions can sit on one iPhone without mixing their widgets:
+#   xcodegen generate --spec project-smartlife.yml
+# scripts/build-ios.sh and scripts/ios-sim.sh build it unless EDITION=appstore.
+include: [project.yml]
+# This edition's permission texts (InfoPlist.xcstrings) instead of the App Store edition's.
+targetTemplates:
+  Edition:
+    sources:REPLACE:
+      - path: Resources/SmartLife
+targets:
+  HouseControl:
+    dependencies:
+      - package: HouseCore
+        product: HouseSmartLife
+    info:
+      properties:
+        NSCameraUsageDescription: The camera reads the pairing code shown by House Control on your Mac or PC, and measures your rooms when you scan your home.
+        NSPhotoLibraryAddUsageDescription: House Control saves the camera snapshots you take to Photos, and the Smart Life sign-in code, so the Smart Life app on this iPhone can scan it from there.
+    settings:
+      base:
+        # ROOM_SCAN: scanning the home with LiDAR (Sources/Scan), in beta on TestFlight only
+        # until it moves to project.yml.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SMART_LIFE ROOM_SCAN
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.0xprobabillity.HouseControl
+        HOUSE_APP_GROUP: group.io.github.0xprobabillity.HouseControl
+  HouseWidgets:
+    dependencies:
+      - package: HouseCore
+        product: HouseSmartLife
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SMART_LIFE
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.0xprobabillity.HouseControl.Widgets
+        HOUSE_APP_GROUP: group.io.github.0xprobabillity.HouseControl

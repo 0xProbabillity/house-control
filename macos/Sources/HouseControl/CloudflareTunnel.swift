@@ -43,7 +43,7 @@ final class CloudflareTunnel {
 
     func start(port: UInt16) {
         stop()
-        guard let binary else { state = .failed("Cloudflare's connector (cloudflared) is not installed."); return }
+        guard let binary else { state = .failed(String(localized: "Cloudflare’s connector (cloudflared) is not installed.")); return }
         let process = Process()
         process.executableURL = binary
         // cloudflared reads ~/.cloudflared/config.yml when it exists; a quick tunnel must not
@@ -77,7 +77,7 @@ final class CloudflareTunnel {
             self.process = process
             try? String(process.processIdentifier).write(to: pidFile, atomically: true, encoding: .utf8)
         } catch {
-            state = .failed("Could not start cloudflared: \(error.localizedDescription)")
+            state = .failed(String(localized: "Could not start cloudflared: \(error.localizedDescription)"))
         }
     }
 
@@ -119,11 +119,11 @@ final class CloudflareTunnel {
     }
 
     private static func explain(_ log: String) -> String {
-        if log.contains("429") { return "Cloudflare is limiting new quick tunnels right now. Try again in a minute." }
+        if log.contains("429") { return String(localized: "Cloudflare is limiting new quick tunnels right now. Try again in a minute.") }
         if log.contains("no such host") || log.contains("dial tcp") || log.contains("network is unreachable") {
-            return "Cloudflare could not be reached. Check the internet connection."
+            return String(localized: "Cloudflare could not be reached. Check the internet connection.")
         }
-        return log.isEmpty ? "The tunnel stopped." : "The tunnel stopped: \(log.prefix(160))"
+        return log.isEmpty ? String(localized: "The tunnel stopped.") : String(localized: "The tunnel stopped: \(String(log.prefix(160)))")
     }
 
     /// A cloudflared left running by a previous run of the app (after a crash) would keep an
@@ -151,7 +151,7 @@ final class CloudflareTunnel {
         #endif
         let url = URL(string: "https://github.com/cloudflare/cloudflared/releases/latest/download/\(asset)")!
         let (file, response) = try await URLSession.shared.download(from: url)
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw TunnelError("GitHub answered \((response as? HTTPURLResponse)?.statusCode ?? 0).") }
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw TunnelError(String(localized: "GitHub answered \((response as? HTTPURLResponse)?.statusCode ?? 0).", comment: "Downloading cloudflared failed: the HTTP status")) }
         let work = directory.appendingPathComponent("bin/unpack-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: work) }
@@ -161,8 +161,8 @@ final class CloudflareTunnel {
         try tar.run()
         tar.waitUntilExit()
         let unpacked = work.appendingPathComponent("cloudflared")
-        guard tar.terminationStatus == 0, FileManager.default.fileExists(atPath: unpacked.path) else { throw TunnelError("The download could not be unpacked.") }
-        guard Self.signedByCloudflare(unpacked) else { throw TunnelError("The downloaded file is not signed by Cloudflare, so it was not kept.") }
+        guard tar.terminationStatus == 0, FileManager.default.fileExists(atPath: unpacked.path) else { throw TunnelError(String(localized: "The download could not be unpacked.")) }
+        guard Self.signedByCloudflare(unpacked) else { throw TunnelError(String(localized: "The downloaded file is not signed by Cloudflare, so it was not kept.")) }
         try? FileManager.default.removeItem(at: bundledBinary)
         try FileManager.default.moveItem(at: unpacked, to: bundledBinary)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bundledBinary.path)

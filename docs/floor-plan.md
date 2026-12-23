@@ -4,8 +4,8 @@ A home is one JSON document. The 3D scene, the panel and the editor are all buil
 file swaps the home.
 
 - Your plan: `~/Library/Application Support/HouseControl/plan.json`
-- Bundled demos: [`web/public/plans/home.json`](../web/public/plans/home.json) and
-  [`studio.json`](../web/public/plans/studio.json)
+- Bundled demos: [`web/public/plans/home.json`](../web/public/plans/home.json),
+  [`studio.json`](../web/public/plans/studio.json) and, on two floors, [`house.json`](../web/public/plans/house.json)
 
 You rarely need to write it by hand — **Edit Home…** does it for you — but it is plain, stable and easy to
 generate or version. Load a file with **Load Floor Plan…** in the menu bar icon's right-click menu, or with
@@ -74,6 +74,31 @@ Heights (`y`, `sill`, `head`) are metres above the floor. Angles are degrees.
 | `interiorWallHeight` | `1.25` | How much of the inner walls is drawn, so they do not hide the rooms |
 | `outdoorTemp` | `27` | Used to estimate the room temperature of an AC that has no sensor |
 | `camera.azimuth`, `camera.elevation` | `34`, `47` | Default view. Walls facing the camera are cut away, so the azimuth decides which side is open |
+| `levels` | one floor | The floors of a home on several, lowest first. See [Floors](#levels-floors) |
+
+## `levels`: floors
+
+A home on one floor needs nothing here. A house on several lists its floors, lowest first:
+
+```jsonc
+"levels": [
+  { "id": "ground", "name": "Ground floor" },
+  { "id": "upper",  "name": "First floor", "wallHeight": 2.5 }
+]
+```
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Unique. Rooms, furniture and openings refer to it with `"level"` |
+| `name` | Shown on the floor buttons of the panel and the editor |
+| `wallHeight` | Optional: this floor's own wall height (the home's `wallHeight` otherwise) |
+
+Every room, piece of furniture and opening then says which floor it is on with `"level": "<id>"`; without it, it
+is on the first. Lamps and ACs are on their room's floor. All floors share one grid, so a room upstairs at
+`[0, 0, 4, 3]` sits right above the room at `[0, 0, 4, 3]` downstairs. Each floor stands on the one under it
+(its walls plus a 30 cm slab); the 3D view shows one floor at a time, with the floors under it, and the editor
+draws the floor below faintly so walls and stairs line up. Stairs are furniture on the lower floor
+(`"type": "stairs"`).
 
 ## `rooms`
 
@@ -83,6 +108,7 @@ Heights (`y`, `sill`, `head`) are metres above the floor. Angles are degrees.
 | `name` | Shown in the room filter |
 | `rect` | `[x, z, width, depth]` |
 | `floor` | `oak`, `walnut`, `tile` or `stone` |
+| `level` | The floor (storey) it is on, on a home with [several](#levels-floors) |
 
 Rooms are rectangles. Where two of them touch, an inner wall appears on its own; make an L-shaped room out of two.
 
@@ -95,10 +121,12 @@ A gap in a wall, given by its two end points on that wall. It must be horizontal
 | `type` | `door`, `window`, or `open` (a doorway without a door, or a missing piece of wall) |
 | `from`, `to` | `[x, z]` end points |
 | `sill`, `head` | Bottom and top of a window. Defaults `0.85` and `2.1` |
+| `level` | Its floor, on a home with [several](#levels-floors) |
 
 ## `furniture`
 
-Decoration only. Every piece has `type`, `pos` (`[x, z]` of its centre) and an optional `rot`.
+Decoration only. Every piece has `type`, `pos` (`[x, z]` of its centre), an optional `rot` and, on a home with
+[several floors](#levels-floors), its `level`.
 
 | `type` | Extra options |
 | --- | --- |
@@ -113,6 +141,7 @@ Decoration only. Every piece has `type`, `pos` (`[x, z]` of its centre) and an o
 | `bed` | `width`, `color` |
 | `wardrobe`, `bookshelf` | `width`, `height` |
 | `plant` | `height` |
+| `stairs` | `width`, `depth` (its length), `height` (up to the floor above by default). They climb away from the front |
 | `fridge`, `nightstand`, `bathtub`, `toilet` | — |
 
 ## `lights`
@@ -128,8 +157,73 @@ Decoration only. Every piece has `type`, `pos` (`[x, z]` of its centre) and an o
 | `rot` | Rotation, for strips and spots |
 | `length` | Length of a `strip` |
 | `capabilities` | Any of `brightness`, `temp`, `color`. Leave it out for a plain smart plug that only switches |
+| `outlet` | `true` shows it as an outlet (a socket on the nearest wall of its room, on/off only) instead of a lamp. Apps before 1.7 ignore it and show the `type` |
+| `tree` | Shows it as a Christmas tree standing where `pos` is — see below. Give it `"type": "floor"`, which apps before 1.9 show instead |
+| `garland` | Shows it as a garland on the nearest wall of its room, `length` metres long — see below. Give it `"type": "strip"` |
 | `color` | Initial colour of a colour light |
-| `link`, `tuya` | Link to a real device — see below |
+| `link`, `tuya` | Link to a real device (`"service"`: `homeassistant`, `hue`, `homebridge`, `homekit`) — see below |
+
+### Christmas trees and garlands
+
+A tree or a garland is a lamp to everything else — scenes, widgets, the smart plug (or smart string of lights)
+it is linked to. Its look is in the plan; the colour of its bulbs and what they do are changed in its card in the
+panel, like a lamp's colour, and start as the plan says.
+
+| `tree` field | Meaning |
+| --- | --- |
+| `style` | `classic`, `slim`, `full` or `spiral` (a cone of lights on a wire). Default `classic` |
+| `height` | Metres, `0.4` up to just under the ceiling. Default `1.8` |
+| `width` | Metres across at the bottom. Default: from the style and the height |
+| `color` | The needles: `green`, `blue` (blue spruce), `frosted`, `white`, `silver` or `gold` |
+| `ornaments` | `classic` (red and gold), `silver` (silver and blue), `candy`, `rainbow` or `none` |
+| `topper` | `star`, `snowflake` or `none` |
+| `gifts` | `false` for no presents under it |
+| `lights` | `multi`, `warm`, `cool`, `blue`, `icy`, `red`, `green` or `purple` |
+| `effect` | `steady`, `twinkle`, `chase` or `fade` |
+
+| `garland` field | Meaning |
+| --- | --- |
+| `style` | `swag` (draped between hooks), `straight` or `curtain` (strands hanging down) |
+| `drop` | How far a curtain hangs, metres |
+| `lights`, `effect` | As for a tree. Default `warm`, `steady` |
+
+```jsonc
+{ "id": "living.tree", "name": "Christmas tree", "room": "living", "type": "floor", "pos": [5.5, 4.3],
+  "tree": { "style": "classic", "height": 1.9, "lights": "multi", "effect": "twinkle" },
+  "link": { "service": "homeassistant", "id": "switch.tree_plug" } }
+```
+
+A light with `"seasonal": true` is only put up from mid-November to January 20 (the demo homes' trees).
+
+## `vacuums`
+
+A robot vacuum and its dock. It cleans the rooms of its floor and drives between them through the doors and open
+passages. Apps before 1.9 ignore `vacuums`.
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `name` | As for lights |
+| `room` | The room its dock is in |
+| `pos` | `[x, z]` of the dock; it stands against the nearest wall of the room |
+| `link`, `tuya` | Link to a real vacuum (`"service"`: `roborock`, `homeassistant`); one that is not linked is a demo vacuum that cleans the 3D model |
+
+## `tvs`
+
+A TV on its cabinet or on the wall. Apps before 1.10 ignore `tvs`; for them the editor also keeps a plain TV cabinet
+in `furniture` (with `"device"` naming the TV) under each TV that stands.
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `name` | As for lights |
+| `room` | The room it is in |
+| `pos` | `[x, z]` of its middle |
+| `rot` | Which way the screen faces, in degrees, like furniture: `0` faces south (+z) |
+| `width` | The screen's width in metres (default `1.22`, a 55-inch screen; 65 inches is `1.43`) |
+| `wall` | `true` for a TV on the wall instead of on a cabinet |
+| `link` | Link to a real TV (`"service"`: `tv`, `homeassistant`, `homebridge`, `homekit`); one that is not linked is a demo TV that plays by itself |
+| `tuya` | Instead of `link`, an IR remote of a Smart Life blaster: `{"deviceId": "<remote>"}`, plus for learned keys `"homeId"` and `"keys": {"power": "<Tap-to-Run scene id>", "volumeUp": "…"}` (key names as the remote's: `power`, `powerOn`, `powerOff`, `volumeUp`, `volumeDown`, `mute`, `channelUp`, `channelDown`, `up`, `down`, `left`, `right`, `ok`, `back`, `home`, `menu`, `input`, `playpause`, `info`, `settings`) |
+
+A scene can switch TVs too: `"tvs": { "living.screen": { "on": true, "volume": 20 }, "*": { "on": false } }`.
 
 ## `acs`
 

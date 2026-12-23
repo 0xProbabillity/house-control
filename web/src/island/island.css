@@ -243,6 +243,9 @@ html.mode-island #app { display: block; padding: 0; height: 100%; }
 .chip.ac:not(.on) .chip-value { color: var(--faint); }
 .chip-power { border-radius: 50%; margin-left: 2px; background: rgba(255, 255, 255, 0.1); }
 .chip.ac.on .chip-power { background: var(--c); color: #06162c; box-shadow: 0 0 14px -4px var(--c); }
+/* On but not running: outlined in the mode's colour instead of lit with it. */
+.chip.ac.on.idle { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.06); box-shadow: none; }
+.chip.ac.on.idle .chip-bubble, .chip.ac.on.idle .chip-power { background: transparent; color: var(--c); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, transparent); }
 
 /* ---------- arriving ---------- */
 
@@ -280,9 +283,9 @@ html.mode-island #app { display: block; padding: 0; height: 100%; }
 .isle-grip {
   position: absolute; left: 0; right: 0; bottom: 0; height: 18px; z-index: 5;
   display: flex; align-items: center; justify-content: center;
-  cursor: ns-resize; pointer-events: none; touch-action: none;
+  cursor: ns-resize; pointer-events: none; touch-action: none; opacity: 0; transition: opacity 160ms ease;
 }
-.isle[data-state='expanded'] .isle-grip { pointer-events: auto; }
+.isle[data-state='expanded'] .isle-grip { pointer-events: auto; opacity: 1; }
 .isle-grip::after {
   content: ''; width: 46px; height: 4px; border-radius: 2px;
   background: rgba(255, 255, 255, 0.2); transition: background 160ms ease;

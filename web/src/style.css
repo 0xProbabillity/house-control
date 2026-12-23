@@ -227,14 +227,17 @@ html.native .card { width: auto; height: auto; box-shadow:
   display: flex;
   flex-direction: column;
   padding: 0 16px 16px;
-  transition: opacity 280ms ease, transform 460ms var(--ease), visibility 0s;
+  transition: opacity 280ms ease, transform 460ms var(--ease);
 }
 
+/* The one put away fades out and stops taking pointers; panel.js makes it inert for focus and
+   VoiceOver. Not visibility: hidden: WebKit (the Mac panel's WKWebView) then fails to repaint
+   the text inside overflow-clipped boxes (the AC sheet's option tiles, a tile's ellipsized name)
+   once it is shown again, leaving them blank or half drawn until something else changes. */
 .panel.hidden, .sheet.hidden {
   opacity: 0;
-  visibility: hidden;
   pointer-events: none;
-  transition: opacity 180ms ease, transform 300ms ease, visibility 0s 300ms;
+  transition: opacity 180ms ease, transform 300ms ease;
 }
 .panel.hidden { transform: translateY(14px) scale(0.985); }
 .sheet.hidden { transform: translateY(26px); }
@@ -307,6 +310,86 @@ html.native .card { width: auto; height: auto; box-shadow:
 }
 .room .count.zero { transform: scale(0); opacity: 0; min-width: 0; width: 0; padding: 0; margin-left: -7px; }
 
+/* Floors of a home on several: a row of buttons under the model, the panel just below it. */
+.floors {
+  position: absolute;
+  bottom: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  max-width: calc(100% - 28px);
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 18px;
+  background: rgba(16, 21, 36, 0.55);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+.floors[hidden] { display: none; }
+.floor {
+  height: 30px;
+  min-width: 0;
+  max-width: 160px;
+  padding: 0 11px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid transparent;
+  transition: background 220ms, color 220ms, border-color 220ms, transform 260ms var(--spring);
+}
+.floor span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .floor:hover { color: var(--text); background: var(--glass); } }
+.floor:active { transform: scale(0.95); }
+.floor.active { color: var(--text); background: var(--accent); box-shadow: 0 4px 14px -4px var(--accent); }
+.floor .count {
+  min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px;
+  display: grid; place-items: center;
+  font-size: 10.5px; font-weight: 700;
+  color: #2a1a05; background: var(--warm);
+  transition: transform 260ms var(--spring), opacity 200ms;
+}
+.floor .count.zero { transform: scale(0); opacity: 0; min-width: 0; width: 0; padding: 0; margin-left: -7px; }
+
+/* Puts the camera back after it has been moved: beside the floor buttons, level with them. */
+.view-reset {
+  position: absolute;
+  bottom: 44px;
+  right: 14px;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: rgba(16, 21, 36, 0.55);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+  transition: opacity 200ms, transform 260ms var(--spring);
+}
+.view-reset::after { content: ''; position: absolute; inset: -6px; } /* easy to hit with a finger */
+.view-reset.show { opacity: 1; pointer-events: auto; transform: none; }
+.view-reset:active { transform: scale(0.92); }
+@media (hover: hover) { .view-reset:hover { background: rgba(38, 46, 70, 0.75); } }
+.level-label {
+  grid-column: 1 / -1;
+  margin: 14px 2px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.level-label:first-child { margin-top: 0; }
+
 .list-head {
   display: flex;
   align-items: center;
@@ -316,7 +399,7 @@ html.native .card { width: auto; height: auto; box-shadow:
   color: var(--muted);
   flex: none;
 }
-.list-head .title { flex: 1; }
+.list-head .title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .list-head b { color: var(--text); font-weight: 600; }
 .pill {
   height: 26px; padding: 0 11px; border-radius: 999px;
@@ -451,6 +534,9 @@ html.native .card { width: auto; height: auto; box-shadow:
 @media (hover: hover) { .mini-power:hover { background: rgba(255, 255, 255, 0.16); color: var(--text); } }
 .mini-power:active { transform: scale(0.88); }
 .tile.ac.on .mini-power { background: var(--c); color: #06162c; box-shadow: 0 0 18px -4px var(--c); }
+/* On but not running: outlined in the mode's colour instead of lit with it. */
+.tile.ac.on.idle { background: var(--glass); border-color: var(--line); box-shadow: none; }
+.tile.ac.on.idle .bubble, .tile.ac.on.idle .mini-power { background: transparent; color: var(--c); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, transparent); }
 
 .tile:focus-visible { outline: none; border-color: rgba(120, 175, 255, 0.8); }
 
@@ -500,6 +586,23 @@ html.native .card { width: auto; height: auto; box-shadow:
 /* ---------- sheets ---------- */
 
 .sheet { padding: 0 20px 18px; }
+/* Taller than the room under the model (a small phone, a folded Duo): the sheet scrolls.
+   While it does (.scrolls, set by panel.js), a swipe that starts up or down on a slider or the
+   colour pad scrolls it; one that starts sideways, or a tap, sets the value (dom.js). A sheet
+   that fits leaves them every touch they start. */
+html.ios .sheet {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+html.ios .sheet.scrolls .slider-track, html.ios .sheet.scrolls .pad { touch-action: pan-y; }
+/* More below: the last row fades out at the edge, as a list does. */
+html.ios .sheet.more {
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+}
+html.ios .sheet::-webkit-scrollbar { display: none; }
+html.ios .sheet > * { flex-shrink: 0; }
 
 .sheet-head { display: flex; align-items: center; gap: 10px; flex: none; }
 .sheet-title { flex: 1; min-width: 0; }
@@ -538,6 +641,17 @@ html.native .card { width: auto; height: auto; box-shadow:
 @media (hover: hover) { .toggle-chip:hover { background: var(--glass-hi); } }
 .toggle-chip .icon { color: var(--muted); transition: color 220ms; }
 .toggle-chip.on .icon { color: #6ee7a0; }
+/* Eco and the auto-off timer, one above the other beside the big number. */
+.chips { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex: none; max-width: 58%; }
+.chips > [hidden] { display: none; }
+.timer-chip { padding: 0 14px; justify-content: flex-start; }
+.timer-chip .timer-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.timer-chip.on { background: rgba(61, 139, 255, 0.16); border-color: rgba(96, 165, 250, 0.4); color: #cfe2ff; }
+.timer-chip.on .icon { color: #7fb4ff; }
+.timer-chip.open { background: var(--glass-hi); }
+.tile-sub .icon { display: inline-block; vertical-align: -1px; margin: 0 3px 0 0; }
+.tile.timed .tile-sub .icon { color: #7fb4ff; }
+.menu-title { padding: 8px 12px 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
 .switch { width: 38px; height: 23px; border-radius: 12px; background: rgba(255, 255, 255, 0.16); position: relative; transition: background 240ms; }
 .switch::after {
   content: ''; position: absolute; top: 2.5px; left: 2.5px; width: 18px; height: 18px; border-radius: 50%;
@@ -620,6 +734,10 @@ html.native .card { width: auto; height: auto; box-shadow:
 .option.active .corner.dot { background: #6fb0ff; box-shadow: 0 0 10px #6fb0ff; }
 .option-label { margin-top: auto; font-size: 12px; color: var(--muted); }
 .option-value { margin-top: 2px; font-size: 13px; font-weight: 650; }
+/* A long word (Greek, Russian…) gets a smaller size before it is cut off; the grid never grows past the sheet. */
+.option { min-width: 0; }
+.option-label, .option-value { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.option-value.tight, .option-label.tight { font-size: 11.5px; letter-spacing: -0.01em; }
 
 .menu {
   position: absolute;
@@ -698,7 +816,7 @@ html.ios, html.ios body { background: var(--bg); }
 html.ios * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 html.ios #app { padding: 0; place-items: stretch; }
 html.ios .card {
-  --stage-h: min(470px, 52%);
+  --stage-h: var(--split-start, min(470px, 52%));
   --safe-top: var(--safe-top-preview, env(safe-area-inset-top, 0px));
   --safe-bottom: var(--safe-bottom-preview, env(safe-area-inset-bottom, 0px));
   width: auto;
@@ -760,8 +878,12 @@ html.ios .field-label { margin-top: 18px; }
 html.ios .option { height: 108px; border-radius: 22px; padding: 14px 12px; }
 html.ios .option-label { font-size: 13px; }
 html.ios .option-value { font-size: 14.5px; }
+html.ios .option-value.tight { font-size: 12.5px; letter-spacing: -0.015em; }
+html.ios .option-label.tight { font-size: 11.5px; letter-spacing: -0.015em; }
 html.ios .toggle-chip { height: 48px; font-size: 14px; }
-html.ios .pad { max-height: 150px; border-radius: 18px; }
+html.ios .chips .toggle-chip { height: 42px; }
+html.ios .menu-title { font-size: 13px; padding: 10px 14px 4px; }
+html.ios .pad { flex: 1 0 116px; max-height: 150px; border-radius: 18px; }
 html.ios .swatch { height: 36px; border-radius: 12px; }
 html.ios .swatches { margin-top: 12px; }
 html.ios .sheet-note { font-size: 13px; }
@@ -770,7 +892,94 @@ html.ios .menu button { height: 46px; font-size: 15px; border-radius: 14px; }
 html.ios .menu button:active { background: rgba(255, 255, 255, 0.1); color: var(--text); }
 html.ios .panel-toast { bottom: calc(var(--safe-bottom) + 14px); font-size: 13.5px; }
 html.ios .tooltip { display: none; }
+html.ios .floor { height: 34px; font-size: 13px; padding: 0 13px; }
+html.ios.split .floors, html.ios.split .view-reset { bottom: calc(var(--safe-bottom) + 16px); }
+html.ios.table .floors, html.ios.table .view-reset { bottom: 12px; }
 html.ios .fatal { margin: calc(env(safe-area-inset-top, 0px) + 20px) 16px 0; width: auto; }
+
+/* ---------- iPhone Duo and other wide screens ---------- */
+/* ui/layout.js picks the layout. 'split': the 3D stage on the leading side, the controls on
+   the trailing one, broken on the fold when the Duo is half-folded like a book. 'table':
+   half-folded like a laptop, the stage above the fold and the controls below it. A flat
+   Duo held upright stacks them on its crease (--split-start is then the stage's height). */
+
+html.ios .card {
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+html.ios .top {
+  padding-left: max(20px, calc(var(--safe-left) + 8px), calc(var(--corner-left, 0px) + 6px));
+  padding-right: max(18px, calc(var(--safe-right) + 8px), calc(var(--corner-right, 0px) + 6px));
+}
+html.ios .panel { container-type: inline-size; }
+
+html.ios.split .stage { inset: 0 auto 0 0; width: var(--split-start); height: auto; }
+html.ios.split .stage canvas {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
+}
+html.ios.split .panel, html.ios.split .sheet {
+  inset: calc(var(--safe-top) + 64px) 0 0 var(--split-end);
+  padding-right: max(16px, calc(var(--safe-right) + 6px));
+}
+html.ios.split .sheet { padding-left: 20px; padding-right: max(20px, calc(var(--safe-right) + 8px)); }
+html.ios.split .devices { margin-right: min(-16px, calc(-6px - var(--safe-right))); padding-right: max(16px, calc(var(--safe-right) + 6px)); }
+html.ios.split .panel-toast { left: calc(var(--split-end) + 16px); right: max(16px, var(--safe-right)); }
+
+html.ios.table .stage canvas {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 92%, transparent 100%);
+}
+html.ios.table .panel, html.ios.table .sheet { top: calc(var(--split-end) + 12px); }
+
+/* Room for a third column of tiles, and scenes that need not squeeze. */
+@container (min-width: 560px) {
+  html.ios .grid { grid-template-columns: repeat(3, 1fr); }
+  html.ios .scene { height: 74px; font-size: 13px; }
+}
+/* An iPad held upright: the model takes more of the height, and the list gets a fourth column. */
+html.ios.ipad .card { --stage-h: var(--split-start, min(56%, 820px)); }
+@container (min-width: 760px) {
+  html.ios .grid { grid-template-columns: repeat(4, 1fr); }
+}
+/* A wide sheet keeps its controls at a hand's width, centred. */
+@media (min-width: 600px) {
+  html.ios:not(.split) .sheet > * { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; }
+}
+
+/* A phone on its side (or any screen this short): the sheet's controls close up, so a colour
+   light's fits beside the model without scrolling. The colour pad takes what is left. */
+@media (max-height: 500px) {
+  html.ios .readout { margin-top: 6px; }
+  html.ios .big { font-size: 48px; }
+  html.ios .big small { font-size: 18px; }
+  html.ios .slider-row { margin-top: 12px; }
+  html.ios .slider-row .round { width: 44px; height: 44px; }
+  html.ios .slider-track, html.ios .slider-thumb { height: 44px; border-radius: 15px; }
+  html.ios .slider-thumb { width: 44px; left: calc(var(--p) * (100% - 44px)); }
+  html.ios .slider-fill { width: calc(var(--p) * (100% - 44px) + 44px); border-radius: 15px; }
+  html.ios .slider-thumb::after { inset: 13px 20px; }
+  html.ios .slider.compact .slider-track, html.ios .slider.compact .slider-thumb { height: 40px; }
+  html.ios .slider.compact .slider-thumb { width: 40px; left: calc(var(--p) * (100% - 40px)); }
+  html.ios .slider.compact .slider-fill { width: calc(var(--p) * (100% - 40px) + 40px); }
+  html.ios .slider.compact .slider-thumb::after { inset: 12px 18px; }
+  html.ios .field-label { margin-top: 12px; }
+  html.ios .field-label + .slider-row { margin-top: 6px; }
+  html.ios .sheet > .pad { flex: 1 1 56px; min-height: 48px; max-height: 120px; }
+  html.ios .swatches { margin-top: 8px; }
+  html.ios .swatch { height: 30px; }
+  html.ios .chips .toggle-chip { height: 40px; }
+  /* The big number already says where the AC is set; its range is in the slider's ends. */
+  html.ios .slider-scale { display: none; }
+  html.ios .options { padding-top: 12px; }
+  html.ios .option { height: 82px; padding: 11px; }
+}
+
+/* Folding or opening moves the controls; they settle where they now are. */
+html.ios .card.relayout .panel:not(.hidden), html.ios .card.relayout .sheet:not(.hidden) {
+  animation: relayout-in 460ms var(--ease) both;
+}
+@keyframes relayout-in { from { opacity: 0; transform: translateY(10px); } }
 
 /* ---------- boot / error ---------- */
 
@@ -798,5 +1007,290 @@ html.ios .fatal { margin: calc(env(safe-area-inset-top, 0px) + 20px) 16px 0; wid
     animation-duration: 1ms !important; transition-duration: 1ms !important;
   }
 }
+
+/* ---------- cameras ---------- */
+
+/* A camera's picture: a tile's thumbnail, the sheet's live view and full screen. */
+.cam-view {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: radial-gradient(120% 120% at 50% 40%, #1a2234 0%, #07090f 70%);
+  isolation: isolate;
+}
+.cam-picture, .cam-picture > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cam-picture > * { display: block; object-fit: cover; }
+.cam-view.covered .cam-picture { opacity: 0.25; filter: blur(6px) saturate(0.4); transition: opacity 300ms, filter 300ms; }
+.cam-badges { position: absolute; left: 8px; top: 8px; display: flex; gap: 5px; z-index: 2; pointer-events: none; }
+.cam-badge {
+  height: 18px; padding: 0 6px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 9.5px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #fff; background: rgba(8, 12, 20, 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.cam-badge.on-air i { width: 6px; height: 6px; border-radius: 50%; background: #ff4157; box-shadow: 0 0 6px #ff4157; animation: cam-blink 1.4s ease-in-out infinite; }
+@keyframes cam-blink { 50% { opacity: 0.25; } }
+.cam-cover {
+  position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 10px; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.35;
+}
+.cam-cover[hidden] { display: none; }
+.cam-cover-icon { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); color: var(--text); }
+.cam-cover-icon.privacy { color: #9fb4d8; }
+.cam-cover-icon.error, .cam-cover-icon.offline { color: #ffb4a8; }
+.cam-cover-icon.loading .icon { animation: cam-spin 1s linear infinite; }
+@keyframes cam-spin { to { transform: rotate(360deg); } }
+.cam-cover-btn {
+  margin-top: 2px; height: 32px; padding: 0 14px; border-radius: 11px; font-size: 12.5px; font-weight: 650;
+  color: #fff; background: var(--accent); box-shadow: 0 8px 20px -10px var(--accent);
+}
+
+/* The tile: a picture and the camera's name beside it, a whole row wide. */
+.tile.camera { grid-column: 1 / -1; height: 92px; padding: 0 12px 0 8px; cursor: pointer; --c: #4fa8ff; }
+.tile.camera.on { background: var(--glass); border-color: var(--line); box-shadow: none; }
+@media (hover: hover) { .tile.camera:hover { background: var(--glass-hi); } }
+.tile.camera:active { transform: scale(0.98); }
+.cam-thumb { flex: none; width: 134px; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.cam-thumb .cam-cover { font-size: 10px; gap: 4px; padding: 4px; }
+.cam-thumb .cam-cover-icon { width: 30px; height: 30px; border-radius: 11px; }
+.cam-thumb .cam-cover-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cam-thumb .cam-badges { left: 5px; top: 5px; }
+.cam-thumb .cam-badge { height: 15px; font-size: 8px; padding: 0 4px; }
+.cam-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); align-self: center; transition: background 220ms, box-shadow 220ms; }
+.tile.camera.on .cam-dot { background: var(--c); box-shadow: 0 0 10px var(--c); }
+.tile.camera.rec .cam-dot { animation: cam-blink 1.6s ease-in-out infinite; }
+.tile.camera.on .tile-sub { color: var(--muted); }
+
+/* The sheet. */
+.sheet.camera { overflow-y: auto; scrollbar-width: none; }
+.sheet.camera::-webkit-scrollbar { display: none; }
+.sheet.camera > * { flex-shrink: 0; }
+.cam-stage { margin-top: 14px; }
+.cam-stage .cam-view { border-radius: 20px; box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.07); cursor: zoom-in; }
+.cam-tools { position: absolute; right: 8px; top: 8px; z-index: 4; display: flex; gap: 6px; }
+.cam-tool {
+  width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; color: #fff;
+  background: rgba(8, 12, 20, 0.5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: background 200ms, transform 240ms var(--spring);
+}
+.cam-tool[hidden] { display: none; }
+@media (hover: hover) { .cam-tool:hover { background: rgba(40, 60, 100, 0.7); } }
+.cam-tool:active { transform: scale(0.9); }
+.cam-close { display: none; position: absolute; left: 12px; top: 12px; z-index: 4; }
+.cam-ptz { position: absolute; right: 10px; bottom: 10px; z-index: 4; width: 92px; height: 92px; border-radius: 50%;
+  background: rgba(8, 12, 20, 0.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.cam-ptz[hidden] { display: none; }
+.cam-ptz button { position: absolute; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; transition: background 160ms; }
+.cam-ptz button:active { background: rgba(255, 255, 255, 0.22); }
+@media (hover: hover) { .cam-ptz button:hover { background: rgba(255, 255, 255, 0.14); } }
+.cam-ptz .ptz-up { left: 30px; top: 2px; }
+.cam-ptz .ptz-down { left: 30px; bottom: 2px; }
+.cam-ptz .ptz-left { left: 2px; top: 30px; }
+.cam-ptz .ptz-right { right: 2px; top: 30px; }
+.cam-flash { position: absolute; inset: 0; z-index: 5; background: #fff; opacity: 0; pointer-events: none; }
+.cam-flash.go { animation: cam-flash 420ms ease-out; }
+@keyframes cam-flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+.cam-switches { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.cam-switches[hidden], .cam-switch[hidden] { display: none; }
+.cam-switch { min-width: 0; padding: 0 10px 0 12px; gap: 9px; text-align: left; }
+.cam-switch-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam-switch-label.tight { font-size: 11.5px; letter-spacing: -0.01em; }
+.cam-switch .switch { flex: none; transform: scale(0.86); transform-origin: right center; }
+.cam-night { grid-column: 1 / -1; }
+.cam-night .cam-switch-value { color: #9cc6ff; font-weight: 650; white-space: nowrap; }
+.cam-night > .icon:last-child { color: var(--muted); transition: transform 300ms var(--ease); }
+.cam-night.open { background: var(--glass-hi); }
+.cam-night.open > .icon:last-child { transform: rotate(180deg); }
+.cam-night .icon:first-child { color: #9cc6ff; }
+.cam-thumb .cam-badges { display: none; }
+.cam-events { margin-top: 2px; }
+.cam-events[hidden] { display: none; }
+.cam-events .field-label { align-items: center; }
+.cam-events .pill { height: 24px; padding: 0 10px; font-size: 11.5px; }
+.cam-events .pill[hidden] { display: none; }
+.cam-events-list { margin-top: 8px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); overflow: hidden; }
+.cam-event { display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 12.5px; }
+.cam-event + .cam-event { border-top: 1px solid var(--line); }
+.cam-event.empty { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.cam-event-dot { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; background: rgba(255, 65, 87, 0.16); color: #ff8a98; flex: none; }
+.cam-event-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam-event-time { color: var(--faint); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sheet.camera .sheet-note { margin-top: 12px; }
+
+/* Full screen: the picture over the whole card. */
+.cam-full { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: #000; border-radius: inherit; opacity: 0; transition: opacity 240ms ease; }
+.cam-full.in { opacity: 1; }
+.cam-full .cam-view { border-radius: 0; box-shadow: none; cursor: zoom-out; max-height: 100%; }
+.cam-full .cam-picture > * { object-fit: contain; }
+.cam-full .cam-close { display: grid; }
+.cam-full .cam-badges { left: 54px; top: 18px; }
+.cam-full .cam-tools { top: 12px; right: 12px; }
+
+html.ios .tile.camera { height: 100px; }
+html.ios .cam-thumb { width: 148px; }
+html.ios .cam-switch { height: 50px; font-size: 14px; }
+html.ios .cam-tool { width: 38px; height: 38px; border-radius: 13px; }
+html.ios .cam-event { font-size: 14px; padding: 11px 14px; }
+html.ios .cam-full .cam-close { top: calc(env(safe-area-inset-top, 0px) + 8px); }
+html.ios .cam-full .cam-tools { top: calc(env(safe-area-inset-top, 0px) + 8px); }
+html.ios .cam-full .cam-badges { top: calc(env(safe-area-inset-top, 0px) + 16px); }
+
+/* ---------- Christmas ---------- */
+
+/* The Christmas button after the scenes: red and green, and lit while Christmas mode is on. */
+.scene.festive .icon { color: #6fd68f; }
+.scene.festive.active {
+  color: #fff;
+  background: linear-gradient(160deg, rgba(220, 54, 70, 0.42), rgba(40, 150, 84, 0.26));
+  border-color: rgba(255, 170, 150, 0.55);
+  box-shadow: 0 10px 24px -10px rgba(232, 72, 72, 0.85);
+}
+.scene.festive.active .icon { color: #ffe3a3; filter: drop-shadow(0 0 6px rgba(255, 210, 120, 0.8)); }
+
+/* A tree's or a garland's tile: its bubble shows the colours of its bulbs. */
+.tile.festive.on .bubble { background: var(--festive, var(--c)); color: #10131c; }
+
+.swatches.palettes { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
+.swatch.bulbs { height: 30px; border-radius: 15px; }
+.swatch.bulbs.selected { box-shadow: 0 6px 18px -4px var(--glow); }
+html.ios .swatches.palettes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.options.effects { margin-top: 8px; padding-top: 0; }
+.options.effects .option { height: 78px; }
+html.ios .options.effects .option { height: 70px; }
+
+.sheet-note.festive-note { margin-top: 14px; flex-wrap: wrap; }
+.sheet-note.festive-note > span { flex: 1; min-width: 140px; }
+.sheet-note.festive-note .pill { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- robot vacuums ---------- */
+
+.tile.vacuum { cursor: pointer; }
+.tile.vacuum.on .mini-power { background: var(--c); color: #06162c; box-shadow: 0 0 18px -4px var(--c); }
+.tile.vacuum.alert { border-color: color-mix(in srgb, #ff3b4a 55%, transparent); }
+.tile.vacuum.alert .tile-sub { color: #ff8a94; }
+.tile.vacuum.offline { opacity: 0.6; }
+
+.vac-readout { align-items: center; }
+.vac-readout .big { display: flex; align-items: baseline; gap: 6px; }
+.vac-battery-icon { align-self: center; color: var(--muted); display: inline-flex; }
+.vac-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; min-width: 0; }
+.vac-status { font-size: 15px; font-weight: 650; }
+.vac-status.alert { color: #ff8a94; }
+.vac-stats { font-size: 12px; color: var(--muted); }
+
+.options.vac-actions { margin-top: 14px; padding-top: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.options.vac-actions .option { height: 82px; }
+.vac-ico { color: #6fb0ff; display: inline-flex; }
+.option.vac-action:disabled { opacity: 0.4; }
+.option.vac-action.active .vac-ico { color: #fff; }
+
+.vac-rooms { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 2px 0; flex: none; }
+.vac-rooms .pill.active { background: rgba(88, 150, 255, 0.3); border-color: rgba(120, 175, 255, 0.6); color: #fff; }
+.vac-rooms-hint { font-weight: 500; }
+.options.vac-settings { margin-top: 12px; padding-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.options.vac-settings .option { height: 96px; }
+.tile.vacuum { grid-column: 1 / -1; }
+
+/* ---------- TVs ---------- */
+
+.tile.tv { cursor: pointer; }
+.tile.tv.on .mini-power { background: var(--c); color: #fff; box-shadow: 0 0 18px -4px var(--c); }
+.tile.tv.offline { opacity: 0.6; }
+
+.tv-now {
+  display: flex; align-items: center; gap: 12px; margin-top: 16px; flex: none;
+  padding: 10px 12px; border-radius: 16px;
+  background: color-mix(in srgb, var(--a, #8aa4d6) 14%, var(--glass)); border: 1px solid var(--line);
+  transition: background 300ms;
+}
+.tv-now.off { background: var(--glass); }
+.tv-badge {
+  flex: none; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+  font-size: 19px; font-weight: 800; color: #fff;
+  background: var(--a, #8aa4d6); box-shadow: 0 6px 18px -8px var(--a, #8aa4d6);
+}
+.tv-now.off .tv-badge { background: var(--glass-hi); color: var(--muted); box-shadow: none; }
+.tv-now-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tv-now-app { font-size: 15px; font-weight: 650; }
+.tv-now-title { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.tv-remote { display: flex; align-items: center; gap: 14px; margin-top: 16px; flex: none; }
+.tv-pad {
+  position: relative; flex: none; width: min(168px, 44%); height: auto; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035) 70%);
+  border: 1px solid var(--line); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
+  transition: opacity 250ms;
+}
+.tv-pad.dim { opacity: 0.55; }
+.tv-arrow { position: absolute; display: grid; place-items: center; width: 40px; height: 40px; color: var(--muted); transition: color 150ms, transform 150ms; }
+.tv-arrow.up { top: 6px; left: 50%; translate: -50% 0; }
+.tv-arrow.down { bottom: 6px; left: 50%; translate: -50% 0; }
+.tv-arrow.left { left: 6px; top: 50%; translate: 0 -50%; }
+.tv-arrow.right { right: 6px; top: 50%; translate: 0 -50%; }
+.tv-ok {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 66px; height: 66px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--text);
+  background: var(--glass-hi); border: 1px solid var(--line); transition: background 150ms, transform 150ms;
+}
+.tv-pad[data-press='ok'] .tv-ok { background: rgba(111, 156, 255, 0.45); transform: scale(0.94); }
+.tv-pad[data-press='up'] .tv-arrow.up, .tv-pad[data-press='down'] .tv-arrow.down,
+.tv-pad[data-press='left'] .tv-arrow.left, .tv-pad[data-press='right'] .tv-arrow.right { color: #fff; transform: scale(1.18); }
+.tv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tv-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.tv-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; }
+/* The buttons shrink with the room beside the pad (a narrow phone) and stay round. */
+.tv-row .round { width: 100%; max-width: 44px; height: auto; aspect-ratio: 1; justify-self: center; }
+.tv-row.steps { display: flex; justify-content: center; gap: 18px; margin-top: 8px; flex: none; }
+.tv-row.steps .round { width: 44px; height: 44px; }
+.tv-volume-label { align-items: center; }
+.tv-volume-side { display: inline-flex; align-items: center; gap: 8px; }
+.tv-mute {
+  width: 30px; height: 24px; border-radius: 999px; display: grid; place-items: center;
+  background: var(--glass); border: 1px solid var(--line); color: var(--muted);
+}
+.tv-mute.on { color: #ff8a94; background: rgba(255, 90, 110, 0.14); }
+.tv-channel-label { grid-column: span 2; font-size: 11.5px; font-weight: 600; color: var(--muted); padding-left: 4px; }
+/* A TV's sheet has more than fits under the model on a small panel: it scrolls. */
+.sheet.tv { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.sheet.tv::-webkit-scrollbar { display: none; }
+
+.tv-apps {
+  display: flex; gap: 7px; margin: 8px -20px 0; padding: 0 20px 2px; flex: none;
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.tv-apps::-webkit-scrollbar { display: none; }
+.tv-apps > * { flex: none; }
+.tv-app {
+  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px 0 5px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--muted);
+  transition: background 200ms, color 200ms, transform 260ms var(--spring);
+}
+.tv-app:active { transform: scale(0.94); }
+@media (hover: hover) { .tv-app:hover { background: var(--glass-hi); color: var(--text); } }
+.tv-app-dot { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #fff; background: var(--a); }
+.tv-app.active { color: #fff; background: color-mix(in srgb, var(--a) 28%, transparent); border-color: color-mix(in srgb, var(--a) 60%, transparent); }
+.tv-input { display: inline-flex; align-items: center; gap: 5px; height: 30px; }
+.tv-input.active { background: rgba(88, 150, 255, 0.3); border-color: rgba(120, 175, 255, 0.6); color: #fff; }
+
+.tv-type { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex: none; color: var(--muted); }
+.tv-text {
+  flex: 1; min-width: 0; height: 38px; padding: 0 12px; border-radius: 12px; font: inherit; font-size: 13px; color: var(--text);
+  background: var(--glass); border: 1px solid var(--line); outline: none;
+}
+.tv-text:focus { border-color: rgba(120, 175, 255, 0.6); }
+.tv-send { height: 38px; }
+@media (max-width: 380px) { .tv-ok { width: 56px; height: 56px; } }
+
+/* An IR TV: a channel number pad, extra keys and the "estimated" note. */
+.tv-123 { font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+.tv-key.on { background: rgba(61, 139, 255, 0.28); color: var(--text); }
+.tv-extra { margin-top: 2px; }
+.tv-keypad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 8px 0 2px; flex: none; }
+.tv-keypad[hidden] { display: none; }
+.tv-digit { height: 38px; border-radius: 12px; background: var(--glass-hi); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+.tv-digit:active { transform: scale(0.94); }
+.tv-estimated { display: flex; align-items: flex-start; gap: 4px; margin-top: 10px; }
+.tv-estimated svg { flex: none; margin-top: 2px; }
 
 .no-pointer .notch { display: none; }
