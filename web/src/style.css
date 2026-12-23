@@ -1292,3 +1292,5 @@ html.ios .options.effects .option { height: 70px; }
 .tv-digit:active { transform: scale(0.94); }
 .tv-estimated { display: flex; align-items: flex-start; gap: 4px; margin-top: 10px; }
 .tv-estimated svg { flex: none; margin-top: 2px; }
+
+.no-pointer .notch { display: none; }

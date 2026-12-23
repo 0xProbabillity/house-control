@@ -60,7 +60,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let host = WebHost(mode: "panel", transparent: true) { [unowned self] in self.bootPayload() }
         host.onMessage = { [weak self, unowned host] message in self?.handle(message, from: host) }
         panel = PanelController(host: host)
-        panel.onVisibilityChange = { [weak self] visible in self?.setPolling(visible) }
+        panel.onVisibilityChange = { [weak self] visible in
+            self?.setPolling(visible)
+            self?.island?.suspended = visible
+        }
         hub.onStale = { [weak self] in self?.poll() }
         // Smart Life stopped taking this Mac's sign-in, or took it again after a new login.
         smartLife.onSmartLifeExpiredChange = { [weak self] _ in
@@ -291,9 +294,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         togglePanel()
     }
 
+    /// Under the island's notch when there is one (the menu bar icon may be crowded out, and
+    /// the panel then has no icon to point at), otherwise under the menu bar icon.
     private func togglePanel() {
-        guard let button = statusItem.button else { return }
-        panel.toggle(below: button)
+        if let island, island.isShown {
+            let anchor = island.anchor
+            panel.toggle(at: anchor.rect, screen: anchor.screen, pointer: false)
+        } else if let button = statusItem.button {
+            panel.toggle(below: button)
+        }
         // It can be switched off in System Settings too: the panel's menu shows what is true now.
         if panel.isVisible { panel.host.call("openAtLogin", LoginItem.state.rawValue) }
     }
@@ -532,6 +541,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             saveSnapshot(message["image"] as? String ?? "", name: message["name"] as? String ?? "Snapshot.jpg")
         case "widgets":
             if host === panel.host { widgets.publish(message) }
+        case "openPanel":
+            togglePanel()
+        case "islandHeight":
+            if let value = (message["value"] as? NSNumber)?.doubleValue {
+                island?.setOpenHeight(CGFloat(value), final: message["final"] as? Bool ?? false)
+            }
         case "close":
             panel.hide()
         case "selectPlan":

@@ -311,6 +311,10 @@ export function createWorld(canvas, config, store, { onHover, onPick, onLevel = 
     rig.goal.target.x = clamp(rig.goal.target.x, b.minX - PAN_MARGIN, b.maxX + PAN_MARGIN);
     rig.goal.target.z = clamp(rig.goal.target.z, b.minZ - PAN_MARGIN, b.maxZ + PAN_MARGIN);
     rig.pan.subVectors(rig.goal.target, c);
+    // A tall, narrow view (the island stretched far down) pushes the camera well past the
+    // default far plane, and the whole home is clipped away. Keep the far plane behind the model.
+    const far = Math.max(120, Math.max(rig.goal.dist, rig.dist) * 1.8 + 60);
+    if (Math.abs(camera.far - far) > 1) { camera.far = far; camera.updateProjectionMatrix(); }
   }
 
   // Where on the floor a point `px, py` pixels off the view's centre lies, relative to that centre.

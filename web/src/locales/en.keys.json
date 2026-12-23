@@ -221,7 +221,7 @@
   },
   {
     "key": "{n} on",
-    "at": "web/src/island/island.js:301",
+    "at": "web/src/island/island.js:343",
     "plural": true,
     "one": "{n} on",
     "placeholders": [
@@ -321,7 +321,7 @@
   },
   {
     "key": "{name} power",
-    "at": "web/src/island/island.js:90",
+    "at": "web/src/island/island.js:121",
     "placeholders": [
       "name"
     ]
@@ -365,7 +365,7 @@
   },
   {
     "key": "{percent}%",
-    "at": "web/src/island/island.js:150",
+    "at": "web/src/island/island.js:192",
     "placeholders": [
       "percent"
     ]
@@ -416,7 +416,7 @@
   },
   {
     "key": "{temp}° inside",
-    "at": "web/src/island/island.js:100",
+    "at": "web/src/island/island.js:141",
     "placeholders": [
       "temp"
     ]
@@ -438,7 +438,7 @@
   },
   {
     "key": "**{n} of {total}** lights on",
-    "at": "web/src/island/island.js:227",
+    "at": "web/src/island/island.js:269",
     "plural": true,
     "one": "**{n} of {total}** lights on",
     "placeholders": [
@@ -466,7 +466,7 @@
   },
   {
     "key": "**No** lights on",
-    "at": "web/src/island/island.js:227",
+    "at": "web/src/island/island.js:269",
     "note": "Keep the ** markers around the part drawn in bold."
   },
   {
@@ -822,7 +822,7 @@
   },
   {
     "key": "All off",
-    "at": "web/src/island/island.js:301"
+    "at": "web/src/island/island.js:343"
   },
   {
     "key": "All on",
@@ -1199,7 +1199,7 @@
   },
   {
     "key": "Cooler",
-    "at": "web/src/island/island.js:87"
+    "at": "web/src/island/island.js:118"
   },
   {
     "key": "Copied",
@@ -1707,6 +1707,10 @@
     "at": "web/src/editor/editor.js:1399"
   },
   {
+    "key": "Drag to resize",
+    "at": "web/src/island/island.js:66"
+  },
+  {
     "key": "Dragging the camera on the plan snaps it to the nearest wall of its room. Turn it left (+) or right (−) to aim it where you want.",
     "at": "web/src/editor/editor.js:1593"
   },
@@ -2164,7 +2168,7 @@
   },
   {
     "key": "Idle",
-    "at": "web/src/island/island.js:100",
+    "at": "web/src/island/island.js:141",
     "note": "An AC that is on but not running right now (its thermostat is satisfied)."
   },
   {
@@ -2512,7 +2516,7 @@
   },
   {
     "key": "Mode",
-    "at": "web/src/ui/panel.js:542"
+    "at": "web/src/island/island.js:142"
   },
   {
     "key": "Mopping",
@@ -2834,6 +2838,10 @@
   {
     "key": "Open the app to see this camera",
     "at": "web/src/ui/camera.js:293"
+  },
+  {
+    "key": "Open the full panel",
+    "at": "web/src/island/island.js:52"
   },
   {
     "key": "Open the guide",
@@ -3959,7 +3967,7 @@
   },
   {
     "key": "TV guide",
-    "at": "web/src/ui/tv.js:172"
+    "at": "web/src/ui/tv.js:171"
   },
   {
     "key": "TV paired",
@@ -4176,7 +4184,7 @@
   },
   {
     "key": "Warmer",
-    "at": "web/src/island/island.js:89"
+    "at": "web/src/island/island.js:120"
   },
   {
     "key": "water|High",
