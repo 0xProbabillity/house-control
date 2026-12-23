@@ -496,7 +496,7 @@
   },
   {
     "key": "A camera is missing an \"id\"",
-    "at": "web/src/config.js:262"
+    "at": "web/packages/visuals/src/config.js:228"
   },
   {
     "key": "A demo camera: it films the 3D model from where it hangs. Link a real camera to it in the editor.",
@@ -524,7 +524,7 @@
   },
   {
     "key": "A light is missing an \"id\"",
-    "at": "web/src/config.js:230"
+    "at": "web/packages/visuals/src/config.js:196"
   },
   {
     "key": "A real TV?",
@@ -540,11 +540,11 @@
   },
   {
     "key": "A room is missing an \"id\"",
-    "at": "web/src/config.js:207"
+    "at": "web/packages/visuals/src/config.js:173"
   },
   {
     "key": "A scene is missing an \"id\"",
-    "at": "web/src/config.js:307"
+    "at": "web/packages/visuals/src/config.js:273"
   },
   {
     "key": "A stream address starts with http:// or https://",
@@ -560,11 +560,11 @@
   },
   {
     "key": "A TV is missing an \"id\"",
-    "at": "web/src/config.js:293"
+    "at": "web/packages/visuals/src/config.js:259"
   },
   {
     "key": "A vacuum is missing an \"id\"",
-    "at": "web/src/config.js:282"
+    "at": "web/packages/visuals/src/config.js:248"
   },
   {
     "key": "AC",
@@ -573,14 +573,14 @@
   },
   {
     "key": "AC \"{id}\" needs \"pos\": [x, z]",
-    "at": "web/src/config.js:253",
+    "at": "web/packages/visuals/src/config.js:219",
     "placeholders": [
       "id"
     ]
   },
   {
     "key": "AC \"{id}\" needs \"wall\": one of {walls}",
-    "at": "web/src/config.js:254",
+    "at": "web/packages/visuals/src/config.js:220",
     "placeholders": [
       "id",
       "walls"
@@ -588,7 +588,7 @@
   },
   {
     "key": "AC \"{id}\" refers to unknown room \"{room}\"",
-    "at": "web/src/config.js:252",
+    "at": "web/packages/visuals/src/config.js:218",
     "placeholders": [
       "id",
       "room"
@@ -834,7 +834,7 @@
   },
   {
     "key": "An AC is missing an \"id\"",
-    "at": "web/src/config.js:251"
+    "at": "web/packages/visuals/src/config.js:217"
   },
   {
     "key": "An AI assistant has access — click to manage",
@@ -988,14 +988,14 @@
   },
   {
     "key": "Camera \"{id}\" needs \"pos\": [x, z]",
-    "at": "web/src/config.js:264",
+    "at": "web/packages/visuals/src/config.js:230",
     "placeholders": [
       "id"
     ]
   },
   {
     "key": "Camera \"{id}\" needs \"wall\": one of {walls}",
-    "at": "web/src/config.js:265",
+    "at": "web/packages/visuals/src/config.js:231",
     "placeholders": [
       "id",
       "walls"
@@ -1003,7 +1003,7 @@
   },
   {
     "key": "Camera \"{id}\" refers to unknown room \"{room}\"",
-    "at": "web/src/config.js:263",
+    "at": "web/packages/visuals/src/config.js:229",
     "placeholders": [
       "id",
       "room"
@@ -1732,14 +1732,14 @@
   },
   {
     "key": "Duplicate floor id \"{id}\"",
-    "at": "web/src/config.js:191",
+    "at": "web/packages/visuals/src/config.js:157",
     "placeholders": [
       "id"
     ]
   },
   {
     "key": "Duplicate id \"{id}\"",
-    "at": "web/src/config.js:183",
+    "at": "web/packages/visuals/src/config.js:149",
     "placeholders": [
       "id"
     ]
@@ -1987,7 +1987,7 @@
   },
   {
     "key": "Furniture #{n} is on unknown floor \"{floor}\"",
-    "at": "web/src/config.js:315",
+    "at": "web/packages/visuals/src/config.js:281",
     "placeholders": [
       "floor",
       "n"
@@ -2029,7 +2029,7 @@
   },
   {
     "key": "Ground floor",
-    "at": "web/src/config.js:130"
+    "at": "web/src/editor/editor.js:32"
   },
   {
     "key": "Head, m",
@@ -2054,7 +2054,7 @@
   },
   {
     "key": "Home",
-    "at": "web/src/config.js:335",
+    "at": "web/src/editor/editor.js:144",
     "note": "The person's home (also the default name of a new plan)."
   },
   {
@@ -2300,7 +2300,7 @@
   },
   {
     "key": "Light \"{id}\" has unknown type \"{type}\" (use {types})",
-    "at": "web/src/config.js:232",
+    "at": "web/packages/visuals/src/config.js:198",
     "placeholders": [
       "id",
       "type",
@@ -2309,14 +2309,14 @@
   },
   {
     "key": "Light \"{id}\" needs \"pos\": [x, z]",
-    "at": "web/src/config.js:233",
+    "at": "web/packages/visuals/src/config.js:199",
     "placeholders": [
       "id"
     ]
   },
   {
     "key": "Light \"{id}\" refers to unknown room \"{room}\"",
-    "at": "web/src/config.js:231",
+    "at": "web/packages/visuals/src/config.js:197",
     "placeholders": [
       "id",
       "room"
@@ -2849,7 +2849,7 @@
   },
   {
     "key": "Opening #{n} is on unknown floor \"{floor}\"",
-    "at": "web/src/config.js:221",
+    "at": "web/packages/visuals/src/config.js:187",
     "placeholders": [
       "floor",
       "n"
@@ -2857,14 +2857,14 @@
   },
   {
     "key": "Opening #{n} must be axis-aligned",
-    "at": "web/src/config.js:220",
+    "at": "web/packages/visuals/src/config.js:186",
     "placeholders": [
       "n"
     ]
   },
   {
     "key": "Opening #{n} needs \"from\" and \"to\" points",
-    "at": "web/src/config.js:219",
+    "at": "web/packages/visuals/src/config.js:185",
     "placeholders": [
       "n"
     ]
@@ -2989,7 +2989,7 @@
   },
   {
     "key": "Plan \"{plan}\" is not valid JSON: {error}",
-    "at": "web/src/config.js:159",
+    "at": "web/src/config.js:43",
     "placeholders": [
       "error",
       "plan"
@@ -2997,7 +2997,7 @@
   },
   {
     "key": "Plan \"{plan}\" not found (HTTP {status})",
-    "at": "web/src/config.js:154",
+    "at": "web/src/config.js:38",
     "placeholders": [
       "plan",
       "status"
@@ -3013,11 +3013,11 @@
   },
   {
     "key": "Plan must be a JSON object",
-    "at": "web/src/config.js:177"
+    "at": "web/packages/visuals/src/config.js:143"
   },
   {
     "key": "Plan needs at least one room in \"rooms\"",
-    "at": "web/src/config.js:178"
+    "at": "web/packages/visuals/src/config.js:144"
   },
   {
     "key": "Plant",
@@ -3190,14 +3190,14 @@
   },
   {
     "key": "Room \"{id}\" has an empty rect",
-    "at": "web/src/config.js:211",
+    "at": "web/packages/visuals/src/config.js:177",
     "placeholders": [
       "id"
     ]
   },
   {
     "key": "Room \"{id}\" is on unknown floor \"{floor}\"",
-    "at": "web/src/config.js:212",
+    "at": "web/packages/visuals/src/config.js:178",
     "placeholders": [
       "floor",
       "id"
@@ -3205,7 +3205,7 @@
   },
   {
     "key": "Room \"{id}\" needs \"rect\": [x, z, width, depth]",
-    "at": "web/src/config.js:209",
+    "at": "web/packages/visuals/src/config.js:175",
     "placeholders": [
       "id"
     ]
@@ -3940,18 +3940,18 @@
   },
   {
     "key": "TV",
-    "at": "web/src/config.js:37"
+    "at": "web/src/config.js:7"
   },
   {
     "key": "TV \"{id}\" needs \"pos\": [x, z]",
-    "at": "web/src/config.js:295",
+    "at": "web/packages/visuals/src/config.js:261",
     "placeholders": [
       "id"
     ]
   },
   {
     "key": "TV \"{id}\" refers to unknown room \"{room}\"",
-    "at": "web/src/config.js:294",
+    "at": "web/packages/visuals/src/config.js:260",
     "placeholders": [
       "id",
       "room"
@@ -3959,7 +3959,7 @@
   },
   {
     "key": "TV guide",
-    "at": "web/src/ui/tv.js:172"
+    "at": "web/src/ui/tv.js:171"
   },
   {
     "key": "TV paired",
@@ -3967,7 +3967,7 @@
   },
   {
     "key": "TVs",
-    "at": "web/src/config.js:37"
+    "at": "web/src/config.js:7"
   },
   {
     "key": "Two-factor code",
@@ -4077,14 +4077,14 @@
   },
   {
     "key": "Vacuum \"{id}\" needs \"pos\": [x, z]",
-    "at": "web/src/config.js:284",
+    "at": "web/packages/visuals/src/config.js:250",
     "placeholders": [
       "id"
     ]
   },
   {
     "key": "Vacuum \"{id}\" refers to unknown room \"{room}\"",
-    "at": "web/src/config.js:283",
+    "at": "web/packages/visuals/src/config.js:249",
     "placeholders": [
       "id",
       "room"
