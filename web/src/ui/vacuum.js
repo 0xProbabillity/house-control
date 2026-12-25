@@ -72,7 +72,7 @@ export function vacuumSheet({ store, id, head, clip, toast }) {
     onclick: () => { act('locate'); toast(t('{name} is beeping', { name: cfg.name })); } }, icon('locate', 19, 2));
   const battery = h('span.num');
   const batteryIco = h('span.vac-battery-icon');
-  const statusText = h('div.vac-status');
+  const statusText = h('div.vac-status', { tabindex: -1 });
   const stats = h('div.vac-stats');
 
   // The three big buttons: clean (or pause, or carry on), go home, stop.
@@ -153,9 +153,14 @@ export function vacuumSheet({ store, id, head, clip, toast }) {
       main.set(cleaning ? 'pause' : 'play', cleaning ? t('Pause') : v.status === 'paused' ? t('Carry on') : picked.size ? t('Clean rooms') : t('Clean'));
       main.el.classList.toggle('active', cleaning);
       home.el.classList.toggle('active', v.status === 'returning');
-      home.el.disabled = v.status === 'docked' || v.status === 'charging' || v.status === 'returning';
+      const homeDisabled = v.status === 'docked' || v.status === 'charging' || v.status === 'returning';
+      const stopDisabled = !BUSY.includes(v.status) && v.status !== 'paused';
+      // Keep focus in the sheet without letting a held Enter activate another command.
+      if ((document.activeElement === home.el && homeDisabled) ||
+          (document.activeElement === stop.el && (!feats.stop || stopDisabled))) statusText.focus();
+      home.el.disabled = homeDisabled;
       stop.el.hidden = !feats.stop;
-      stop.el.disabled = !BUSY.includes(v.status) && v.status !== 'paused';
+      stop.el.disabled = stopDisabled;
       actions.style.gridTemplateColumns = `repeat(${feats.stop ? 3 : 2}, minmax(0, 1fr))`;
       locate.hidden = !feats.locate;
       fan.el.hidden = !feats.fans.length;
