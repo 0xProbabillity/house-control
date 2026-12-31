@@ -30,17 +30,18 @@ import it from './locales/it.json';
 import el from './locales/el.json';
 import tr from './locales/tr.json';
 import zhHant from './locales/zh-Hant.json';
+import zhHans from './locales/zh-Hans.json';
 import ru from './locales/ru.json';
 
-const DICTIONARIES = { ja, fr, es, de, it, el, tr, 'zh-Hant': zhHant, ru };
-export const LANGUAGES = ['en', 'ja', 'fr', 'es', 'de', 'it', 'el', 'tr', 'zh-Hant', 'ru'];
+const DICTIONARIES = { ja, fr, es, de, it, el, tr, 'zh-Hans': zhHans, 'zh-Hant': zhHant, ru };
+export const LANGUAGES = ['en', 'ja', 'fr', 'es', 'de', 'it', 'el', 'tr', 'zh-Hans', 'zh-Hant', 'ru'];
 
 /** One of LANGUAGES for a language tag ("de-AT" → "de", "zh-TW" → "zh-Hant"). */
 export function matchLanguage(tag) {
   if (!tag) return null;
   const t = String(tag).replace('_', '-');
   if (/^zh-(Hant|TW|HK|MO)/i.test(t)) return 'zh-Hant';
-  if (/^zh/i.test(t)) return null; // Simplified Chinese is not one of ours
+  if (/^zh/i.test(t)) return 'zh-Hans';
   return LANGUAGES.find((l) => t.toLowerCase() === l.toLowerCase() || t.toLowerCase().startsWith(`${l.toLowerCase()}-`)) || null;
 }
 
@@ -59,10 +60,10 @@ function pickLanguage() {
 export const lang = pickLanguage();
 const dict = DICTIONARIES[lang] || {};
 // The BCP 47 locale for Intl (dates, numbers) that goes with `lang`.
-export const locale = lang === 'zh-Hant' ? 'zh-TW' : lang;
+export const locale = lang === 'zh-Hant' ? 'zh-TW' : lang === 'zh-Hans' ? 'zh-CN' : lang;
 const plurals = new Intl.PluralRules(locale);
 
-if (typeof document !== 'undefined') document.documentElement.lang = lang === 'zh-Hant' ? 'zh-Hant-TW' : lang;
+if (typeof document !== 'undefined') document.documentElement.lang = lang === 'zh-Hant' ? 'zh-Hant-TW' : lang === 'zh-Hans' ? 'zh-Hans-CN' : lang;
 
 const fill = (text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : text);
 
