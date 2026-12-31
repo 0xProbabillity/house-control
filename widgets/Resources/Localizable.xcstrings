@@ -55,6 +55,12 @@
             "value" : "%@ sahnesi"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 场景"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -112,6 +118,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ sahnesi, etkin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 场景，使用中"
           }
         },
         "zh-Hant" : {
@@ -179,6 +191,12 @@
             "value" : "%1$@ · %2$@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -236,6 +254,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, kapalı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，关闭"
           }
         },
         "zh-Hant" : {
@@ -297,6 +321,12 @@
             "value" : "%@, açık"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，打开"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -354,6 +384,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: ışıklar kapalı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：灯已关闭"
           }
         },
         "zh-Hant" : {
@@ -535,6 +571,18 @@
             }
           }
         },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 盏灯打开"
+                }
+              }
+            }
+          }
+        },
         "zh-Hant" : {
           "variations" : {
             "plural" : {
@@ -606,6 +654,12 @@
             "value" : "%2$lld ışıktan %1$lld tanesi açık"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld 盏灯打开"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -669,6 +723,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld/%2$lld açık"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld 打开"
           }
         },
         "zh-Hant" : {
@@ -754,6 +814,12 @@
             "value" : "%lld açık"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 盏打开"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -811,6 +877,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klima %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空调 %@"
           }
         },
         "zh-Hant" : {
@@ -872,6 +944,12 @@
             "value" : "Klima kapalı"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空调关闭"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -928,6 +1006,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klima"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空调"
           }
         },
         "zh-Hant" : {
@@ -989,6 +1073,12 @@
             "value" : "Tüm Işıklar"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有灯"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1046,6 +1136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tüm ışıklar kapalı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有灯已关闭"
           }
         },
         "zh-Hant" : {
@@ -1107,6 +1203,12 @@
             "value" : "Tümü kapalı"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部关闭"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1164,6 +1266,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tümü açık"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部打开"
           }
         },
         "zh-Hant" : {
@@ -1224,6 +1332,12 @@
             "value" : "Bir klimanın ayarlı sıcaklığı ve oda sıcaklığı; güç düğmesi ve − / + ile."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空调的设置温度和室温，附电源和 − / +。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1280,6 +1394,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sahneyi Uygula"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用场景"
           }
         },
         "zh-Hant" : {
@@ -1340,6 +1460,12 @@
             "value" : "Bir Sahne Uygula"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用场景"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1396,6 +1522,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tek dokunuşla bir sahne uygulayın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击即可应用场景。"
           }
         },
         "zh-Hant" : {
@@ -1456,6 +1588,12 @@
             "value" : "Sıcaklığı Değiştir"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改温度"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1512,6 +1650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu widget’ın kontrol ettiği klimayı seçin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择此小工具控制的空调。"
           }
         },
         "zh-Hant" : {
@@ -1572,6 +1716,12 @@
             "value" : "Bu widget’ın açıp kapattığı lambayı seçin."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择此小工具开关的灯。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1628,6 +1778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu widget’ın lambalarını gösterdiği odayı seçin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择此小工具显示的房间。"
           }
         },
         "zh-Hant" : {
@@ -1689,6 +1845,12 @@
             "value" : "İklim"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空调"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1745,6 +1907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bağlantılar, eşzamanlama, hızlı eylemler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接、同步、快速动作"
           }
         },
         "zh-Hant" : {
@@ -1806,6 +1974,12 @@
             "value" : "Daha serin"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调低温度"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1862,6 +2036,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rahat, Film, Gece… tek dokunuş tüm ışıkları ve klimaları ayarlar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "温馨、电影、晚安…点击就设置好所有灯和空调。"
           }
         },
         "zh-Hant" : {
@@ -1922,6 +2102,12 @@
             "value" : "Bir odanın tüm lambaları, her biri bir dokunuş uzağınızda."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一个房间的每盏灯，点击即可控制。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1978,6 +2164,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Evin tüm lambaları bir arada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次控制家中所有灯。"
           }
         },
         "zh-Hant" : {
@@ -2039,6 +2231,12 @@
             "value" : "Fan %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风速 %@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2096,6 +2294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kat Planı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平面图"
           }
         },
         "zh-Hant" : {
@@ -2157,6 +2361,12 @@
             "value" : "Ev"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "家庭"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2213,6 +2423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ev Durumu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "家庭状态"
           }
         },
         "zh-Hant" : {
@@ -2276,6 +2492,12 @@
             "value" : "Açık lambalar ve klima, bir bakışta."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开着的灯和空调，一目了然。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2333,6 +2555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Işık"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "灯"
           }
         },
         "zh-Hant" : {
@@ -2394,6 +2622,12 @@
             "value" : "Işıklar kapalı"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "灯已关闭"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2451,6 +2685,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu evde klima yok"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此家庭没有空调"
           }
         },
         "zh-Hant" : {
@@ -2512,6 +2752,12 @@
             "value" : "Bu evde henüz lamba yok"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此家庭还没有灯"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2569,6 +2815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz lambalı oda yok"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有含灯的房间"
           }
         },
         "zh-Hant" : {
@@ -2630,6 +2882,12 @@
             "value" : "Açık"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2686,6 +2944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kendi renginde parlayan bir lamba. Açıp kapatmak için dokunun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一盏灯，以它的颜色发光。点击即可开关。"
           }
         },
         "zh-Hant" : {
@@ -2747,6 +3011,12 @@
             "value" : "Aç"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2803,6 +3073,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "House Control’ü Aç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 House Control"
           }
         },
         "zh-Hant" : {
@@ -2863,6 +3139,12 @@
             "value" : "House Control’ü şurada aç: ${screen}"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${screen} 打开 House Control"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2921,6 +3203,12 @@
             "value" : "House Control’ü evde, kat planı düzenleyicisinde veya ayarlarda açar."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在家庭、平面图编辑器或设置画面打开 House Control。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2977,6 +3265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uygulamayı açar: 3D ev, kat planı veya ayarlar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 App：3D 家庭、平面图或设置。"
           }
         },
         "zh-Hant" : {
@@ -3038,6 +3332,12 @@
             "value" : "Oda"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "房间"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3095,6 +3395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oda %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "室温 %@"
           }
         },
         "zh-Hant" : {
@@ -3156,6 +3462,12 @@
             "value" : "Odalar"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "房间"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3213,6 +3525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sahne"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "场景"
           }
         },
         "zh-Hant" : {
@@ -3274,6 +3592,12 @@
             "value" : "Sahne: %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "场景：%@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3331,6 +3655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sahneler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "场景"
           }
         },
         "zh-Hant" : {
@@ -3392,6 +3722,12 @@
             "value" : "Ekran"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3448,6 +3784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tüm lambaları ve klimaları bir House Control sahnesinin belirttiği gibi ayarlar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依照 House Control 场景设置每盏灯和空调。"
           }
         },
         "zh-Hant" : {
@@ -3509,6 +3851,12 @@
             "value" : "Ayarlar"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3566,6 +3914,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adım"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幅度"
           }
         },
         "zh-Hant" : {
@@ -3626,6 +3980,12 @@
             "value" : "Tüm Işıkları Aç/Kapat"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换所有灯"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3682,6 +4042,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Her Işığı Aç/Kapat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换每盏灯"
           }
         },
         "zh-Hant" : {
@@ -3742,6 +4108,12 @@
             "value" : "Bir Işığı Aç/Kapat"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换灯"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3798,6 +4170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir Klimayı Aç/Kapat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换空调"
           }
         },
         "zh-Hant" : {
@@ -3858,6 +4236,12 @@
             "value" : "Bir klimayı açın veya kapatın."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开或关闭空调。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3914,6 +4298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir lambayı açın veya kapatın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开关一盏灯。"
           }
         },
         "zh-Hant" : {
@@ -3974,6 +4364,12 @@
             "value" : "Düzenleyici"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑器"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4030,6 +4426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3D ev"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D 家庭"
           }
         },
         "zh-Hant" : {
@@ -4090,6 +4492,12 @@
             "value" : "Klimayı Aç/Kapat"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换空调"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4148,6 +4556,12 @@
             "value" : "Işığı Aç/Kapat"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换灯"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4204,6 +4618,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oda Işıklarını Aç/Kapat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换房间灯光"
           }
         },
         "zh-Hant" : {
@@ -4265,6 +4685,12 @@
             "value" : "%@ kapat"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭 %@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4322,6 +4748,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ aç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 %@"
           }
         },
         "zh-Hant" : {
@@ -4382,6 +4814,12 @@
             "value" : "Tüm ışıkları kapat"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭所有灯"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4438,6 +4876,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tüm ışıkları aç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开所有灯"
           }
         },
         "zh-Hant" : {
@@ -4498,6 +4942,12 @@
             "value" : "Bir House Control klimasını açar veya kapatır."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开或关闭 House Control 的空调。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4556,6 +5006,12 @@
             "value" : "Bir House Control lambasını açar veya kapatır."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开或关闭 House Control 的灯。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4612,6 +5068,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Evin tüm lambalarını açar veya kapatır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开或关闭家中的所有灯。"
           }
         },
         "zh-Hant" : {
@@ -4673,6 +5135,12 @@
             "value" : "Daha sıcak"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调高温度"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4729,6 +5197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eviniz 3D olarak, şu anki ışıklarıyla. Büyük boyutlarda açıp kapatmak için bir lambaya dokunun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 3D 家，呈现此刻的灯光。在大尺寸中点击灯即可开关。"
           }
         },
         "zh-Hant" : {
@@ -4797,6 +5271,12 @@
             "value" : "Oto"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4861,6 +5341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yüksek"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高"
           }
         },
         "zh-Hant" : {
@@ -4929,6 +5415,12 @@
             "value" : "Düşük"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4993,6 +5485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中"
           }
         },
         "zh-Hant" : {
@@ -5061,6 +5559,12 @@
             "value" : "Turbo"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "强力"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5125,6 +5629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动"
           }
         },
         "zh-Hant" : {
@@ -5193,6 +5703,12 @@
             "value" : "Soğut"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空调"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5257,6 +5773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nem alma"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "除湿"
           }
         },
         "zh-Hant" : {
@@ -5325,6 +5847,12 @@
             "value" : "Fan"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送风"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5389,6 +5917,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Isıt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "制热"
           }
         },
         "zh-Hant" : {
@@ -5457,6 +5991,12 @@
             "value" : "Kapalı"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5521,6 +6061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kapalı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
           }
         },
         "zh-Hant" : {
@@ -5589,6 +6135,12 @@
             "value" : "Açık"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5653,6 +6205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kapalı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
           }
         },
         "zh-Hant" : {
@@ -5721,6 +6279,12 @@
             "value" : "Açık"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5778,6 +6342,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "oda %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "室温 %@"
           }
         },
         "zh-Hant" : {
@@ -5846,6 +6416,12 @@
             "value" : "Tümü kapalı"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部关闭"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5905,6 +6481,12 @@
             "value" : "hedef"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置温度"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5962,6 +6544,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "· içeride %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· 室内 %@"
           }
         },
         "zh-Hant" : {

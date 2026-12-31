@@ -85,6 +85,12 @@
             "value" : "Kamera, House Control’ün Mac veya PC’nizde gösterdiği eşleme kodunu okur ve evinizi taradığınızda odalarınızı ölçer."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相机用来读取 Mac 或 PC 上 House Control 显示的配对代码，并在你扫描家中时测量房间。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "House Control, evlerinizdeki lambaları, klimaları ve termometreleri 3D görünümünde gösterir ve sizin için açıp kapatır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control 会在 3D 视图中显示你家中的灯、空调和温度计，并帮你控制它们。"
           }
         },
         "zh-Hant" : {
@@ -217,6 +229,12 @@
             "value" : "House Control, kat planınızın ikisinde de aynı kalması için bu Wi-Fi ağında Home Assistant’ınızı, Hue Bridge’inizi, Homebridge’inizi, televizyonlarınızı ve Mac veya PC’nizi bulur."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control 会在此 Wi-Fi 网络上寻找你的 Home Assistant、Hue Bridge、Homebridge、电视以及 Mac 或 PC，让你的平面图在两边保持一致。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281,6 +299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "House Control, aldığınız kamera anlık görüntülerini ve bu iPhone’daki Smart Life uygulaması oradan tarayabilsin diye Smart Life giriş kodunu Fotoğraflar’a kaydeder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "House Control 会将你拍下的摄像头快照，以及 Smart Life 登录代码保存到“照片”，让这支 iPhone 上的 Smart Life App 可以从那里扫描。"
           }
         },
         "zh-Hant" : {
